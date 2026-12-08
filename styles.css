@@ -3163,6 +3163,45 @@ body.shelby-archive {
   padding: 4px 10px;
 }
 
+.ai-svg-stack {
+  gap: 10px;
+}
+
+.ai-tool-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(18, 16, 13, 0.9);
+  border: 1px solid rgba(184, 138, 74, 0.35);
+  border-radius: 3px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ai-tool-badge:hover {
+  transform: translateY(-2px);
+  border-color: #D4AF37;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.22);
+}
+
+.ai-tool-svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.reel-pipeline-pills .ai-tool-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--color-vintage-ivory);
+  background: transparent;
+  border: none;
+  padding: 0;
+  white-space: nowrap;
+}
+
 .tab-num {
   font-family: var(--font-mono);
   font-size: 9.5px;
