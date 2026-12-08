@@ -657,23 +657,161 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
-     10. CHAPTER 06: SKILLS WORKSHOP TELEMETRY & AMBIENT GLOW
+     10. CHAPTER 06: 3D FLOATING ART DIARY & PAGE SHUFFLING ENGINE
      ========================================================= */
-  const workshopPanels = document.querySelectorAll('.workshop-panel');
-  if (workshopPanels.length > 0) {
-    const workshopObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.style.opacity = '1';
-          entry.target.style.transform = 'translateY(0)';
+  const artDiaryStage = document.getElementById('artDiaryStage');
+  const artDiaryBook = document.getElementById('artDiaryBook');
+  const diaryFrontCover = document.getElementById('diaryFrontCover');
+  const diarySheet1 = document.getElementById('diarySheet1');
+  const diarySheet2 = document.getElementById('diarySheet2');
+  const diaryPrevBtn = document.getElementById('diaryPrevBtn');
+  const diaryNextBtn = document.getElementById('diaryNextBtn');
+  const diaryNextLabel = document.getElementById('diaryNextLabel');
+  const diaryCloseBtn = document.getElementById('diaryCloseBtn');
+  const diaryPills = document.querySelectorAll('.diary-pill');
+  const diaryIndexBtns = document.querySelectorAll('.diary-index-btn');
+
+  if (artDiaryBook && artDiaryStage) {
+    let currentDiaryPage = 0; // 0 = closed, 1 = Page 1, 2 = Page 2, 3 = Page 3
+
+    const updateDiaryUI = () => {
+      const isOpen = currentDiaryPage > 0;
+      artDiaryBook.classList.toggle('is-open', isOpen);
+      artDiaryBook.classList.toggle('is-closed', !isOpen);
+      artDiaryStage.classList.toggle('diary-is-open', isOpen);
+      artDiaryBook.setAttribute('data-page', String(currentDiaryPage));
+
+      if (diaryFrontCover) {
+        diaryFrontCover.classList.toggle('is-turned', currentDiaryPage >= 1);
+      }
+      if (diarySheet1) {
+        diarySheet1.classList.toggle('is-turned', currentDiaryPage >= 2);
+      }
+      if (diarySheet2) {
+        diarySheet2.classList.toggle('is-turned', currentDiaryPage >= 3);
+      }
+
+      if (diaryPrevBtn) {
+        diaryPrevBtn.disabled = currentDiaryPage <= 1;
+      }
+
+      if (diaryNextBtn && diaryNextLabel) {
+        if (currentDiaryPage === 0) {
+          diaryNextLabel.innerText = 'OPEN DIARY →';
+          diaryNextBtn.disabled = false;
+        } else if (currentDiaryPage < 3) {
+          diaryNextLabel.innerText = 'NEXT PAGE →';
+          diaryNextBtn.disabled = false;
+        } else {
+          diaryNextLabel.innerText = 'END OF DIARY';
+          diaryNextBtn.disabled = true;
+        }
+      }
+
+      diaryPills.forEach(pill => {
+        const p = parseInt(pill.getAttribute('data-page') || '0', 10);
+        pill.classList.toggle('active', p === currentDiaryPage);
+      });
+
+      diaryIndexBtns.forEach(btn => {
+        const p = parseInt(btn.getAttribute('data-goto') || '0', 10);
+        btn.classList.toggle('active', p === currentDiaryPage);
+      });
+    };
+
+    const goToDiaryPage = (targetPage) => {
+      const clamped = Math.max(0, Math.min(3, targetPage));
+      if (clamped === currentDiaryPage) return;
+
+      // Sequential multi-page shuffle if jumping more than 1 page
+      if (Math.abs(clamped - currentDiaryPage) > 1 && currentDiaryPage > 0 && clamped > 0) {
+        const step = clamped > currentDiaryPage ? 1 : -1;
+        const shuffleStep = () => {
+          currentDiaryPage += step;
+          updateDiaryUI();
+          if (currentDiaryPage !== clamped) {
+            setTimeout(shuffleStep, 180);
+          }
+        };
+        shuffleStep();
+        return;
+      }
+
+      currentDiaryPage = clamped;
+      updateDiaryUI();
+    };
+
+    if (diaryFrontCover) {
+      diaryFrontCover.addEventListener('click', (e) => {
+        if (e.target.closest('.diary-index-btn')) return;
+        if (currentDiaryPage === 0) {
+          goToDiaryPage(1);
+        } else if (currentDiaryPage === 1) {
+          goToDiaryPage(0);
         }
       });
-    }, { threshold: 0.15 });
 
-    workshopPanels.forEach((panel, i) => {
-      panel.style.transition = `opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.14}s, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) ${i * 0.14}s`;
-      workshopObserver.observe(panel);
+      diaryFrontCover.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && currentDiaryPage === 0) {
+          e.preventDefault();
+          goToDiaryPage(1);
+        }
+      });
+    }
+
+    if (diarySheet1) {
+      diarySheet1.addEventListener('click', () => {
+        if (currentDiaryPage === 1) {
+          goToDiaryPage(2);
+        } else if (currentDiaryPage === 2) {
+          goToDiaryPage(1);
+        }
+      });
+    }
+
+    if (diarySheet2) {
+      diarySheet2.addEventListener('click', () => {
+        if (currentDiaryPage === 2) {
+          goToDiaryPage(3);
+        } else if (currentDiaryPage === 3) {
+          goToDiaryPage(2);
+        }
+      });
+    }
+
+    if (diaryPrevBtn) {
+      diaryPrevBtn.addEventListener('click', () => {
+        if (currentDiaryPage > 1) goToDiaryPage(currentDiaryPage - 1);
+      });
+    }
+
+    if (diaryNextBtn) {
+      diaryNextBtn.addEventListener('click', () => {
+        if (currentDiaryPage === 0) goToDiaryPage(1);
+        else if (currentDiaryPage < 3) goToDiaryPage(currentDiaryPage + 1);
+      });
+    }
+
+    if (diaryCloseBtn) {
+      diaryCloseBtn.addEventListener('click', () => goToDiaryPage(0));
+    }
+
+    diaryPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        const target = parseInt(pill.getAttribute('data-page') || '1', 10);
+        goToDiaryPage(target);
+      });
     });
+
+    diaryIndexBtns.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const target = parseInt(btn.getAttribute('data-goto') || '1', 10);
+        goToDiaryPage(target);
+      });
+    });
+
+    updateDiaryUI();
   }
 
   /* =========================================================
