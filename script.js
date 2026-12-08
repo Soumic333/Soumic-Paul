@@ -1197,6 +1197,241 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSmoke();
   }
 
+  /* =========================================================
+     13B. PRAN POTATA BISCUIT — 1080P CINEMA MEDIA PLAYER ENGINE
+     ========================================================= */
+  const cinemaShell = document.getElementById('cinemaPlayerShell');
+  const cinemaVideo = document.getElementById('pranPotataVideo');
+  const playOverlay = document.getElementById('cinemaPlayOverlay');
+  const playBtn = document.getElementById('cinemaPlayBtn');
+  const muteBtn = document.getElementById('cinemaMuteBtn');
+  const volumeSlider = document.getElementById('cinemaVolumeSlider');
+  const seekTrack = document.getElementById('cinemaSeekTrack');
+  const seekFill = document.getElementById('cinemaSeekFill');
+  const seekBuffer = document.getElementById('cinemaSeekBuffer');
+  const seekTooltip = document.getElementById('cinemaSeekTooltip');
+  const timecodeDisplay = document.getElementById('cinemaTimecode');
+  const speedBtn = document.getElementById('cinemaSpeedBtn');
+  const fullscreenBtn = document.getElementById('cinemaFullscreenBtn');
+  const playerStatus = document.getElementById('cinemaPlayerStatus');
+  const case03Trigger = document.getElementById('caseFile03PreviewTrigger');
+  const case03PlayBtn = document.getElementById('caseFile03PlayBtn');
+
+  if (cinemaShell && cinemaVideo) {
+    const speeds = [1.0, 1.25, 1.5, 0.75];
+    let speedIndex = 0;
+    let isSeeking = false;
+    let controlsTimeout = null;
+
+    const formatTime = (secs) => {
+      if (!isFinite(secs) || secs < 0) return '00:00';
+      const m = Math.floor(secs / 60);
+      const s = Math.floor(secs % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    };
+
+    const updatePlayIcons = () => {
+      const iconPlay = playBtn ? playBtn.querySelector('.icon-play') : null;
+      const iconPause = playBtn ? playBtn.querySelector('.icon-pause') : null;
+      if (cinemaVideo.paused || cinemaVideo.ended) {
+        cinemaShell.classList.remove('is-playing');
+        if (iconPlay) iconPlay.style.display = 'block';
+        if (iconPause) iconPause.style.display = 'none';
+        if (playerStatus) {
+          playerStatus.innerText = cinemaVideo.ended
+            ? 'SCREENING COMPLETE • CLICK TO REPLAY'
+            : 'PAUSED • FULL HD 1080P MASTER';
+        }
+      } else {
+        cinemaShell.classList.add('is-playing');
+        if (iconPlay) iconPlay.style.display = 'none';
+        if (iconPause) iconPause.style.display = 'block';
+        if (playerStatus) {
+          playerStatus.innerText = 'SCREENING LIVE • FULL HD 1080P MASTER';
+        }
+      }
+    };
+
+    const updateVolumeIcons = () => {
+      if (!muteBtn) return;
+      const iconOn = muteBtn.querySelector('.icon-vol-on');
+      const iconOff = muteBtn.querySelector('.icon-vol-off');
+      const muted = cinemaVideo.muted || cinemaVideo.volume === 0;
+      if (iconOn) iconOn.style.display = muted ? 'none' : 'block';
+      if (iconOff) iconOff.style.display = muted ? 'block' : 'none';
+    };
+
+    const togglePlay = () => {
+      if (cinemaVideo.paused || cinemaVideo.ended) {
+        cinemaVideo.play().catch(() => {});
+      } else {
+        cinemaVideo.pause();
+      }
+    };
+
+    const revealControlsTemporarily = () => {
+      cinemaShell.classList.add('controls-visible');
+      clearTimeout(controlsTimeout);
+      controlsTimeout = setTimeout(() => {
+        cinemaShell.classList.remove('controls-visible');
+      }, 2400);
+    };
+
+    if (playOverlay) {
+      playOverlay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePlay();
+      });
+    }
+
+    if (playBtn) {
+      playBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePlay();
+      });
+    }
+
+    cinemaShell.addEventListener('click', (e) => {
+      if (e.target.closest('.cinema-controls-bar')) return;
+      togglePlay();
+      revealControlsTemporarily();
+    });
+
+    cinemaShell.addEventListener('mousemove', revealControlsTemporarily);
+
+    cinemaVideo.addEventListener('play', updatePlayIcons);
+    cinemaVideo.addEventListener('pause', updatePlayIcons);
+    cinemaVideo.addEventListener('ended', updatePlayIcons);
+
+    cinemaVideo.addEventListener('loadedmetadata', () => {
+      if (timecodeDisplay) {
+        timecodeDisplay.innerText = `00:00 / ${formatTime(cinemaVideo.duration)}`;
+      }
+    });
+
+    cinemaVideo.addEventListener('timeupdate', () => {
+      if (isSeeking || !cinemaVideo.duration) return;
+      const pct = (cinemaVideo.currentTime / cinemaVideo.duration) * 100;
+      if (seekFill) seekFill.style.width = `${pct}%`;
+      if (seekTrack) seekTrack.setAttribute('aria-valuenow', String(Math.round(pct)));
+      if (timecodeDisplay) {
+        timecodeDisplay.innerText = `${formatTime(cinemaVideo.currentTime)} / ${formatTime(cinemaVideo.duration)}`;
+      }
+    });
+
+    cinemaVideo.addEventListener('progress', () => {
+      if (!cinemaVideo.duration || cinemaVideo.buffered.length === 0) return;
+      const end = cinemaVideo.buffered.end(cinemaVideo.buffered.length - 1);
+      const pct = Math.min(100, (end / cinemaVideo.duration) * 100);
+      if (seekBuffer) seekBuffer.style.width = `${pct}%`;
+    });
+
+    const scrubToClientX = (clientX) => {
+      if (!seekTrack || !cinemaVideo.duration) return;
+      const rect = seekTrack.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+      cinemaVideo.currentTime = ratio * cinemaVideo.duration;
+      if (seekFill) seekFill.style.width = `${ratio * 100}%`;
+    };
+
+    if (seekTrack) {
+      seekTrack.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        isSeeking = true;
+        scrubToClientX(e.clientX);
+      });
+
+      seekTrack.addEventListener('mousemove', (e) => {
+        if (!cinemaVideo.duration) return;
+        const rect = seekTrack.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+        if (seekTooltip) {
+          seekTooltip.style.left = `${ratio * 100}%`;
+          seekTooltip.innerText = formatTime(ratio * cinemaVideo.duration);
+        }
+        if (isSeeking) scrubToClientX(e.clientX);
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (isSeeking) isSeeking = false;
+      });
+    }
+
+    if (muteBtn) {
+      muteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cinemaVideo.muted = !cinemaVideo.muted;
+        if (volumeSlider) {
+          volumeSlider.value = cinemaVideo.muted ? '0' : String(cinemaVideo.volume || 1);
+        }
+        updateVolumeIcons();
+      });
+    }
+
+    if (volumeSlider) {
+      volumeSlider.addEventListener('input', (e) => {
+        e.stopPropagation();
+        const val = parseFloat(e.target.value);
+        cinemaVideo.volume = val;
+        cinemaVideo.muted = val === 0;
+        updateVolumeIcons();
+      });
+    }
+
+    if (speedBtn) {
+      speedBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        speedIndex = (speedIndex + 1) % speeds.length;
+        const rate = speeds[speedIndex];
+        cinemaVideo.playbackRate = rate;
+        speedBtn.innerText = `${rate}x`;
+      });
+    }
+
+    if (fullscreenBtn) {
+      fullscreenBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!document.fullscreenElement) {
+          if (cinemaShell.requestFullscreen) cinemaShell.requestFullscreen();
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        const iconEnter = fullscreenBtn.querySelector('.icon-fs-enter');
+        const iconExit = fullscreenBtn.querySelector('.icon-fs-exit');
+        const isFs = document.fullscreenElement === cinemaShell;
+        if (iconEnter) iconEnter.style.display = isFs ? 'none' : 'block';
+        if (iconExit) iconExit.style.display = isFs ? 'block' : 'none';
+      });
+    }
+
+    const scrollToAndPlayScreening = () => {
+      const screeningStage = document.getElementById('pranPotataScreening');
+      if (screeningStage) {
+        screeningStage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      setTimeout(() => {
+        cinemaVideo.play().catch(() => {});
+      }, 380);
+    };
+
+    if (case03Trigger) {
+      case03Trigger.addEventListener('click', scrollToAndPlayScreening);
+      case03Trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          scrollToAndPlayScreening();
+        }
+      });
+    }
+
+    if (case03PlayBtn) {
+      case03PlayBtn.addEventListener('click', scrollToAndPlayScreening);
+    }
+  }
+
 });
 
 /* =========================================================

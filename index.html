@@ -1198,33 +1198,130 @@
         </div>
       </article>
 
-      <!-- THE NEXT REEL: UPCOMING AI FILMMAKING EXHIBITION -->
-      <div class="reels-vault-stage">
-        <div class="vintage-film-cell">
+      <!-- THE FEATURE REEL: PRAN POTATA BISCUIT AI COMMERCIAL SCREENING ROOM -->
+      <div class="reels-vault-stage" id="pranPotataScreening">
+        <div class="vintage-film-cell cinema-screening-cell">
           <div class="film-sprockets top-sprockets">
             <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
           </div>
 
-          <div class="film-aperture-screen">
+          <div class="film-aperture-screen cinema-screening-aperture">
             <div class="projector-light-cone"></div>
 
-            <div class="film-slate-content">
+            <div class="cinema-screening-header">
               <div class="slate-meta-row">
-                <span class="slate-tag">PRODUCTION REF: SPEC-REEL-2026</span>
-                <span class="slate-tag">FORMAT: 2.39:1 CINEMASCOPE</span>
+                <span class="slate-tag">PRODUCTION REF: PRAN-POTATA-2026</span>
+                <span class="slate-tag">FORMAT: 1080P FULL HD • 16:9</span>
                 <span class="slate-tag">FRAME: 24 FPS</span>
               </div>
-              <h3 class="slate-production-title">THE NEXT REEL // AI FILM EXPERIMENTS</h3>
-              <p class="slate-synopsis">
-                New experiments in AI filmmaking, visual storytelling, and creative technology are in development. Engineering high-fidelity diffusion pipelines, character continuity lattices, synthetic soundscapes, and period color timing.
+              <h3 class="slate-production-title">PREMIERE SCREENING // PRAN POTATA PLANET</h3>
+              <p class="cinema-screening-subtitle">
+                &ldquo;CRUNCH INTO YOUR IMAGINATION&rdquo; &mdash; CREATIVE AI TELEVISION COMMERCIAL
               </p>
-              <div class="slate-status-strip">
-                <div class="status-indicator">
-                  <span class="reel-spinner"></span>
-                  <span class="status-label">IN ACTIVE POST-PRODUCTION &amp; SOUND DESIGN</span>
-                </div>
-                <span class="slate-premier">ANTICIPATED PREMIERE // 2026</span>
+            </div>
+
+            <!-- FULL-RESOLUTION 1080P CINEMA MEDIA PLAYER -->
+            <div class="cinema-player-shell" id="cinemaPlayerShell">
+              <video
+                id="pranPotataVideo"
+                class="cinema-video-element"
+                poster="assets/Pran_Potata_Poster.jpg"
+                preload="metadata"
+                playsinline
+              >
+                <source src="assets/Pran_Potata_AI_TVC.mp4" type="video/mp4" />
+                Your browser does not support HTML5 video playback.
+              </video>
+
+              <!-- Subtle top-right master quality & REC indicator -->
+              <div class="cinema-hud-badge" aria-hidden="true">
+                <span class="hud-live-dot"></span>
+                <span>1080P MASTER • 24 FPS</span>
               </div>
+
+              <!-- Center Animated Play Button Overlay -->
+              <button
+                type="button"
+                class="cinema-play-overlay"
+                id="cinemaPlayOverlay"
+                aria-label="Play Pran Potata Biscuit AI Commercial"
+              >
+                <span class="play-pulse-ring ring-outer"></span>
+                <span class="play-pulse-ring ring-inner"></span>
+                <span class="play-core-circle">
+                  <svg class="play-triangle-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                </span>
+                <span class="play-overlay-caption">PLAY AI COMMERCIAL &bull; 01:16</span>
+              </button>
+
+              <!-- Custom Sleek Cinema Media Player Control Bar -->
+              <div class="cinema-controls-bar" id="cinemaControlsBar">
+                <div class="cinema-seek-wrapper" id="cinemaSeekTrack" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                  <div class="cinema-seek-buffer" id="cinemaSeekBuffer"></div>
+                  <div class="cinema-seek-fill" id="cinemaSeekFill">
+                    <span class="cinema-seek-thumb"></span>
+                  </div>
+                  <div class="cinema-seek-tooltip" id="cinemaSeekTooltip">00:00</div>
+                </div>
+
+                <div class="cinema-controls-row">
+                  <div class="cinema-controls-left">
+                    <button type="button" class="cinema-ctrl-btn" id="cinemaPlayBtn" aria-label="Play or Pause">
+                      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5.14v14l11-7-11-7z" />
+                      </svg>
+                      <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                        <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                      </svg>
+                    </button>
+
+                    <button type="button" class="cinema-ctrl-btn" id="cinemaMuteBtn" aria-label="Mute or Unmute">
+                      <svg class="icon-vol-on" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+                      </svg>
+                      <svg class="icon-vol-off" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+                      </svg>
+                    </button>
+
+                    <input
+                      type="range"
+                      id="cinemaVolumeSlider"
+                      class="cinema-volume-slider"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      value="1"
+                      aria-label="Volume"
+                    />
+
+                    <span class="cinema-timecode" id="cinemaTimecode">00:00 / 01:16</span>
+                  </div>
+
+                  <div class="cinema-controls-right">
+                    <button type="button" class="cinema-speed-btn" id="cinemaSpeedBtn" title="Playback Speed">1.0x</button>
+                    <span class="cinema-quality-badge">1080P HD</span>
+                    <button type="button" class="cinema-ctrl-btn" id="cinemaFullscreenBtn" aria-label="Fullscreen">
+                      <svg class="icon-fs-enter" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
+                      </svg>
+                      <svg class="icon-fs-exit" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+                        <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="slate-status-strip cinema-screening-footer">
+              <div class="status-indicator">
+                <span class="reel-spinner"></span>
+                <span class="status-label" id="cinemaPlayerStatus">READY FOR SCREENING &bull; FULL HD 1080P MASTER</span>
+              </div>
+              <span class="slate-premier">PREMIERED // 2026 &bull; DIR. SOUMIC KUNDU PAUL</span>
             </div>
           </div>
 
@@ -1234,32 +1331,44 @@
         </div>
       </div>
     
-      <!-- UPCOMING AI WORK / THE NEXT REEL -->
-      <article class="upcoming-reel-module">
+      <!-- CASE FILE 03: PRAN POTATA BISCUIT AI COMMERCIAL DOSSIER -->
+      <article class="upcoming-reel-module released-reel-module">
         <div class="upcoming-reel-strip">
-          <span class="reel-docket-badge">THE NEXT REEL // IN PRODUCTION</span>
-          <span class="reel-status-pill">COMING SOON // 2026</span>
+          <span class="reel-docket-badge">CASE FILE N&deg; 03 // GENERATIVE AI COMMERCIAL</span>
+          <span class="reel-status-pill released-pill">PREMIERED // 2026</span>
         </div>
         <div class="upcoming-reel-grid">
-          <div class="reel-media-placeholder">
+          <div class="reel-media-preview" id="caseFile03PreviewTrigger" role="button" tabindex="0" aria-label="Play Pran Potata Biscuit AI Commercial in Screening Room">
             <div class="reel-film-perforations"></div>
-            <div class="reel-film-perforations-bottom"></div>
-            <div class="reel-slate-text">
-              <span>CASE FILE // 03</span><br>
-              <strong>CINEMATIC AI COMMERCIALS</strong><br>
-              <span>DIFFUSION SYNTHESIS &amp; SOUNDSCAPES</span>
+            <img src="assets/Pran_Potata_Poster.jpg" alt="Pran Potata Planet - Crunch Into Your Imagination AI Commercial Frame" class="reel-preview-poster" />
+            <div class="reel-preview-scrim"></div>
+            <div class="reel-preview-play-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7z" />
+              </svg>
             </div>
+            <span class="reel-preview-duration">01:16 &bull; 1080P</span>
+            <div class="reel-film-perforations-bottom"></div>
           </div>
           <div class="reel-content-details">
-            <p class="section-kicker">CINEMATIC AI EXPERIMENTAL LAB</p>
-            <h3>Generative Advertising &amp; Narrative Films</h3>
-            <p>Directing high-concept visual storyboards, prompt choreography, neural camera motion, and cinematic soundscapes for next-generation brands and festival competition circuits.</p>
+            <p class="section-kicker">PRAN POTATA BISCUIT &bull; AI TVC PRODUCTION</p>
+            <h3>Crunch Into Your Imagination &mdash; AI Commercial</h3>
+            <p>Directed and produced a full-scale generative AI television commercial for Pran Potata Biscuit, combining high-concept visual storyboarding, neural product &amp; character continuity, dynamic camera choreography, and synthetic sound design.</p>
             <div class="reel-pipeline-pills">
               <span>Midjourney v6</span>
               <span>Runway Gen-3</span>
               <span>Kling AI</span>
               <span>Premiere Pro</span>
               <span>DaVinci Resolve</span>
+              <span>AI Soundscape</span>
+            </div>
+            <div class="case-evidence-links reel-action-links">
+              <button type="button" class="evidence-pill active-pill reel-play-cta" id="caseFile03PlayBtn">
+                <span>&#9654; Play Commercial (1080p)</span>
+              </button>
+              <a href="https://drive.google.com/drive/folders/1g_6HgDxKwUdNvVxvOJ6xHe1Zsyk0oPuO?usp=drive_link" target="_blank" rel="noreferrer" class="evidence-pill">
+                <span>&#8599; Original Drive Master</span>
+              </a>
             </div>
           </div>
         </div>
