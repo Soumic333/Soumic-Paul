@@ -762,6 +762,15 @@ document.addEventListener('DOMContentLoaded', () => {
       ref: "PRISM-AI-2026"
     },
     {
+      title: "CaseCation Season 3",
+      issuer: "RAJSHAHI UNIVERSITY BUSINESS CLUB",
+      category: "NATIONAL BUSINESS CASE",
+      year: "2026",
+      desc: "Certificate of Participation in Nabil Group presents CaseCation Season 3 (Powered by Pubali Bank PLC), a national business case competition organized by Rajshahi University Business Club.",
+      img: "assets/Certificates/CaseCation Season 3.png",
+      ref: "CASE3-PART-2026-0198-02"
+    },
+    {
       title: "RoboMania 2.0 Circuit Wizardry",
       issuer: "AUST EEE SOCIETY",
       category: "ELECTRICAL ENGINEERING",

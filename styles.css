@@ -3132,6 +3132,12 @@ body.shelby-archive {
   color: var(--color-antique-gold);
 }
 
+.reel-content-details {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .reel-content-details h3 {
   font-family: var(--font-display);
   font-size: 26px;
@@ -5259,7 +5265,9 @@ body.shelby-archive {
 
 .reel-media-preview {
   position: relative;
-  height: 250px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 220px;
   background: #080705;
   border: 1px solid rgba(212, 175, 55, 0.35);
   border-radius: 3px;
