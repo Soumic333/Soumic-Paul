@@ -5485,19 +5485,20 @@ body.shelby-archive {
 
 .diary-paper-block {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
-  right: -12px;
-  width: 16px;
+  top: 7px;
+  bottom: 7px;
+  right: -15px;
+  width: 22px;
   background: repeating-linear-gradient(
     90deg,
-    #E7D8BE 0px,
-    #E7D8BE 2px,
-    #BFA985 2px,
-    #BFA985 3px
+    #EFE2C8 0px,
+    #EFE2C8 2px,
+    #B9A17A 2px,
+    #B9A17A 3px
   );
   border-top: 1px solid #9A8460;
   border-bottom: 1px solid #9A8460;
+  border-radius: 0 3px 3px 0;
   transform-origin: left center;
   transform: rotateY(88deg) translateZ(-4px);
   pointer-events: none;
@@ -5586,33 +5587,142 @@ body.shelby-archive {
 /* LEATHER HARDCOVER STYLING */
 .cover-front {
   background:
-    radial-gradient(circle at 30% 25%, rgba(184, 138, 74, 0.16) 0%, transparent 55%),
-    linear-gradient(145deg, #241910 0%, #140E09 55%, #0D0906 100%);
-  border: 2px solid #B88A4A;
-  padding: 20px;
+    radial-gradient(circle at 28% 22%, rgba(212, 175, 55, 0.14) 0%, transparent 52%),
+    radial-gradient(circle at 75% 80%, rgba(120, 78, 34, 0.18) 0%, transparent 50%),
+    linear-gradient(145deg, #2D1E13 0%, #1B120B 52%, #100B07 100%);
+  border: 2.5px solid #6E4E2B;
+  outline: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 4px 16px 16px 4px;
+  padding: 24px 24px 24px 36px;
   display: flex;
   flex-direction: column;
-  box-shadow: inset 10px 0 22px rgba(0, 0, 0, 0.75), inset 0 0 30px rgba(0, 0, 0, 0.65);
+  box-shadow:
+    inset 16px 0 24px rgba(0, 0, 0, 0.8),
+    inset -3px 0 8px rgba(212, 175, 55, 0.12),
+    inset 0 0 36px rgba(0, 0, 0, 0.72),
+    0 18px 42px rgba(0, 0, 0, 0.85);
 }
 
+/* Realistic stitched leather seam around cover perimeter */
+.cover-front::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1.5px dashed rgba(212, 175, 55, 0.58);
+  border-radius: 2px 11px 11px 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Pressed leather spine hinge crease on left */
+.diary-spine-crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 20px;
+  width: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(212, 175, 55, 0.2) 50%,
+    rgba(0, 0, 0, 0.75) 100%
+  );
+  border-left: 1px solid rgba(0, 0, 0, 0.85);
+  border-right: 1px solid rgba(255, 226, 140, 0.14);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Iconic Diary Elastic Closure Strap on right side */
+.diary-elastic-band {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  right: 22px;
+  width: 14px;
+  background: linear-gradient(90deg, #0B0907 0%, #241C14 50%, #090706 100%);
+  border-left: 1px solid rgba(212, 175, 55, 0.45);
+  border-right: 1px solid rgba(212, 175, 55, 0.45);
+  box-shadow: -3px 0 8px rgba(0, 0, 0, 0.75), 3px 0 8px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.elastic-clasp {
+  width: 18px;
+  height: 28px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #F3D27A 0%, #B88A4A 55%, #7D5922 100%);
+  border: 1px solid #FFF2C2;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+/* Riveted Metallic Brass Corner Protectors */
 .diary-corner-brass {
   position: absolute;
-  width: 24px;
-  height: 24px;
-  border: 2px solid #D4AF37;
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(135deg, #F5D57A 0%, #B88A4A 52%, #6E4E1B 100%);
+  border: 1px solid #FFE89A;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
   pointer-events: none;
+  z-index: 5;
 }
 
-.diary-corner-brass.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
-.diary-corner-brass.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
-.diary-corner-brass.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
-.diary-corner-brass.br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+.diary-corner-brass::after {
+  content: '';
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #3A270B;
+  box-shadow: 0 0 0 1px rgba(255, 232, 154, 0.55);
+}
+
+.diary-corner-brass.tl {
+  top: 0;
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  border-top-left-radius: 4px;
+}
+.diary-corner-brass.tl::after { top: 6px; left: 6px; }
+
+.diary-corner-brass.tr {
+  top: 0;
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  border-top-right-radius: 14px;
+}
+.diary-corner-brass.tr::after { top: 6px; right: 6px; }
+
+.diary-corner-brass.bl {
+  bottom: 0;
+  left: 0;
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+  border-bottom-left-radius: 4px;
+}
+.diary-corner-brass.bl::after { bottom: 6px; left: 6px; }
+
+.diary-corner-brass.br {
+  bottom: 0;
+  right: 0;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  border-bottom-right-radius: 14px;
+}
+.diary-corner-brass.br::after { bottom: 6px; right: 6px; }
 
 .cover-gold-frame {
+  position: relative;
+  z-index: 3;
   flex: 1;
-  border: 1px dashed rgba(212, 175, 55, 0.45);
-  border-radius: 4px;
-  padding: 28px 22px;
+  border: 1.5px solid rgba(212, 175, 55, 0.5);
+  box-shadow: inset 0 0 0 3px rgba(15, 10, 7, 0.85), inset 0 0 0 4px rgba(212, 175, 55, 0.24);
+  border-radius: 4px 8px 8px 4px;
+  padding: 26px 26px 26px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
