@@ -4535,11 +4535,11 @@ body.shelby-archive {
   position: relative;
   width: 100%;
   max-width: 1320px;
-  margin: 10px auto 30px;
+  margin: 10px auto 0;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  min-height: 540px;
+  min-height: 480px;
 }
 
 /* TOP 5 GOLDEN CINEMA STARS WITH TWINKLING GLINTS */
@@ -4744,19 +4744,39 @@ body.shelby-archive {
 .portrait-stage-grounded {
   position: relative;
   z-index: 3;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: -1px;
 }
 
 .hero-poster-img.grounded-hero-img {
   display: block;
-  max-width: 520px;
-  width: 100%;
-  height: clamp(420px, 54vh, 640px);
+  width: auto;
+  max-width: min(480px, 88vw);
+  height: auto;
+  max-height: clamp(360px, 50vh, 520px);
   object-fit: contain;
+  object-position: bottom center;
   filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.35)) drop-shadow(0 25px 45px rgba(0, 0, 0, 0.98)) contrast(1.06);
-  /* Solid silhouette - no waist cut off, extending to physical platform */
+  /* Solid silhouette - seated flush on top of the production slate box */
   -webkit-mask-image: none !important;
   mask-image: none !important;
+  animation: heroPopUpFromBox 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  will-change: transform, opacity;
   transition: transform 0.4s var(--ease-cinematic);
+}
+
+@keyframes heroPopUpFromBox {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .hero-grounded-centerpiece:hover .grounded-hero-img {
@@ -4831,19 +4851,12 @@ body.shelby-archive {
     display: none;
   }
   .hero-cinema-theatre-stage {
-    min-height: 420px;
+    min-height: 320px;
   }
   .hero-poster-img.grounded-hero-img {
-    max-width: 340px;
-  }
-  .hero-pedestal-platform {
-    width: 320px;
-  }
-  .pedestal-disc-top {
-    width: 320px;
-  }
-  .pedestal-disc-rim {
-    width: 330px;
+    max-width: 320px;
+    max-height: 360px;
+    filter: contrast(1.04);
   }
 }
 
