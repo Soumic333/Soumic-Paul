@@ -771,6 +771,15 @@ document.addEventListener('DOMContentLoaded', () => {
       ref: "CASE3-PART-2026-0198-02"
     },
     {
+      title: "BiZCEPTION 2026",
+      issuer: "DHAKA UNIVERSITY CAREER CLUB (DUCC)",
+      category: "BUSINESS STRATEGY & CASE",
+      year: "2026",
+      desc: "Certificate of Excellence in recognition of distinguished participation in BiZCEPTION 2026 (Presented by Bashundhara, Co-Title Coca-Cola), organized by Dhaka University Career Club (DUCC).",
+      img: "assets/Certificates/BiZCEPTION_2026.png",
+      ref: "DUCC-BIZ-2026"
+    },
+    {
       title: "RoboMania 2.0 Circuit Wizardry",
       issuer: "AUST EEE SOCIETY",
       category: "ELECTRICAL ENGINEERING",
