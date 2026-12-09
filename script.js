@@ -6,52 +6,9 @@
 document.addEventListener('DOMContentLoaded', () => {
 
   /* =========================================================
-     1. GLOBAL CONSTANTS & SECTION DEFINITIONS (8 CONVENTIONAL)
-     Home • About • Education • Experience & Leadership • Projects • Skills • Certificates • Contact
+     1. GLOBAL CONSTANTS
      ========================================================= */
   const NAV_OFFSET = 78;
-
-  const SECTION_REGISTRY = {
-    'home': 'CHAPTER 01 // ARCHIVE ADMISSION',
-    'about': 'CHAPTER 02 // DOSSIER & GAZETTE',
-    'projects': 'CHAPTER 03 // AI PRODUCTION & COMMERCIALS',
-    'engineering': 'CHAPTER 04 // HARDWARE & CIRCUIT LAB',
-    'bizcomp-slides': 'CHAPTER 05 // BIZCOMP CASE VAULT',
-    'education': 'CHAPTER 06 // ACADEMIC RECORD',
-    'leadership': 'CHAPTER 07 // LEADERSHIP & GUILD',
-    'skills': 'CHAPTER 08 // WORKSHOP ARSENAL',
-    'certificates': 'CHAPTER 09 // AUTOMATIC SCREENING ROOM',
-    'contact': 'CHAPTER 10 // SECURE TRANSMISSION'
-  };
-
-  /* =========================================================
-     2. RAILWAY TRACK PROGRESS ENGINE
-     Synchronizes scroll position with railway locomotive track
-     ========================================================= */
-  const railwayLoco = document.getElementById('railwayLocomotiveGlyph');
-  const railwayChapter = document.getElementById('railwayCurrentChapter');
-  let tickingScroll = false;
-
-  function updateRailwayProgress() {
-    if (!tickingScroll) {
-      window.requestAnimationFrame(() => {
-        const docElem = document.documentElement;
-        const scrollHeight = docElem.scrollHeight - window.innerHeight;
-        const percentage = scrollHeight > 0 
-          ? Math.min(100, Math.max(0, (window.scrollY / scrollHeight) * 100)) 
-          : 0;
-
-        if (railwayLoco) {
-          railwayLoco.style.left = `${percentage}%`;
-        }
-        tickingScroll = false;
-      });
-      tickingScroll = true;
-    }
-  }
-
-  window.addEventListener('scroll', updateRailwayProgress, { passive: true });
-  updateRailwayProgress();
 
   /* =========================================================
      3. CLEAN ANCHOR NAVIGATION WITH OFFSET
@@ -101,11 +58,6 @@ document.addEventListener('DOMContentLoaded', () => {
               link.classList.remove('active');
             }
           });
-
-          // Update railway station progress text
-          if (railwayChapter && SECTION_REGISTRY[currentId]) {
-            railwayChapter.innerText = SECTION_REGISTRY[currentId];
-          }
         }
       });
     }, {
@@ -150,14 +102,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let width = (sparksCanvas.width = window.innerWidth);
     let height = (sparksCanvas.height = window.innerHeight);
 
+    let sparkResizeTimer = null;
     window.addEventListener('resize', () => {
-      width = sparksCanvas.width = window.innerWidth;
-      height = sparksCanvas.height = window.innerHeight;
+      clearTimeout(sparkResizeTimer);
+      sparkResizeTimer = setTimeout(() => {
+        width = sparksCanvas.width = window.innerWidth;
+        height = sparksCanvas.height = window.innerHeight;
+      }, 150);
     }, { passive: true });
 
     // Spark particle pool
     const particles = [];
-    const maxParticles = isFinePointer ? 85 : 30;
+    const maxParticles = isFinePointer ? 75 : 24;
 
     // Palette: warm parchment, gold, amber, bronze
     const sparkPalette = [
@@ -203,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Ambient floating embers in background
     const ambientEmbers = [];
-    const maxEmbers = 22;
+    const maxEmbers = isFinePointer ? 20 : 10;
     for (let i = 0; i < maxEmbers; i++) {
       ambientEmbers.push({
         x: Math.random() * width,
@@ -249,81 +205,84 @@ document.addEventListener('DOMContentLoaded', () => {
       triggerSparkBurst(x, y, count);
     };
 
-    // Mouse movement listener (throttled)
-    let lastMoveTime = 0;
-    window.addEventListener('mousemove', (e) => {
-      const now = performance.now();
-      if (now - lastMoveTime > 32) {
-        lastMoveTime = now;
-        createSparkTrail(e.clientX, e.clientY, 2);
+    // Mouse movement listener (throttled, desktop pointers only)
+    if (isFinePointer) {
+      let lastMoveTime = 0;
+      window.addEventListener('mousemove', (e) => {
+        const now = performance.now();
+        if (now - lastMoveTime > 36) {
+          lastMoveTime = now;
+          createSparkTrail(e.clientX, e.clientY, 2);
 
-        // Occasional mini radial spark
-        if (Math.random() < 0.025) {
-          triggerSparkBurst(e.clientX, e.clientY, 6);
+          if (Math.random() < 0.025) {
+            triggerSparkBurst(e.clientX, e.clientY, 6);
+          }
         }
-      }
-    }, { passive: true });
+      }, { passive: true });
+
+      // Delegated hover spark for primary interactive controls
+      document.addEventListener('pointerover', (e) => {
+        const target = e.target.closest && e.target.closest('.archive-btn, .film-cta-primary, .film-cta-secondary, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
+        if (!target || (e.relatedTarget && target.contains(e.relatedTarget))) return;
+        const rect = target.getBoundingClientRect();
+        triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 7);
+      }, { passive: true });
+    }
 
     // Click burst on document
     window.addEventListener('click', (e) => {
-      triggerSparkBurst(e.clientX, e.clientY, 16);
+      triggerSparkBurst(e.clientX, e.clientY, 14);
     }, { passive: true });
 
-    // Interactive elements trigger controlled spark burst
-    const interactiveElements = document.querySelectorAll(
-      'button, a, .screening-tab, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier, .workshop-panel'
-    );
-    interactiveElements.forEach(el => {
-      el.addEventListener('mouseenter', () => {
-        const rect = el.getBoundingClientRect();
-        triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 7);
-      }, { passive: true });
-    });
-
-    // Main animation loop
-    let isVisible = true;
-    document.addEventListener('visibilitychange', () => {
-      isVisible = !document.hidden;
-    });
+    // Main animation loop (pauses cleanly when tab is hidden)
+    let sparkRafId = null;
 
     function renderSparkSystem() {
-      if (isVisible) {
-        ctx.clearRect(0, 0, width, height);
+      if (document.hidden) {
+        sparkRafId = null;
+        return;
+      }
+      ctx.clearRect(0, 0, width, height);
 
-        // 1. Draw ambient floating embers (Hero & Footer atmosphere)
-        for (let i = 0; i < ambientEmbers.length; i++) {
-          const emb = ambientEmbers[i];
-          emb.oscillation += 0.02;
-          emb.x += emb.vx + Math.sin(emb.oscillation) * 0.25;
-          emb.y += emb.vy;
+      // 1. Draw ambient floating embers
+      for (let i = 0; i < ambientEmbers.length; i++) {
+        const emb = ambientEmbers[i];
+        emb.oscillation += 0.02;
+        emb.x += emb.vx + Math.sin(emb.oscillation) * 0.25;
+        emb.y += emb.vy;
 
-          if (emb.y < -10) {
-            emb.y = height + 10;
-            emb.x = Math.random() * width;
-          }
-          if (emb.x < -10) emb.x = width + 10;
-          if (emb.x > width + 10) emb.x = -10;
-
-          ctx.fillStyle = `rgba(212, 163, 89, ${emb.alpha * 0.55})`;
-          ctx.beginPath();
-          ctx.arc(emb.x, emb.y, emb.size, 0, Math.PI * 2);
-          ctx.fill();
+        if (emb.y < -10) {
+          emb.y = height + 10;
+          emb.x = Math.random() * width;
         }
+        if (emb.x < -10) emb.x = width + 10;
+        if (emb.x > width + 10) emb.x = -10;
 
-        // 2. Draw and update dynamic spark particles
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.update();
-          p.draw(ctx);
-          if (p.life <= 0) {
-            particles.splice(i, 1);
-          }
+        ctx.fillStyle = `rgba(212, 163, 89, ${emb.alpha * 0.55})`;
+        ctx.beginPath();
+        ctx.arc(emb.x, emb.y, emb.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Draw and update dynamic spark particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.update();
+        p.draw(ctx);
+        if (p.life <= 0) {
+          particles.splice(i, 1);
         }
       }
-      requestAnimationFrame(renderSparkSystem);
+      sparkRafId = requestAnimationFrame(renderSparkSystem);
     }
 
-    renderSparkSystem();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !sparkRafId) {
+        sparkRafId = requestAnimationFrame(renderSparkSystem);
+      }
+    });
+
+    sparkRafId = requestAnimationFrame(renderSparkSystem);
   }
 
   /* =========================================================
@@ -357,12 +316,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const sigCtx = signalCanvas ? signalCanvas.getContext('2d') : null;
+    let sigGrad = null;
+    if (sigCtx && signalCanvas) {
+      sigGrad = sigCtx.createLinearGradient(0, 0, signalCanvas.width, 0);
+      sigGrad.addColorStop(0, '#D4AF37');
+      sigGrad.addColorStop(0.5, '#FFD700');
+      sigGrad.addColorStop(1, '#FFF2C2');
+    }
+
     let phase = 0;
+    let isMemoVisible = false;
+    let memoRafId = null;
 
     const renderMemo3D = (timeMs) => {
-      if (!document.hidden && window.innerWidth > 900 && !prefersReduced) {
+      if (!isMemoVisible || document.hidden) {
+        memoRafId = null;
+        return;
+      }
+
+      if (window.innerWidth > 900 && !prefersReduced) {
         if (!pointerActive) {
-          // Organic autonomous 3D pendulum sway when idle
           const t = timeMs * 0.0011;
           targetRotY = Math.sin(t) * 5.2;
           targetRotX = Math.cos(t * 0.85) * 3.4;
@@ -374,8 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
         memoConsoleShell.style.transform = `rotateX(${(curRotX * 0.55).toFixed(2)}deg) rotateY(${(curRotY * 0.45 - 2).toFixed(2)}deg)`;
       }
 
-      // Render Live Electrical-Square -> Smooth Cinema-Sine Morphing Waveform
-      if (sigCtx && signalCanvas && !document.hidden) {
+      if (sigCtx && signalCanvas) {
         const w = signalCanvas.width;
         const h = signalCanvas.height;
         const midY = h / 2;
@@ -383,7 +355,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         sigCtx.clearRect(0, 0, w, h);
 
-        // Baseline trace
         sigCtx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
         sigCtx.lineWidth = 1;
         sigCtx.beginPath();
@@ -391,20 +362,13 @@ document.addEventListener('DOMContentLoaded', () => {
         sigCtx.lineTo(w, midY);
         sigCtx.stroke();
 
-        // Morphing golden signal line
-        const grad = sigCtx.createLinearGradient(0, 0, w, 0);
-        grad.addColorStop(0, '#D4AF37');
-        grad.addColorStop(0.5, '#FFD700');
-        grad.addColorStop(1, '#FFF2C2');
-
-        sigCtx.strokeStyle = grad;
+        sigCtx.strokeStyle = sigGrad;
         sigCtx.lineWidth = 1.6;
         sigCtx.beginPath();
 
         for (let x = 0; x <= w; x += 2) {
-          const progress = x / w; // 0 (Electrical Digital) -> 1 (Smooth Cinema Wave)
+          const progress = x / w;
           const rawSine = Math.sin(x * 0.055 - phase);
-          // Tanh approximation smoothly transitions square wave (left) into pure sine (right)
           const sharpness = 4.2 * (1 - progress) + 0.15;
           const morphed = Math.tanh(rawSine * sharpness) / Math.tanh(sharpness);
           const env = 0.5 + 0.5 * Math.sin(x * 0.015 + phase * 0.4);
@@ -416,15 +380,26 @@ document.addEventListener('DOMContentLoaded', () => {
         sigCtx.stroke();
       }
 
-      requestAnimationFrame(renderMemo3D);
+      memoRafId = requestAnimationFrame(renderMemo3D);
     };
 
-    requestAnimationFrame(renderMemo3D);
+    const startMemoLoop = () => {
+      if (!memoRafId && isMemoVisible && !document.hidden) {
+        memoRafId = requestAnimationFrame(renderMemo3D);
+      }
+    };
+
+    const memoObserver = new IntersectionObserver((entries) => {
+      isMemoVisible = entries[0].isIntersecting;
+      if (isMemoVisible) startMemoLoop();
+    }, { threshold: 0.05 });
+    memoObserver.observe(aboutTheater);
+
+    document.addEventListener('visibilitychange', startMemoLoop);
   }
 
   /* =========================================================
-     7. SOUMIC'S LIFELESS UPDATES — 3D SURREAL ZERO-GRAVITY ORBIT SPACE
-     Infinite wireframe void, interlocking gyroscopes, anti-gravity card ring
+     7. MILESTONE DISPATCHES — 3D ORBITAL SPACE SHOWCASE
      ========================================================= */
   const surrealVoid = document.getElementById('gazetteWrapper');
   const surrealStage = document.getElementById('surrealOrbitStage');
@@ -449,11 +424,15 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastY = 0;
     let pauseOrbitUntil = 0;
     let isHoveringCard = false;
+    let prevClosestIdx = -1;
+    let isVoidVisible = false;
+    let voidRafId = null;
 
     const getOrbitRadius = () => (window.innerWidth <= 900 ? 255 : 415);
 
     const renderSurrealOrbit = (nowTime = 0) => {
-      const radius = getOrbitRadius();
+      const isMobileView = window.innerWidth <= 900;
+      const radius = isMobileView ? 255 : 415;
       const totalPitch = orbitPitch + passivePitchTilt;
       surrealRing.style.transform = `rotateX(${totalPitch.toFixed(2)}deg)`;
 
@@ -474,23 +453,29 @@ document.addEventListener('DOMContentLoaded', () => {
           closestIdx = i;
         }
 
-        // Unrealistic Figure-8 Lissajous anti-gravity wave + subtle breathing radius
         const waveT = nowTime * 0.0012;
         const floatArcY = Math.sin(rad * 2 + waveT) * 18;
         const radialPulse = radius + Math.cos(rad * 3 - waveT) * 16;
         const tiltZ = Math.sin(rad + waveT * 0.5) * -5.2;
         const cardOpacity = Math.max(0.24, Math.min(1, (frontness + 1.15) / 1.82));
-        const brightness = 0.48 + Math.max(0, (frontness + 1) / 2) * 0.62;
 
         card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
         card.style.opacity = cardOpacity.toFixed(2);
-        card.style.filter = `brightness(${brightness.toFixed(2)})`;
+        if (!isMobileView) {
+          const brightness = 0.48 + Math.max(0, (frontness + 1) / 2) * 0.62;
+          card.style.filter = `brightness(${brightness.toFixed(2)})`;
+        } else if (card.style.filter) {
+          card.style.filter = '';
+        }
         card.style.zIndex = String(Math.round((frontness + 1) * 50));
       });
 
-      surrealCards.forEach((card, i) => {
-        card.classList.toggle('is-orb-focus', i === closestIdx);
-      });
+      if (closestIdx !== prevClosestIdx) {
+        prevClosestIdx = closestIdx;
+        surrealCards.forEach((card, i) => {
+          card.classList.toggle('is-orb-focus', i === closestIdx);
+        });
+      }
     };
 
     const focusNodeByIndex = (targetIdx) => {
@@ -503,33 +488,48 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const animateVoidLoop = (now) => {
-      if (!document.hidden) {
-        if (targetYaw !== null) {
-          const delta = targetYaw - orbitYaw;
-          orbitYaw += delta * 0.11;
-          if (Math.abs(delta) < 0.12) {
-            orbitYaw = targetYaw;
-            targetYaw = null;
-          }
-        } else if (!isDraggingVoid) {
-          // Spring tilted 3D plane smoothly back into core center orientation
-          orbitPitch += (-4 - orbitPitch) * 0.085;
-          if (Math.abs(-4 - orbitPitch) < 0.05) orbitPitch = -4;
+      if (!isVoidVisible || document.hidden) {
+        voidRafId = null;
+        return;
+      }
+      if (targetYaw !== null) {
+        const delta = targetYaw - orbitYaw;
+        orbitYaw += delta * 0.11;
+        if (Math.abs(delta) < 0.12) {
+          orbitYaw = targetYaw;
+          targetYaw = null;
+        }
+      } else if (!isDraggingVoid) {
+        orbitPitch += (-4 - orbitPitch) * 0.085;
+        if (Math.abs(-4 - orbitPitch) < 0.05) orbitPitch = -4;
 
-          if (Math.abs(velYaw) > 0.18) {
-            orbitYaw += velYaw;
-            velYaw *= 0.9;
-          } else {
-            velYaw = 0;
-            if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
-              orbitYaw -= 0.16;
-            }
+        if (Math.abs(velYaw) > 0.18) {
+          orbitYaw += velYaw;
+          velYaw *= 0.9;
+        } else {
+          velYaw = 0;
+          if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
+            orbitYaw -= 0.16;
           }
         }
-        renderSurrealOrbit(now);
       }
-      requestAnimationFrame(animateVoidLoop);
+      renderSurrealOrbit(now);
+      voidRafId = requestAnimationFrame(animateVoidLoop);
     };
+
+    const startVoidLoop = () => {
+      if (!voidRafId && isVoidVisible && !document.hidden) {
+        voidRafId = requestAnimationFrame(animateVoidLoop);
+      }
+    };
+
+    const voidObserver = new IntersectionObserver((entries) => {
+      isVoidVisible = entries[0].isIntersecting;
+      if (isVoidVisible) startVoidLoop();
+    }, { threshold: 0.05 });
+    voidObserver.observe(surrealVoid || surrealStage);
+
+    document.addEventListener('visibilitychange', startVoidLoop);
 
     if (surrealVoid && voidCursorAura) {
       surrealVoid.addEventListener('mousemove', (e) => {
@@ -600,7 +600,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     renderSurrealOrbit(0);
-    requestAnimationFrame(animateVoidLoop);
   }
 
   /* =========================================================
@@ -745,32 +744,40 @@ document.addEventListener('DOMContentLoaded', () => {
   let bezelRotation = 0;
   let distanceRotation = 0;
 
-  // Running 24 FPS Cinema Timecode (Motion Graphic)
+  // Running 24 FPS Cinema Timecode (only ticks when Leadership section is in view)
   let timecodeFrames = 18;
   let timecodeSeconds = 24;
   let timecodeMinutes = 1;
   let timecodeHours = 0;
   const timecodeEl = document.getElementById('hudTimecode');
+  const leadershipSection = document.getElementById('leadership');
+  let isLeadershipVisible = false;
 
-  setInterval(() => {
-    timecodeFrames++;
-    if (timecodeFrames >= 24) {
-      timecodeFrames = 0;
-      timecodeSeconds++;
-      if (timecodeSeconds >= 60) {
-        timecodeSeconds = 0;
-        timecodeMinutes++;
-        if (timecodeMinutes >= 60) {
-          timecodeMinutes = 0;
-          timecodeHours++;
+  if (leadershipSection && timecodeEl) {
+    const leadershipObserver = new IntersectionObserver((entries) => {
+      isLeadershipVisible = entries[0].isIntersecting;
+    }, { threshold: 0.05 });
+    leadershipObserver.observe(leadershipSection);
+
+    setInterval(() => {
+      if (!isLeadershipVisible || document.hidden) return;
+      timecodeFrames++;
+      if (timecodeFrames >= 24) {
+        timecodeFrames = 0;
+        timecodeSeconds++;
+        if (timecodeSeconds >= 60) {
+          timecodeSeconds = 0;
+          timecodeMinutes++;
+          if (timecodeMinutes >= 60) {
+            timecodeMinutes = 0;
+            timecodeHours++;
+          }
         }
       }
-    }
-    if (timecodeEl) {
       const pad = (n) => String(n).padStart(2, '0');
-      timecodeEl.innerText = `${pad(timecodeHours)}:${pad(timecodeMinutes)}:${pad(timecodeSeconds)}:${pad(timecodeFrames)}`;
-    }
-  }, 1000 / 24);
+      timecodeEl.textContent = `${pad(timecodeHours)}:${pad(timecodeMinutes)}:${pad(timecodeSeconds)}:${pad(timecodeFrames)}`;
+    }, 1000 / 24);
+  }
 
   function triggerClapperSnap() {
     if (clapperArmTop) {
@@ -1482,6 +1489,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let isCertPaused = false;
   let isCertSectionVisible = false;
   let isTransitioning = false;
+  let certRafId = null;
 
   // Preload next certificate image to guarantee instantaneous, flicker-free presentation
   function preloadCertificateImage(index) {
@@ -1509,15 +1517,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Instant clean paint on initial page load
     if (isInitial) {
-      if (screeningCounter) screeningCounter.innerText = `NOW SCREENING · RECORD ${paddedIndex} / ${paddedTotal}`;
-      if (theatreCurrentNum) theatreCurrentNum.innerText = paddedIndex;
-      if (theatreTotalNum) theatreTotalNum.innerText = paddedTotal;
-      if (theatreRefCode) theatreRefCode.innerText = nextCert.ref;
-      if (certTitleText) certTitleText.innerText = nextCert.title;
-      if (theatreIssuerText) theatreIssuerText.innerText = nextCert.issuer;
-      if (certCatText) certCatText.innerText = nextCert.category;
-      if (theatreYearText) theatreYearText.innerText = nextCert.year;
-      if (certDescText) certDescText.innerText = nextCert.desc;
+      if (screeningCounter) screeningCounter.textContent = `NOW SCREENING · RECORD ${paddedIndex} / ${paddedTotal}`;
+      if (theatreCurrentNum) theatreCurrentNum.textContent = paddedIndex;
+      if (theatreTotalNum) theatreTotalNum.textContent = paddedTotal;
+      if (theatreRefCode) theatreRefCode.textContent = nextCert.ref;
+      if (certTitleText) certTitleText.textContent = nextCert.title;
+      if (theatreIssuerText) theatreIssuerText.textContent = nextCert.issuer;
+      if (certCatText) certCatText.textContent = nextCert.category;
+      if (theatreYearText) theatreYearText.textContent = nextCert.year;
+      if (certDescText) certDescText.textContent = nextCert.desc;
 
       if (screeningActiveImg) {
         screeningActiveImg.src = nextCert.img;
@@ -1561,15 +1569,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (theatreMetaWrap) {
       theatreMetaWrap.classList.add('meta-transitioning');
       setTimeout(() => {
-        if (screeningCounter) screeningCounter.innerText = `NOW SCREENING · RECORD ${paddedIndex} / ${paddedTotal}`;
-        if (theatreCurrentNum) theatreCurrentNum.innerText = paddedIndex;
-        if (theatreTotalNum) theatreTotalNum.innerText = paddedTotal;
-        if (theatreRefCode) theatreRefCode.innerText = nextCert.ref;
-        if (certTitleText) certTitleText.innerText = nextCert.title;
-        if (theatreIssuerText) theatreIssuerText.innerText = nextCert.issuer;
-        if (certCatText) certCatText.innerText = nextCert.category;
-        if (theatreYearText) theatreYearText.innerText = nextCert.year;
-        if (certDescText) certDescText.innerText = nextCert.desc;
+        if (screeningCounter) screeningCounter.textContent = `NOW SCREENING · RECORD ${paddedIndex} / ${paddedTotal}`;
+        if (theatreCurrentNum) theatreCurrentNum.textContent = paddedIndex;
+        if (theatreTotalNum) theatreTotalNum.textContent = paddedTotal;
+        if (theatreRefCode) theatreRefCode.textContent = nextCert.ref;
+        if (certTitleText) certTitleText.textContent = nextCert.title;
+        if (theatreIssuerText) theatreIssuerText.textContent = nextCert.issuer;
+        if (certCatText) certCatText.textContent = nextCert.category;
+        if (theatreYearText) theatreYearText.textContent = nextCert.year;
+        if (certDescText) certDescText.textContent = nextCert.desc;
 
         theatreMetaWrap.classList.remove('meta-transitioning');
       }, 280);
@@ -1626,14 +1634,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Automatic infinite screening loop
+  // Automatic infinite screening loop (only runs while visible and active)
   function runCertificateAutoplay(timestamp) {
     if (!cycleStartTime) cycleStartTime = timestamp;
 
     const modal = document.getElementById('certModal');
     const isModalOpen = modal && modal.classList.contains('open');
 
-    if (!isCertPaused && isCertSectionVisible && !document.hidden && !prefersReduced && !isModalOpen) {
+    if (isCertPaused || !isCertSectionVisible || document.hidden || prefersReduced) {
+      certRafId = null;
+      return;
+    }
+
+    if (!isModalOpen) {
       const elapsed = timestamp - cycleStartTime;
       const progress = Math.min(100, (elapsed / AUTOPLAY_CYCLE_MS) * 100);
 
@@ -1646,11 +1659,17 @@ document.addEventListener('DOMContentLoaded', () => {
         cycleStartTime = timestamp;
       }
     } else {
-      // Sync cycle start time when paused so progress line remains steady
       cycleStartTime = timestamp;
     }
 
-    requestAnimationFrame(runCertificateAutoplay);
+    certRafId = requestAnimationFrame(runCertificateAutoplay);
+  }
+
+  function startCertificateAutoplay() {
+    if (!certRafId && !isCertPaused && isCertSectionVisible && !document.hidden && !prefersReduced) {
+      cycleStartTime = performance.now();
+      certRafId = requestAnimationFrame(runCertificateAutoplay);
+    }
   }
 
   // Viewport Observer (only runs animation when certificates section is visible)
@@ -1658,7 +1677,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const certObserver = new IntersectionObserver((entries) => {
       isCertSectionVisible = entries[0].isIntersecting;
       if (isCertSectionVisible) {
-        cycleStartTime = performance.now();
+        startCertificateAutoplay();
       }
     }, { threshold: 0.12 });
 
@@ -1669,10 +1688,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (theatreEnv) {
     theatreEnv.addEventListener('mouseenter', () => { isCertPaused = true; });
     theatreEnv.addEventListener('mouseleave', () => { 
-      // Only resume if user didn't manually toggle pause
       if (!theatrePlayPauseBtn || !theatrePlayPauseBtn.classList.contains('manual-paused')) {
         isCertPaused = false; 
-        cycleStartTime = performance.now();
+        startCertificateAutoplay();
       }
     });
   }
@@ -1683,13 +1701,13 @@ document.addEventListener('DOMContentLoaded', () => {
       isCertPaused = !isCertPaused;
       if (isCertPaused) {
         theatrePlayPauseBtn.classList.add('manual-paused');
-        if (theatrePlayPauseGlyph) theatrePlayPauseGlyph.innerText = '▶';
+        if (theatrePlayPauseGlyph) theatrePlayPauseGlyph.textContent = '▶';
         theatrePlayPauseBtn.setAttribute('aria-label', 'Resume automatic screening');
       } else {
         theatrePlayPauseBtn.classList.remove('manual-paused');
-        if (theatrePlayPauseGlyph) theatrePlayPauseGlyph.innerText = '⏸';
+        if (theatrePlayPauseGlyph) theatrePlayPauseGlyph.textContent = '⏸';
         theatrePlayPauseBtn.setAttribute('aria-label', 'Pause automatic screening');
-        cycleStartTime = performance.now();
+        startCertificateAutoplay();
       }
     });
   }
@@ -1714,7 +1732,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       if (!theatrePlayPauseBtn || !theatrePlayPauseBtn.classList.contains('manual-paused')) {
         isCertPaused = false;
-        cycleStartTime = performance.now();
+        startCertificateAutoplay();
       }
     }
   });
@@ -1760,24 +1778,39 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Launch initial display & continuous infinite auto-screening
+  // Launch initial display; IntersectionObserver starts autoplay loop when visible
   displayCertificate(0, false, true);
-  requestAnimationFrame(runCertificateAutoplay);
 
   /* =========================================================
      13. HIGH-PERFORMANCE AMBIENT SMOKE CANVAS
-     Subtle atmospheric mist, pause on hidden tab
+     Pre-rendered radial sprite, pauses on hidden tab
      ========================================================= */
   const smokeCanvas = document.getElementById('ambient-smoke');
-  if (smokeCanvas && window.innerWidth > 600 && !prefersReduced) {
+  if (smokeCanvas && window.innerWidth > 900 && !prefersReduced) {
     const ctx = smokeCanvas.getContext('2d');
     let sWidth = (smokeCanvas.width = window.innerWidth);
     let sHeight = (smokeCanvas.height = window.innerHeight);
 
+    let smokeResizeTimer = null;
     window.addEventListener('resize', () => {
-      sWidth = smokeCanvas.width = window.innerWidth;
-      sHeight = smokeCanvas.height = window.innerHeight;
+      clearTimeout(smokeResizeTimer);
+      smokeResizeTimer = setTimeout(() => {
+        sWidth = smokeCanvas.width = window.innerWidth;
+        sHeight = smokeCanvas.height = window.innerHeight;
+      }, 150);
     }, { passive: true });
+
+    // Pre-render one smoke puff sprite once instead of allocating radial gradients every frame
+    const puffSprite = document.createElement('canvas');
+    puffSprite.width = 128;
+    puffSprite.height = 128;
+    const pCtx = puffSprite.getContext('2d');
+    const puffGrad = pCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    puffGrad.addColorStop(0, 'rgba(184, 138, 74, 1)');
+    puffGrad.addColorStop(0.65, 'rgba(23, 21, 17, 0.3)');
+    puffGrad.addColorStop(1, 'rgba(23, 21, 17, 0)');
+    pCtx.fillStyle = puffGrad;
+    pCtx.fillRect(0, 0, 128, 128);
 
     const smokeParticles = [];
     const maxSmoke = 10;
@@ -1793,42 +1826,42 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    let isTabActive = true;
-    document.addEventListener('visibilitychange', () => {
-      isTabActive = !document.hidden;
-    });
+    let smokeRafId = null;
 
     function renderSmoke() {
-      if (isTabActive) {
-        ctx.clearRect(0, 0, sWidth, sHeight);
-
-        for (let i = 0; i < smokeParticles.length; i++) {
-          const p = smokeParticles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-
-          if (p.y < -p.radius * 2) {
-            p.y = sHeight + p.radius;
-            p.x = Math.random() * sWidth;
-          }
-          if (p.x < -p.radius) p.x = sWidth + p.radius;
-          if (p.x > sWidth + p.radius) p.x = -p.radius;
-
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
-          grad.addColorStop(0, `rgba(184, 138, 74, ${p.alpha})`);
-          grad.addColorStop(0.65, `rgba(23, 21, 17, ${p.alpha * 0.3})`);
-          grad.addColorStop(1, 'transparent');
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      if (document.hidden) {
+        smokeRafId = null;
+        return;
       }
-      requestAnimationFrame(renderSmoke);
+      ctx.clearRect(0, 0, sWidth, sHeight);
+
+      for (let i = 0; i < smokeParticles.length; i++) {
+        const p = smokeParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.y < -p.radius * 2) {
+          p.y = sHeight + p.radius;
+          p.x = Math.random() * sWidth;
+        }
+        if (p.x < -p.radius) p.x = sWidth + p.radius;
+        if (p.x > sWidth + p.radius) p.x = -p.radius;
+
+        ctx.globalAlpha = p.alpha;
+        ctx.drawImage(puffSprite, p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2);
+      }
+      ctx.globalAlpha = 1;
+
+      smokeRafId = requestAnimationFrame(renderSmoke);
     }
 
-    renderSmoke();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !smokeRafId) {
+        smokeRafId = requestAnimationFrame(renderSmoke);
+      }
+    });
+
+    smokeRafId = requestAnimationFrame(renderSmoke);
   }
 
   /* =========================================================
@@ -2348,8 +2381,9 @@ document.addEventListener('keydown', event => {
   let pointerHovering = false;
   let pointerTiltX = 0;
   let pointerTiltY = 0;
-  let isStageVisible = true;
+  let isStageVisible = false;
   let lastFrameTs = 0;
+  let bizcompRafId = null;
 
   let openDeck = null;
   let openSlideIdx = 0;
@@ -2434,7 +2468,11 @@ document.addEventListener('keydown', event => {
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resizeSpaceCanvas();
-  window.addEventListener('resize', resizeSpaceCanvas);
+  let spaceResizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(spaceResizeTimer);
+    spaceResizeTimer = setTimeout(resizeSpaceCanvas, 150);
+  }, { passive: true });
 
   function renderSpaceCanvas(dt) {
     if (!ctx || !stage) return;
@@ -2467,68 +2505,82 @@ document.addEventListener('keydown', event => {
   }
 
   function animateOrbit(ts) {
+    if (!isStageVisible || document.hidden || (modal && modal.classList.contains('open'))) {
+      bizcompRafId = null;
+      lastFrameTs = 0;
+      return;
+    }
+
     if (!lastFrameTs) lastFrameTs = ts;
     const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
     lastFrameTs = ts;
 
-    if (isStageVisible && !(modal && modal.classList.contains('open'))) {
-      if (targetAngle !== null) {
-        const delta = targetAngle - orbitAngle;
-        orbitAngle += delta * Math.min(1, dt * 8.5);
-        if (Math.abs(delta) < 0.002) {
-          orbitAngle = targetAngle;
-          targetAngle = null;
-        }
-      } else if (!isDragging) {
-        orbitAngle += velocity * dt;
-        velocity *= Math.pow(0.04, dt);
-        if (Math.abs(velocity) < 0.015 && !pointerHovering) {
-          orbitAngle -= 0.14 * dt;
-        }
+    if (targetAngle !== null) {
+      const delta = targetAngle - orbitAngle;
+      orbitAngle += delta * Math.min(1, dt * 8.5);
+      if (Math.abs(delta) < 0.002) {
+        orbitAngle = targetAngle;
+        targetAngle = null;
       }
-
-      const stageW = stage.clientWidth || 1000;
-      const isCompact = window.innerWidth <= 900;
-      const radiusX = isCompact ? Math.min(250, stageW * 0.4) : Math.min(460, stageW * 0.42);
-
-      let bestFrontIdx = 0;
-      let bestDepth = -Infinity;
-
-      for (let i = 0; i < totalDecks; i++) {
-        const theta = orbitAngle + i * stepAngle;
-        const cosT = Math.cos(theta);
-        const sinT = Math.sin(theta);
-
-        const x = sinT * radiusX;
-        const yArc = -cosT * (isCompact ? 18 : 30) + Math.sin(ts * 0.0016 + i * 0.72) * (isCompact ? 7 : 12) + pointerTiltY * 12 * cosT;
-        const rotY = (sinT * -34) + pointerTiltX * 7;
-        const rotX = -sinT * sinT * 6 + pointerTiltY * -5;
-        const scale = 0.62 + ((cosT + 1) * 0.5) * 0.44;
-        const brightness = 0.52 + ((cosT + 1) * 0.5) * 0.48;
-
-        const card = cardElements[i];
-        card.style.transform = `perspective(1350px) translate3d(${x.toFixed(1)}px, ${yArc.toFixed(1)}px, 0px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-        card.style.opacity = '1';
-        card.style.filter = brightness < 0.96 ? `brightness(${brightness.toFixed(2)})` : 'none';
-        card.style.pointerEvents = cosT > -0.25 ? 'auto' : 'none';
-        card.style.zIndex = String(Math.round((cosT + 1) * 100) + 10);
-
-        if (cosT > bestDepth) {
-          bestDepth = cosT;
-          bestFrontIdx = i;
-        }
+    } else if (!isDragging) {
+      orbitAngle += velocity * dt;
+      velocity *= Math.pow(0.04, dt);
+      if (Math.abs(velocity) < 0.015 && !pointerHovering) {
+        orbitAngle -= 0.14 * dt;
       }
-
-      if (bestFrontIdx !== activeDeckIndex) {
-        activeDeckIndex = bestFrontIdx;
-        updateTelemetry(activeDeckIndex);
-      }
-      cardElements.forEach((c, idx) => c.classList.toggle('is-front', idx === activeDeckIndex));
-
-      renderSpaceCanvas(dt);
     }
 
-    window.requestAnimationFrame(animateOrbit);
+    const stageW = stage.clientWidth || 1000;
+    const isCompact = window.innerWidth <= 900;
+    const radiusX = isCompact ? Math.min(250, stageW * 0.4) : Math.min(460, stageW * 0.42);
+
+    let bestFrontIdx = 0;
+    let bestDepth = -Infinity;
+
+    for (let i = 0; i < totalDecks; i++) {
+      const theta = orbitAngle + i * stepAngle;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
+
+      const x = sinT * radiusX;
+      const yArc = -cosT * (isCompact ? 18 : 30) + Math.sin(ts * 0.0016 + i * 0.72) * (isCompact ? 7 : 12) + pointerTiltY * 12 * cosT;
+      const rotY = (sinT * -34) + pointerTiltX * 7;
+      const rotX = -sinT * sinT * 6 + pointerTiltY * -5;
+      const scale = 0.62 + ((cosT + 1) * 0.5) * 0.44;
+
+      const card = cardElements[i];
+      card.style.transform = `perspective(1350px) translate3d(${x.toFixed(1)}px, ${yArc.toFixed(1)}px, 0px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      card.style.opacity = '1';
+      if (!isCompact) {
+        const brightness = 0.52 + ((cosT + 1) * 0.5) * 0.48;
+        card.style.filter = brightness < 0.96 ? `brightness(${brightness.toFixed(2)})` : 'none';
+      } else if (card.style.filter && card.style.filter !== 'none') {
+        card.style.filter = 'none';
+      }
+      card.style.pointerEvents = cosT > -0.25 ? 'auto' : 'none';
+      card.style.zIndex = String(Math.round((cosT + 1) * 100) + 10);
+
+      if (cosT > bestDepth) {
+        bestDepth = cosT;
+        bestFrontIdx = i;
+      }
+    }
+
+    if (bestFrontIdx !== activeDeckIndex) {
+      activeDeckIndex = bestFrontIdx;
+      updateTelemetry(activeDeckIndex);
+      cardElements.forEach((c, idx) => c.classList.toggle('is-front', idx === activeDeckIndex));
+    }
+
+    renderSpaceCanvas(dt);
+    bizcompRafId = window.requestAnimationFrame(animateOrbit);
+  }
+
+  function startBizcompLoop() {
+    if (!bizcompRafId && isStageVisible && !document.hidden && !(modal && modal.classList.contains('open'))) {
+      lastFrameTs = 0;
+      bizcompRafId = window.requestAnimationFrame(animateOrbit);
+    }
   }
 
   // Drag to spin in 3D space OR tap any slide cover directly to open
@@ -2597,9 +2649,14 @@ document.addEventListener('keydown', event => {
   if ('IntersectionObserver' in window) {
     const obs = new IntersectionObserver((entries) => {
       isStageVisible = entries.some((entry) => entry.isIntersecting);
+      if (isStageVisible) startBizcompLoop();
     }, { threshold: 0.05 });
     obs.observe(stage);
+  } else {
+    isStageVisible = true;
+    startBizcompLoop();
   }
+  document.addEventListener('visibilitychange', startBizcompLoop);
 
   // Zero-Download In-Page Slide Reader Modal (3D Kinetic Swing transition — no dissolve)
   function renderReaderSlide(idx, dir = 0) {
@@ -2670,6 +2727,7 @@ document.addEventListener('keydown', event => {
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     openDeck = null;
+    startBizcompLoop();
   }
 
   window.closeBizcompViewer = closeBizcompViewer;
@@ -2708,5 +2766,5 @@ document.addEventListener('keydown', event => {
   });
 
   updateTelemetry(0);
-  window.requestAnimationFrame(animateOrbit);
+  if (cardElements[0]) cardElements[0].classList.add('is-front');
 })();

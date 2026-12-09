@@ -548,6 +548,7 @@ body.shelby-archive {
   display: flex;
   white-space: nowrap;
   animation: scrollMarqueeLTR 45s linear infinite;
+  transform: translateZ(0);
   will-change: transform;
 }
 
@@ -555,6 +556,7 @@ body.shelby-archive {
   display: flex;
   white-space: nowrap;
   animation: scrollMarqueeRTL 55s linear infinite;
+  transform: translateZ(0);
   will-change: transform;
 }
 
@@ -3702,7 +3704,7 @@ body.shelby-archive {
 }
 
 /* =========================================================
-   15. 3D SURREAL ZERO-GRAVITY SPACE — SOUMIC'S LIFELESS UPDATES
+   15. 3D ORBITAL SPACE — MILESTONE DISPATCHES
    Physics-defying orbital cards, interlocking 3D gyroscope rings, infinite horizon grid
    ========================================================= */
 
@@ -4230,14 +4232,6 @@ body.shelby-archive {
 
 .credits-left span {
   display: block;
-  margin-bottom: 6px;
-}
-
-.credits-irony {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 14px;
-  color: var(--color-antique-gold);
 }
 
 .return-top-btn {
@@ -4643,19 +4637,39 @@ body.shelby-archive {
 }
 
 @media (max-width: 900px) {
-  /* GEMINI.md: Disable or simplify heavy blur and box-shadow on mobile */
-  .film-grain {
-    opacity: 0.02;
+  /* GEMINI.md: Disable or simplify heavy blur, backdrop-filter, and box-shadow on mobile */
+  .film-grain,
+  .ambient-smoke,
+  .ambient-glow,
+  .gaslight-lantern,
+  .portrait-halo-light,
+  .void-cursor-aura {
+    display: none !important;
   }
 
-  .ambient-glow {
-    display: none;
+  .nav-wrap,
+  .modal-backdrop,
+  .film-cta-secondary {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
   .nav-wrap {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
     background: #0B0A08;
+  }
+
+  .golden-film-ticker,
+  .cinema-player-shell,
+  .laurel-awards-grid,
+  .void-gyro-ring,
+  .void-singularity-core,
+  .orb-levitate-inner,
+  .surreal-orb-card.is-orb-focus .orb-levitate-inner {
+    box-shadow: none !important;
+  }
+
+  .gazette-wrapper.surreal-space-void {
+    box-shadow: none;
   }
 
   .pc-cta {
