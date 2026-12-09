@@ -4970,6 +4970,7 @@ body.shelby-archive {
   position: absolute;
   inset: 0;
   z-index: 5;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -5293,9 +5294,58 @@ body.shelby-archive {
 .reel-preview-scrim {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, rgba(10, 8, 6, 0.18) 0%, rgba(10, 8, 6, 0.62) 100%);
+  background:
+    linear-gradient(125deg, rgba(255, 250, 232, 0.16) 0%, rgba(255, 255, 255, 0.04) 24%, transparent 48%),
+    radial-gradient(circle at center, rgba(10, 8, 6, 0.12) 0%, rgba(10, 8, 6, 0.56) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.32), inset 0 0 18px rgba(255, 215, 0, 0.08);
   pointer-events: none;
   z-index: 1;
+}
+
+/* Continuous glancing / glazing light sheen sweeping across the video cover */
+.reel-media-preview::after,
+.cinema-play-overlay::after {
+  content: '';
+  position: absolute;
+  top: -15%;
+  left: -60%;
+  width: 44%;
+  height: 130%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 245, 214, 0.06) 25%,
+    rgba(255, 252, 240, 0.34) 50%,
+    rgba(255, 230, 160, 0.1) 75%,
+    transparent 100%
+  );
+  transform: skewX(-22deg) translateX(0) translateZ(0);
+  animation: coverGlaceSweep 4.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 1;
+}
+
+.reel-media-preview:hover::after {
+  animation-duration: 2.2s;
+}
+
+@keyframes coverGlaceSweep {
+  0% {
+    transform: skewX(-22deg) translateX(-40%) translateZ(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  58% {
+    transform: skewX(-22deg) translateX(420%) translateZ(0);
+    opacity: 0.95;
+  }
+  65%, 100% {
+    transform: skewX(-22deg) translateX(420%) translateZ(0);
+    opacity: 0;
+  }
 }
 
 .reel-preview-play-btn {
