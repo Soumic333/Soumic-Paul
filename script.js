@@ -1838,25 +1838,11 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    // Netflix Commercial Cards Click / Key Activation
-    netflixCards.forEach(card => {
-      const idxAttr = card.getAttribute('data-reel-index');
-      if (idxAttr === null) return; // Coming soon card
-      const idx = parseInt(idxAttr, 10);
-
-      card.addEventListener('click', () => switchCommercialReel(idx, true));
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          switchCommercialReel(idx, true);
-        }
-      });
-    });
-
-    // Netflix Auto-Sliding Loop (0 -> 1 -> 2 -> 0) + Bottom Manual Navigation
+    // 3D Cinema Depth-Orbit Showcase (0 -> 1 -> 2 -> 0) + Shutter Flare Sweep + Bottom Manual Navigation
     const netflixShowcase = document.getElementById('aiCommercialsShowcase');
     const netflixTrack = document.getElementById('netflixRailTrack');
     const netflixProgressFill = document.getElementById('netflixProgressFill');
+    const stageShutterSweep = document.getElementById('stageShutterSweep');
 
     if (netflixTrack && netflixCards.length > 0) {
       let currentSlide = 0;
@@ -1864,6 +1850,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const AUTO_SLIDE_MS = 4800;
       let autoSlideTimer = null;
       let isHoveringShowcase = false;
+      let hasMountedOnce = false;
+
+      const triggerShutterSweep = () => {
+        if (!stageShutterSweep || prefersReduced) return;
+        stageShutterSweep.classList.remove('shutter-flashing');
+        void stageShutterSweep.offsetWidth;
+        stageShutterSweep.classList.add('shutter-flashing');
+      };
 
       const restartProgressAnimation = () => {
         if (!netflixProgressFill) return;
@@ -1888,18 +1882,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const goToSlide = (slideIdx) => {
         const wrapped = ((slideIdx % totalSlides) + totalSlides) % totalSlides;
+        const nextIdx = (wrapped + 1) % totalSlides;
+        const prevIdx = (wrapped - 1 + totalSlides) % totalSlides;
+        const changed = wrapped !== currentSlide;
         currentSlide = wrapped;
-        netflixTrack.style.transform = `translateX(-${wrapped * 100}%)`;
+
+        netflixCards.forEach((card, i) => {
+          card.classList.remove('is-stage-center', 'is-stage-next', 'is-stage-prev');
+          if (i === wrapped) {
+            card.classList.add('is-stage-center');
+          } else if (i === nextIdx) {
+            card.classList.add('is-stage-next');
+          } else if (i === prevIdx) {
+            card.classList.add('is-stage-prev');
+          }
+        });
+
+        if (hasMountedOnce && changed) {
+          triggerShutterSweep();
+        }
+        hasMountedOnce = true;
 
         netflixDots.forEach((dot, i) => dot.classList.toggle('active', i === wrapped));
         if (netflixIndicator) {
           const modeNote = wrapped === totalSlides - 1
             ? 'MORE COMING SOON'
-            : 'CLICK VIDEO TO PLAY';
+            : 'CLICK CENTER REEL TO PLAY';
           netflixIndicator.innerText = `0${wrapped + 1} / 0${totalSlides} • ${modeNote}`;
         }
         startAutoSlide();
       };
+
+      // Clicking a side wing brings it into 3D center spotlight; clicking center streams it!
+      netflixCards.forEach((card, slidePos) => {
+        const idxAttr = card.getAttribute('data-reel-index');
+        const reelIdx = idxAttr !== null ? parseInt(idxAttr, 10) : null;
+
+        const activateCard = () => {
+          if (slidePos !== currentSlide) {
+            goToSlide(slidePos);
+          } else if (reelIdx !== null) {
+            switchCommercialReel(reelIdx, true);
+          }
+        };
+
+        card.addEventListener('click', activateCard);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activateCard();
+          }
+        });
+      });
 
       if (netflixPrevBtn) {
         netflixPrevBtn.addEventListener('click', (e) => {
@@ -1947,7 +1981,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isHoveringShowcase) startAutoSlide();
       });
 
-      // Kick off smooth continuous loop
+      // Kick off smooth continuous 3D orbit
       goToSlide(0);
     }
   }
