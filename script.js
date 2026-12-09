@@ -326,6 +326,102 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
+     6B. PERSONAL MEMORANDUM — 3D STEREOSCOPE & SIGNAL-TO-CINEMA OSCILLOSCOPE
+     Coupled dual-plane 3D parallax + live electrical-to-cinema waveform morph
+     ========================================================= */
+  const aboutTheater = document.getElementById('about3dTheater');
+  const stereoPhotoCard = document.getElementById('stereoPhotoCard');
+  const memoConsoleShell = document.querySelector('#memoConsole3d .memo-console-shell');
+  const signalCanvas = document.getElementById('memoSignalCanvas');
+
+  if (aboutTheater && stereoPhotoCard && memoConsoleShell) {
+    let pointerActive = false;
+    let targetRotX = 0;
+    let targetRotY = 0;
+    let curRotX = 0;
+    let curRotY = 0;
+
+    aboutTheater.addEventListener('mousemove', (e) => {
+      if (window.innerWidth <= 900 || prefersReduced) return;
+      pointerActive = true;
+      const rect = aboutTheater.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;  // -1 .. 1
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1 .. 1
+      targetRotY = nx * 9;
+      targetRotX = -ny * 7;
+    });
+
+    aboutTheater.addEventListener('mouseleave', () => {
+      pointerActive = false;
+    });
+
+    const sigCtx = signalCanvas ? signalCanvas.getContext('2d') : null;
+    let phase = 0;
+
+    const renderMemo3D = (timeMs) => {
+      if (!document.hidden && window.innerWidth > 900 && !prefersReduced) {
+        if (!pointerActive) {
+          // Organic autonomous 3D pendulum sway when idle
+          const t = timeMs * 0.0011;
+          targetRotY = Math.sin(t) * 5.2;
+          targetRotX = Math.cos(t * 0.85) * 3.4;
+        }
+        curRotX += (targetRotX - curRotX) * 0.08;
+        curRotY += (targetRotY - curRotY) * 0.08;
+
+        stereoPhotoCard.style.transform = `rotateX(${curRotX.toFixed(2)}deg) rotateY(${(curRotY + 3).toFixed(2)}deg)`;
+        memoConsoleShell.style.transform = `rotateX(${(curRotX * 0.55).toFixed(2)}deg) rotateY(${(curRotY * 0.45 - 2).toFixed(2)}deg)`;
+      }
+
+      // Render Live Electrical-Square -> Smooth Cinema-Sine Morphing Waveform
+      if (sigCtx && signalCanvas && !document.hidden) {
+        const w = signalCanvas.width;
+        const h = signalCanvas.height;
+        const midY = h / 2;
+        phase += 0.065;
+
+        sigCtx.clearRect(0, 0, w, h);
+
+        // Baseline trace
+        sigCtx.strokeStyle = 'rgba(212, 175, 55, 0.16)';
+        sigCtx.lineWidth = 1;
+        sigCtx.beginPath();
+        sigCtx.moveTo(0, midY);
+        sigCtx.lineTo(w, midY);
+        sigCtx.stroke();
+
+        // Morphing golden signal line
+        const grad = sigCtx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, '#D4AF37');
+        grad.addColorStop(0.5, '#FFD700');
+        grad.addColorStop(1, '#FFF2C2');
+
+        sigCtx.strokeStyle = grad;
+        sigCtx.lineWidth = 1.6;
+        sigCtx.beginPath();
+
+        for (let x = 0; x <= w; x += 2) {
+          const progress = x / w; // 0 (Electrical Digital) -> 1 (Smooth Cinema Wave)
+          const rawSine = Math.sin(x * 0.055 - phase);
+          // Tanh approximation smoothly transitions square wave (left) into pure sine (right)
+          const sharpness = 4.2 * (1 - progress) + 0.15;
+          const morphed = Math.tanh(rawSine * sharpness) / Math.tanh(sharpness);
+          const env = 0.5 + 0.5 * Math.sin(x * 0.015 + phase * 0.4);
+          const y = midY + morphed * (h * 0.34) * env;
+
+          if (x === 0) sigCtx.moveTo(x, y);
+          else sigCtx.lineTo(x, y);
+        }
+        sigCtx.stroke();
+      }
+
+      requestAnimationFrame(renderMemo3D);
+    };
+
+    requestAnimationFrame(renderMemo3D);
+  }
+
+  /* =========================================================
      7. SOUMIC'S LIFELESS UPDATES — 3D SURREAL ZERO-GRAVITY ORBIT SPACE
      Infinite wireframe void, interlocking gyroscopes, anti-gravity card ring
      ========================================================= */

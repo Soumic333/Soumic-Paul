@@ -336,39 +336,83 @@
 <section class="archive-chapter about-chapter" id="about">
       <div class="chapter-badge">ABOUT // PERSONAL MEMORANDUM</div>
       
-      <div class="about-grid">
-        <!-- ABOUT VISUAL (SP_ABOUT) -->
-        <div class="about-visual-column">
-          <div class="about-photo-wrapper">
+      <div class="about-grid about-3d-theater" id="about3dTheater">
+        <!-- LEFT: 3D MULTI-PLANE STEREOSCOPE DIORAMA (SP_ABOUT) -->
+        <div class="about-visual-column about-stereo-stage">
+          <div class="about-photo-wrapper stereo-card-3d" id="stereoPhotoCard">
+            <div class="stereo-depth-halo" aria-hidden="true"></div>
             <div class="archival-corner corner-tl"></div>
             <div class="archival-corner corner-tr"></div>
             <div class="archival-corner corner-bl"></div>
             <div class="archival-corner corner-br"></div>
-            <img src="assets/SP_ABOUT.png" alt="Soumic Paul standing in an atmospheric vintage street" class="about-sp-img" />
-            <div class="photo-plate">
-              <span class="plate-num">ARCHIVE PLATE N° 44</span>
-              <span class="plate-loc">INDUSTRIAL DISTRICT // STREET SCENE</span>
+
+            <!-- Layer 2: Midground Atmospheric Photograph -->
+            <div class="stereo-photo-plane">
+              <img src="assets/SP_ABOUT.png" alt="Soumic Paul standing in an atmospheric vintage street" class="about-sp-img" />
+              <!-- Layer 3: Elevated Floating Optical Rangefinder Glass Plane (Z = +34px) -->
+              <div class="stereo-hud-plane" aria-hidden="true">
+                <div class="stereo-scan-beam"></div>
+                <div class="stereo-reticle-cross"></div>
+                <span class="stereo-hud-chip top-left">OPTICAL AXIS // LOCKED</span>
+                <span class="stereo-hud-chip bottom-right">50MM • 24 FPS</span>
+              </div>
+            </div>
+
+            <!-- Layer 4: Foreground Elevated Plaque + Live Signal-to-Cinema Oscilloscope -->
+            <div class="photo-plate stereo-plaque-3d">
+              <div class="stereo-plate-top">
+                <span class="plate-num">ARCHIVE PLATE N° 44</span>
+                <span class="plate-loc">INDUSTRIAL DISTRICT // SCENE</span>
+              </div>
+              <canvas id="memoSignalCanvas" class="memo-signal-canvas" width="380" height="34" aria-hidden="true"></canvas>
             </div>
           </div>
         </div>
 
-        <!-- ABOUT CONTENT COLUMN -->
-        <div class="about-content-column">
-          <div class="editorial-header">
-            <p class="section-kicker">PERSONAL MEMORANDUM</p>
-            <h2 class="editorial-title">A technical mind forged in engineering, guided by a <em>cinematic lens.</em></h2>
-          </div>
+        <!-- RIGHT: 3D FLOATING ARCHIVAL MEMORANDUM CONSOLE -->
+        <div class="about-content-column memo-3d-console" id="memoConsole3d">
+          <div class="memo-console-shell">
+            <div class="editorial-header memo-3d-header">
+              <p class="section-kicker">PERSONAL MEMORANDUM</p>
+              <h2 class="editorial-title">A technical mind forged in engineering, guided by a <em>cinematic lens.</em></h2>
+            </div>
 
-          <div class="about-body-text">
-            <p class="lead-paragraph">
-              Motivated Electrical &amp; Electronic Engineering undergraduate with a strong blend of technical expertise, business acumen, and an obsession with moving imagery.
-            </p>
-            <p>
-              I operate at the intersection where engineering fundamentals meet strategy—from hands-on systems, circuit diagnostics, and physical prototyping to high-stakes business case analysis, project management, and AI-directed cinematic storytelling.
-            </p>
-            <p>
-              Whether directing generative AI advertisements, engineering kinetic energy converters, or steering cross-functional operations, every project is treated as an archival case file: methodical, rigorous, and visually unmistakable.
-            </p>
+            <!-- Kinetic Signal-to-Cinema 3-Node Stack -->
+            <div class="memo-pillars-stack">
+              <div class="memo-trace-spine" aria-hidden="true">
+                <span class="memo-pulse-packet"></span>
+              </div>
+
+              <div class="memo-pillar-card" tabindex="0">
+                <div class="pillar-node-badge">01</div>
+                <div class="pillar-body">
+                  <span class="pillar-tag">&#9889; ELECTRICAL FOUNDATION &amp; VISION</span>
+                  <p class="lead-paragraph">
+                    Motivated Electrical &amp; Electronic Engineering undergraduate with a strong blend of technical expertise, business acumen, and an obsession with moving imagery.
+                  </p>
+                </div>
+              </div>
+
+              <div class="memo-pillar-card" tabindex="0">
+                <div class="pillar-node-badge">02</div>
+                <div class="pillar-body">
+                  <span class="pillar-tag">&#9823; SYSTEMS, DIAGNOSTICS &amp; STRATEGY</span>
+                  <p>
+                    I operate at the intersection where engineering fundamentals meet strategy&mdash;from hands-on systems, circuit diagnostics, and physical prototyping to high-stakes business case analysis, project management, and AI-directed cinematic storytelling.
+                  </p>
+                </div>
+              </div>
+
+              <div class="memo-pillar-card" tabindex="0">
+                <div class="pillar-node-badge">03</div>
+                <div class="pillar-body">
+                  <span class="pillar-tag">&#127916; CINEMA, KINETIC POWER &amp; EXECUTION</span>
+                  <p>
+                    Whether directing generative AI advertisements, engineering kinetic energy converters, or steering cross-functional operations, every project is treated as an archival case file: methodical, rigorous, and visually unmistakable.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
