@@ -981,17 +981,32 @@ document.addEventListener('DOMContentLoaded', () => {
         stopOrbitInertia();
         return;
       }
-      velX *= 0.92;
-      velY *= 0.92;
-      orbitRotY += velY;
-      orbitRotX = Math.max(-75, Math.min(75, orbitRotX + velX));
-      applyOrbitTransform();
 
-      if (Math.abs(velX) > 0.06 || Math.abs(velY) > 0.06) {
+      if (Math.abs(velX) > 0.45 || Math.abs(velY) > 0.45) {
+        velX *= 0.86;
+        velY *= 0.86;
+        orbitRotY += velY;
+        orbitRotX = Math.max(-75, Math.min(75, orbitRotX + velX));
+        applyOrbitTransform();
+        orbitInertiaFrame = requestAnimationFrame(runOrbitInertia);
+        return;
+      }
+
+      // Smoothly return to the front cover side along the shortest angular path
+      velX = 0;
+      velY = 0;
+      const targetFrontY = Math.round((orbitRotY + 12) / 360) * 360 - 12;
+      const targetFrontX = 8;
+      const diffY = targetFrontY - orbitRotY;
+      const diffX = targetFrontX - orbitRotX;
+
+      if (Math.abs(diffY) > 0.18 || Math.abs(diffX) > 0.18) {
+        orbitRotY += diffY * 0.12;
+        orbitRotX += diffX * 0.12;
+        applyOrbitTransform();
         orbitInertiaFrame = requestAnimationFrame(runOrbitInertia);
       } else {
-        artDiaryBook.classList.remove('no-transition');
-        orbitInertiaFrame = null;
+        resetOrbitToDefault();
       }
     };
 
