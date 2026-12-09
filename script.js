@@ -326,20 +326,185 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
-     7. GAZETTE BROADSHEET 3D UNFOLDING
+     7. SOUMIC'S LIFELESS UPDATES — 3D SURREAL ZERO-GRAVITY ORBIT SPACE
+     Infinite wireframe void, interlocking gyroscopes, anti-gravity card ring
      ========================================================= */
-  const gazetteWrapper = document.getElementById('gazetteWrapper');
-  if (gazetteWrapper) {
-    const gazetteObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          gazetteWrapper.classList.add('newspaper-unfolded');
-          gazetteObserver.unobserve(gazetteWrapper);
-        }
-      });
-    }, { threshold: 0.12 });
+  const surrealStage = document.getElementById('surrealOrbitStage');
+  const surrealRing = document.getElementById('surrealOrbitRing');
+  const surrealCards = document.querySelectorAll('.surreal-orb-card');
+  const voidPrevBtn = document.getElementById('voidPrevBtn');
+  const voidNextBtn = document.getElementById('voidNextBtn');
+  const voidNodeCounter = document.getElementById('voidNodeCounter');
 
-    gazetteObserver.observe(gazetteWrapper);
+  if (surrealStage && surrealRing && surrealCards.length > 0) {
+    const totalNodes = surrealCards.length;
+    const stepDeg = 360 / totalNodes;
+    let orbitYaw = 0;
+    let targetYaw = null;
+    let orbitPitch = -4;
+    let velYaw = 0;
+    let isDraggingVoid = false;
+    let hasMovedVoid = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let pauseOrbitUntil = 0;
+    let isHoveringCard = false;
+
+    const getOrbitRadius = () => (window.innerWidth <= 900 ? 255 : 410);
+
+    const renderSurrealOrbit = () => {
+      const radius = getOrbitRadius();
+      surrealRing.style.transform = `rotateX(${orbitPitch.toFixed(2)}deg)`;
+
+      let closestIdx = 0;
+      let highestFrontness = -2;
+
+      surrealCards.forEach((card, i) => {
+        const angleDeg = i * stepDeg + orbitYaw;
+        const rad = (angleDeg * Math.PI) / 180;
+        const frontness = Math.cos(rad); // +1 at direct front, -1 at direct back
+
+        if (frontness > highestFrontness) {
+          highestFrontness = frontness;
+          closestIdx = i;
+        }
+
+        // Surreal organic vertical & tilt distortion around the orbit
+        const floatArcY = Math.sin(rad * 2) * 14;
+        const tiltZ = Math.sin(rad) * -4.5;
+        const cardOpacity = Math.max(0.22, Math.min(1, (frontness + 1.15) / 1.85));
+        const brightness = 0.45 + Math.max(0, (frontness + 1) / 2) * 0.65;
+
+        card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radius}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
+        card.style.opacity = cardOpacity.toFixed(2);
+        card.style.filter = `brightness(${brightness.toFixed(2)})`;
+        card.style.zIndex = String(Math.round((frontness + 1) * 50));
+      });
+
+      surrealCards.forEach((card, i) => {
+        card.classList.toggle('is-orb-focus', i === closestIdx);
+      });
+
+      if (voidNodeCounter) {
+        const padded = String(closestIdx + 1).padStart(2, '0');
+        const totalPad = String(totalNodes).padStart(2, '0');
+        voidNodeCounter.innerText = `NODE ${padded} / ${totalPad}`;
+      }
+    };
+
+    const focusNodeByIndex = (targetIdx) => {
+      const normalizedIdx = ((targetIdx % totalNodes) + totalNodes) % totalNodes;
+      const desiredMod = -normalizedIdx * stepDeg;
+      // Pick nearest coterminal angle to avoid long reverse spin
+      const currentMod = orbitYaw;
+      let diff = ((desiredMod - currentMod) % 360 + 540) % 360 - 180;
+      targetYaw = currentMod + diff;
+      pauseOrbitUntil = performance.now() + 4800;
+    };
+
+    const animateVoidLoop = (now) => {
+      if (!document.hidden) {
+        if (targetYaw !== null) {
+          const delta = targetYaw - orbitYaw;
+          orbitYaw += delta * 0.11;
+          if (Math.abs(delta) < 0.12) {
+            orbitYaw = targetYaw;
+            targetYaw = null;
+          }
+        } else if (!isDraggingVoid) {
+          if (Math.abs(velYaw) > 0.04) {
+            orbitYaw += velYaw;
+            velYaw *= 0.93;
+          } else if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
+            // Smooth zero-gravity anti-clockwise drift
+            orbitYaw -= 0.15;
+          }
+        }
+        renderSurrealOrbit();
+      }
+      requestAnimationFrame(animateVoidLoop);
+    };
+
+    surrealStage.addEventListener('pointerdown', (e) => {
+      isDraggingVoid = true;
+      hasMovedVoid = false;
+      targetYaw = null;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      velYaw = 0;
+      surrealStage.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDraggingVoid) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
+        hasMovedVoid = true;
+      }
+      orbitYaw += dx * 0.36;
+      orbitPitch = Math.max(-22, Math.min(18, orbitPitch - dy * 0.16));
+      velYaw = dx * 0.28;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    const endVoidDrag = () => {
+      if (!isDraggingVoid) return;
+      isDraggingVoid = false;
+      surrealStage.classList.remove('is-dragging');
+      if (hasMovedVoid) {
+        pauseOrbitUntil = performance.now() + 2600;
+      }
+    };
+
+    window.addEventListener('pointerup', endVoidDrag);
+    window.addEventListener('pointercancel', endVoidDrag);
+
+    surrealCards.forEach((card, i) => {
+      card.addEventListener('mouseenter', () => {
+        isHoveringCard = true;
+      });
+      card.addEventListener('mouseleave', () => {
+        isHoveringCard = false;
+      });
+      card.addEventListener('click', () => {
+        if (hasMovedVoid) return;
+        focusNodeByIndex(i);
+      });
+    });
+
+    if (voidPrevBtn) {
+      voidPrevBtn.addEventListener('click', () => {
+        // Find current front node index
+        let frontIdx = 0;
+        let maxF = -2;
+        surrealCards.forEach((_, i) => {
+          const f = Math.cos(((i * stepDeg + orbitYaw) * Math.PI) / 180);
+          if (f > maxF) { maxF = f; frontIdx = i; }
+        });
+        focusNodeByIndex(frontIdx - 1);
+      });
+    }
+
+    if (voidNextBtn) {
+      voidNextBtn.addEventListener('click', () => {
+        let frontIdx = 0;
+        let maxF = -2;
+        surrealCards.forEach((_, i) => {
+          const f = Math.cos(((i * stepDeg + orbitYaw) * Math.PI) / 180);
+          if (f > maxF) { maxF = f; frontIdx = i; }
+        });
+        focusNodeByIndex(frontIdx + 1);
+      });
+    }
+
+    renderSurrealOrbit();
+    requestAnimationFrame(animateVoidLoop);
   }
 
   /* =========================================================
