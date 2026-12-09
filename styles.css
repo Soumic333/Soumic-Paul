@@ -5444,12 +5444,28 @@ body.shelby-archive {
   width: 400px;
   height: 545px;
   transform-style: preserve-3d;
+  transform-origin: 50% 50% -9px;
   transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
   transform: rotateX(8deg) rotateY(-12deg) translateX(0);
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.diary-book-3d:hover.is-closed {
-  transform: rotateX(5deg) rotateY(-6deg) scale(1.015);
+.diary-book-3d.is-closed {
+  cursor: grab;
+  touch-action: none;
+}
+
+.diary-book-3d.is-closed.is-orbiting {
+  cursor: grabbing;
+}
+
+.diary-book-3d.is-closed #diarySheet1,
+.diary-book-3d.is-closed #diarySheet2,
+.diary-book-3d.is-closed #diarySheet3,
+.diary-book-3d.is-closed .cover-inside-left {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .diary-book-3d.is-open {
@@ -5475,18 +5491,18 @@ body.shelby-archive {
   pointer-events: none;
 }
 
-/* 3D SPINE & STACKED PAPER THICKNESS */
+/* 3D SPINE & STACKED PAPER THICKNESS (ALL 4 EDGES FOR 360-DEGREE 3D ORBIT) */
 .diary-spine {
   position: absolute;
   top: 2px;
   bottom: 2px;
-  left: -24px;
-  width: 26px;
+  left: -19px;
+  width: 20px;
   background: linear-gradient(90deg, #17110B 0%, #3A2A1A 45%, #1F160E 100%);
-  border: 1px solid rgba(212, 175, 55, 0.45);
+  border: 1.5px solid #6E4E2B;
   border-radius: 4px 0 0 4px;
   transform-origin: right center;
-  transform: rotateY(-88deg);
+  transform: rotateY(-90deg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5504,10 +5520,10 @@ body.shelby-archive {
 
 .diary-paper-block {
   position: absolute;
-  top: 7px;
-  bottom: 7px;
-  right: -15px;
-  width: 22px;
+  top: 5px;
+  bottom: 5px;
+  right: -18px;
+  width: 18px;
   background: repeating-linear-gradient(
     90deg,
     #EFE2C8 0px,
@@ -5519,7 +5535,63 @@ body.shelby-archive {
   border-bottom: 1px solid #9A8460;
   border-radius: 0 3px 3px 0;
   transform-origin: left center;
-  transform: rotateY(88deg) translateZ(-4px);
+  transform: translateX(-5px) rotateY(90deg);
+  pointer-events: none;
+}
+
+.diary-paper-top {
+  position: absolute;
+  top: -18px;
+  left: 4px;
+  right: 6px;
+  height: 18px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #EFE2C8 0px,
+    #EFE2C8 2px,
+    #B9A17A 2px,
+    #B9A17A 3px
+  );
+  border-left: 1px solid #9A8460;
+  border-right: 1px solid #9A8460;
+  transform-origin: center bottom;
+  transform: translateY(5px) rotateX(90deg);
+  pointer-events: none;
+}
+
+.diary-paper-bottom {
+  position: absolute;
+  bottom: -18px;
+  left: 4px;
+  right: 6px;
+  height: 18px;
+  background: repeating-linear-gradient(
+    to top,
+    #EFE2C8 0px,
+    #EFE2C8 2px,
+    #B9A17A 2px,
+    #B9A17A 3px
+  );
+  border-left: 1px solid #9A8460;
+  border-right: 1px solid #9A8460;
+  transform-origin: center top;
+  transform: translateY(-5px) rotateX(-90deg);
+  pointer-events: none;
+}
+
+.diary-orbit-hint {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--color-antique-gold);
+  margin: 8px 0 4px;
+  text-align: center;
+  opacity: 0.85;
+  transition: opacity 0.3s ease;
+}
+
+.art-diary-stage.diary-is-open .diary-orbit-hint {
+  opacity: 0;
   pointer-events: none;
 }
 

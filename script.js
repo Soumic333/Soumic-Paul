@@ -679,6 +679,114 @@ document.addEventListener('DOMContentLoaded', () => {
     let backHoldTimer = null;
     let frontSettleTimer = null;
 
+    // 360-DEGREE 3D ORBIT DRAG STATE (WHEN FLOATING CLOSED)
+    let orbitRotX = 8;
+    let orbitRotY = -12;
+    let velX = 0;
+    let velY = 0;
+    let isPointerDown = false;
+    let hasDraggedOrbit = false;
+    let suppressNextCoverClick = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    let orbitInertiaFrame = null;
+
+    const applyOrbitTransform = () => {
+      artDiaryBook.style.transform = `rotateX(${orbitRotX.toFixed(2)}deg) rotateY(${orbitRotY.toFixed(2)}deg) translateX(0)`;
+    };
+
+    const stopOrbitInertia = () => {
+      if (orbitInertiaFrame) {
+        cancelAnimationFrame(orbitInertiaFrame);
+        orbitInertiaFrame = null;
+      }
+      artDiaryBook.classList.remove('no-transition', 'is-orbiting');
+    };
+
+    const resetOrbitToDefault = () => {
+      stopOrbitInertia();
+      artDiaryBook.style.transform = '';
+      orbitRotX = 8;
+      orbitRotY = -12;
+      velX = 0;
+      velY = 0;
+    };
+
+    const runOrbitInertia = () => {
+      if (isPointerDown || currentDiaryPage !== 0 || isAnimatingBackFlip) {
+        stopOrbitInertia();
+        return;
+      }
+      velX *= 0.92;
+      velY *= 0.92;
+      orbitRotY += velY;
+      orbitRotX = Math.max(-75, Math.min(75, orbitRotX + velX));
+      applyOrbitTransform();
+
+      if (Math.abs(velX) > 0.06 || Math.abs(velY) > 0.06) {
+        orbitInertiaFrame = requestAnimationFrame(runOrbitInertia);
+      } else {
+        artDiaryBook.classList.remove('no-transition');
+        orbitInertiaFrame = null;
+      }
+    };
+
+    artDiaryBook.addEventListener('pointerdown', (e) => {
+      if (currentDiaryPage !== 0 || isAnimatingBackFlip) return;
+      stopOrbitInertia();
+      isPointerDown = true;
+      hasDraggedOrbit = false;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      velX = 0;
+      velY = 0;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isPointerDown || currentDiaryPage !== 0 || isAnimatingBackFlip) return;
+      const dx = e.clientX - lastPointerX;
+      const dy = e.clientY - lastPointerY;
+      const totalMoved = Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY);
+
+      if (totalMoved >= 5) {
+        if (!hasDraggedOrbit) {
+          hasDraggedOrbit = true;
+          artDiaryBook.classList.add('is-orbiting', 'no-transition');
+        }
+        orbitRotY += dx * 0.55;
+        orbitRotX = Math.max(-75, Math.min(75, orbitRotX - dy * 0.45));
+        velY = dx * 0.45;
+        velX = -dy * 0.35;
+        applyOrbitTransform();
+      }
+
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    });
+
+    const handlePointerEnd = () => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      artDiaryBook.classList.remove('is-orbiting');
+
+      if (hasDraggedOrbit) {
+        suppressNextCoverClick = true;
+        setTimeout(() => {
+          suppressNextCoverClick = false;
+        }, 90);
+        orbitInertiaFrame = requestAnimationFrame(runOrbitInertia);
+      } else {
+        artDiaryBook.classList.remove('no-transition');
+      }
+    };
+
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
+
     const clearBackSequenceTimers = () => {
       clearTimeout(backHoldTimer);
       clearTimeout(frontSettleTimer);
@@ -744,6 +852,8 @@ document.addEventListener('DOMContentLoaded', () => {
         void artDiaryBook.offsetWidth; // Reflow to reset -372deg -> -12deg seamlessly
         artDiaryBook.classList.remove('no-transition');
 
+        orbitRotX = 8;
+        orbitRotY = -12;
         isAnimatingBackFlip = false;
         updateDiaryUI();
       }, 1050);
@@ -751,6 +861,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const playBackToFrontSequence = () => {
       if (isAnimatingBackFlip) return;
+      resetOrbitToDefault();
       isAnimatingBackFlip = true;
       clearBackSequenceTimers();
 
@@ -779,6 +890,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const clamped = Math.max(0, Math.min(3, targetPage));
       if (clamped === currentDiaryPage) return;
 
+      // Clear any custom free-orbit transform smoothly when opening or closing
+      resetOrbitToDefault();
+
       // Sequential multi-page shuffle if jumping more than 1 page
       if (Math.abs(clamped - currentDiaryPage) > 1 && currentDiaryPage > 0 && clamped > 0) {
         const step = clamped > currentDiaryPage ? 1 : -1;
@@ -799,7 +913,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (diaryFrontCover) {
       diaryFrontCover.addEventListener('click', (e) => {
-        if (isAnimatingBackFlip || e.target.closest('.diary-index-btn')) return;
+        if (suppressNextCoverClick || isAnimatingBackFlip || e.target.closest('.diary-index-btn')) return;
         if (currentDiaryPage === 0) {
           goToDiaryPage(1);
         } else if (currentDiaryPage === 1) {
@@ -810,6 +924,18 @@ document.addEventListener('DOMContentLoaded', () => {
       diaryFrontCover.addEventListener('keydown', (e) => {
         if ((e.key === 'Enter' || e.key === ' ') && currentDiaryPage === 0 && !isAnimatingBackFlip) {
           e.preventDefault();
+          goToDiaryPage(1);
+        }
+      });
+    }
+
+    if (diaryBackCover) {
+      diaryBackCover.addEventListener('click', () => {
+        if (suppressNextCoverClick) return;
+        if (artDiaryBook.classList.contains('is-showing-back')) {
+          finishRotateToFront();
+        } else if (currentDiaryPage === 0 && !isAnimatingBackFlip) {
+          // If user spun to back in 3D space and tapped it without dragging, smoothly open diary
           goToDiaryPage(1);
         }
       });
@@ -842,14 +968,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isAnimatingBackFlip) return;
         if (currentDiaryPage === 3) {
           playBackToFrontSequence();
-        }
-      });
-    }
-
-    if (diaryBackCover) {
-      diaryBackCover.addEventListener('click', () => {
-        if (artDiaryBook.classList.contains('is-showing-back')) {
-          finishRotateToFront();
         }
       });
     }
