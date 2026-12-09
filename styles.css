@@ -7781,56 +7781,14 @@ body.shelby-archive {
   margin: 0;
 }
 
-.bizcomp-stage-controls {
-  position: relative;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 0 18px 16px;
-  flex-wrap: wrap;
-}
-
-.bizcomp-ctrl-btn,
-.bizcomp-open-active-btn {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  padding: 9px 16px;
-  border-radius: 3px;
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-}
-
-.bizcomp-ctrl-btn {
-  background: rgba(16, 13, 9, 0.92);
-  color: #EAE0CD;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-}
-
-.bizcomp-ctrl-btn:hover {
-  border-color: #FFE89A;
-  color: #FFE89A;
-  transform: translateY(-1px);
-}
-
-.bizcomp-open-active-btn {
-  background: linear-gradient(135deg, #D4AF37 0%, #F4D77B 55%, #B88A4A 100%);
-  color: #0b0907;
-  font-weight: 700;
-  border: none;
-  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28);
-}
-
-.bizcomp-open-active-btn:hover {
-  transform: translateY(-2px);
+.bizcomp-deck-card * {
+  pointer-events: none;
 }
 
 /* ACTIVE DECK TELEMETRY STRIP */
 .bizcomp-active-telemetry {
   max-width: 1180px;
-  margin: 0 auto 18px;
+  margin: 0 auto 12px;
   padding: 14px 20px;
   border-radius: 4px;
   border: 1px solid rgba(212, 175, 55, 0.28);
@@ -7877,70 +7835,6 @@ body.shelby-archive {
   color: #F6EFE2;
   text-align: center;
   flex: 1 1 280px;
-}
-
-/* ALL 14 COVERS QUICK INDEX RAIL */
-.bizcomp-cover-rail {
-  max-width: 1180px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.bizcomp-rail-item {
-  position: relative;
-  background: rgba(15, 12, 9, 0.92);
-  border: 1px solid rgba(212, 175, 55, 0.22);
-  border-radius: 4px;
-  padding: 6px;
-  cursor: pointer;
-  text-align: left;
-  transition: transform 0.22s ease, border-color 0.22s ease;
-}
-
-.bizcomp-rail-item:hover,
-.bizcomp-rail-item.is-active {
-  border-color: #FFE89A;
-  transform: translateY(-3px);
-}
-
-.bizcomp-rail-thumb {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 2px;
-  display: block;
-  background: #090807;
-}
-
-.bizcomp-rail-thumb.is-portrait-cover {
-  object-fit: contain;
-}
-
-.bizcomp-rail-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px;
-  margin-top: 5px;
-}
-
-.bizcomp-rail-name {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  color: #EAE0CD;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.bizcomp-rail-pages {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  color: #D4AF37;
-  flex-shrink: 0;
 }
 
 /* ZERO-DOWNLOAD IN-PAGE SLIDE DECK READER MODAL */
@@ -8153,10 +8047,6 @@ body.shelby-archive {
   }
   .bizcomp-deck-card.is-front {
     box-shadow: none;
-  }
-  .bizcomp-cover-rail {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
   .bizcomp-viewer-card {
     padding: 12px;

@@ -2289,10 +2289,6 @@ document.addEventListener('keydown', event => {
   const viewport = document.getElementById('bizcompPerspectiveViewport');
   const carousel = document.getElementById('bizcompOrbitCarousel');
   const spaceCanvas = document.getElementById('bizcompSpaceCanvas');
-  const coverRail = document.getElementById('bizcompCoverRail');
-  const prevDeckBtn = document.getElementById('bizcompPrevDeckBtn');
-  const nextDeckBtn = document.getElementById('bizcompNextDeckBtn');
-  const openActiveBtn = document.getElementById('bizcompOpenActiveBtn');
 
   const activeTeamEl = document.getElementById('bizcompActiveTeam');
   const activeCompEl = document.getElementById('bizcompActiveComp');
@@ -2313,7 +2309,7 @@ document.addEventListener('keydown', event => {
   const viewerNextBtn = document.getElementById('viewerNextSlideBtn');
   const thumbStrip = document.getElementById('bizcompThumbStrip');
 
-  if (!stage || !carousel || !coverRail) return;
+  if (!stage || !carousel) return;
 
   const totalDecks = BIZCOMP_DECKS.length;
   const stepAngle = (Math.PI * 2) / totalDecks;
@@ -2323,7 +2319,9 @@ document.addEventListener('keydown', event => {
   let velocity = 0;
   let activeDeckIndex = 0;
   let isDragging = false;
+  let pressedCardIdx = -1;
   let dragStartX = 0;
+  let dragStartY = 0;
   let dragLastX = 0;
   let dragMoved = 0;
   let pointerHovering = false;
@@ -2335,13 +2333,13 @@ document.addEventListener('keydown', event => {
   let openDeck = null;
   let openSlideIdx = 0;
 
-  // Build floating 3D cards & bottom quick rail
+  // Build floating 3D cards
   const cardElements = [];
-  const railButtons = [];
 
   BIZCOMP_DECKS.forEach((deck, idx) => {
     const card = document.createElement('article');
     card.className = 'bizcomp-deck-card';
+    card.dataset.deckIdx = String(idx);
     card.setAttribute('tabindex', '0');
     card.setAttribute('role', 'button');
     card.setAttribute('aria-label', `View ${deck.title} (${deck.count} slides)`);
@@ -2362,11 +2360,6 @@ document.addEventListener('keydown', event => {
         <h3 class="bizcomp-card-title">${deck.title}</h3>
       </div>
     `;
-    card.addEventListener('click', () => {
-      if (dragMoved > 10) return;
-      focusDeck(idx);
-      openBizcompViewer(idx, 0);
-    });
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -2376,25 +2369,6 @@ document.addEventListener('keydown', event => {
     });
     carousel.appendChild(card);
     cardElements.push(card);
-
-    const railBtn = document.createElement('button');
-    railBtn.type = 'button';
-    railBtn.className = 'bizcomp-rail-item';
-    railBtn.setAttribute('aria-label', `Open ${deck.title}`);
-    railBtn.innerHTML = `
-      <img src="${deck.cover}" alt="${deck.title} mini cover" loading="lazy"
-           class="bizcomp-rail-thumb ${deck.aspect === 'portrait' ? 'is-portrait-cover' : ''}" draggable="false" />
-      <div class="bizcomp-rail-meta">
-        <span class="bizcomp-rail-name">${deck.team}</span>
-        <span class="bizcomp-rail-pages">${deck.count}P</span>
-      </div>
-    `;
-    railBtn.addEventListener('click', () => {
-      focusDeck(idx);
-      openBizcompViewer(idx, 0);
-    });
-    coverRail.appendChild(railBtn);
-    railButtons.push(railBtn);
   });
 
   function updateTelemetry(idx) {
@@ -2405,7 +2379,6 @@ document.addEventListener('keydown', event => {
     if (activeTitleEl) activeTitleEl.textContent = deck.title;
     if (activeCountEl) activeCountEl.textContent = `${deck.count} SLIDES`;
     if (activeTagEl) activeTagEl.textContent = deck.tag;
-    railButtons.forEach((btn, i) => btn.classList.toggle('is-active', i === idx));
   }
 
   function focusDeck(idx) {
@@ -2530,15 +2503,18 @@ document.addEventListener('keydown', event => {
     window.requestAnimationFrame(animateOrbit);
   }
 
-  // Drag to spin in 3D space
+  // Drag to spin in 3D space OR tap any slide cover directly to open
   if (viewport) {
     viewport.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       isDragging = true;
       targetAngle = null;
       dragStartX = e.clientX;
+      dragStartY = e.clientY;
       dragLastX = e.clientX;
       dragMoved = 0;
+      const hitCard = e.target.closest ? e.target.closest('.bizcomp-deck-card') : null;
+      pressedCardIdx = hitCard && hitCard.dataset.deckIdx !== undefined ? Number(hitCard.dataset.deckIdx) : -1;
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -2548,20 +2524,34 @@ document.addEventListener('keydown', event => {
         pointerTiltY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
       }
       if (!isDragging) return;
+      dragMoved = Math.max(dragMoved, Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY));
       const dx = e.clientX - dragLastX;
       dragLastX = e.clientX;
-      dragMoved += Math.abs(dx);
-      const sensitivity = window.innerWidth <= 900 ? 0.0068 : 0.0048;
-      orbitAngle += dx * sensitivity;
-      velocity = dx * sensitivity * 16;
+      if (dragMoved > 6) {
+        const sensitivity = window.innerWidth <= 900 ? 0.0068 : 0.0048;
+        orbitAngle += dx * sensitivity;
+        velocity = dx * sensitivity * 16;
+      }
     });
 
-    const endDrag = () => {
+    const endDrag = (e) => {
       if (!isDragging) return;
       isDragging = false;
+      const totalDist = e ? Math.max(dragMoved, Math.hypot((e.clientX ?? dragStartX) - dragStartX, (e.clientY ?? dragStartY) - dragStartY)) : dragMoved;
+      if (totalDist <= 14 && pressedCardIdx >= 0) {
+        const targetIdx = pressedCardIdx;
+        pressedCardIdx = -1;
+        focusDeck(targetIdx);
+        openBizcompViewer(targetIdx, 0);
+        return;
+      }
+      pressedCardIdx = -1;
     };
     window.addEventListener('pointerup', endDrag);
-    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('pointercancel', () => {
+      isDragging = false;
+      pressedCardIdx = -1;
+    });
   }
 
   stage.addEventListener('mouseenter', () => { pointerHovering = true; });
@@ -2570,26 +2560,6 @@ document.addEventListener('keydown', event => {
     pointerTiltX = 0;
     pointerTiltY = 0;
   });
-
-  if (prevDeckBtn) {
-    prevDeckBtn.addEventListener('click', () => {
-      const prevIdx = (activeDeckIndex - 1 + totalDecks) % totalDecks;
-      focusDeck(prevIdx);
-    });
-  }
-
-  if (nextDeckBtn) {
-    nextDeckBtn.addEventListener('click', () => {
-      const nextIdx = (activeDeckIndex + 1) % totalDecks;
-      focusDeck(nextIdx);
-    });
-  }
-
-  if (openActiveBtn) {
-    openActiveBtn.addEventListener('click', () => {
-      openBizcompViewer(activeDeckIndex, 0);
-    });
-  }
 
   // Visibility observer to save GPU/CPU off-screen
   if ('IntersectionObserver' in window) {
