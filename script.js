@@ -14,9 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const SECTION_REGISTRY = {
     'home': 'CHAPTER 01 // ARCHIVE ADMISSION',
     'about': 'CHAPTER 02 // DOSSIER & GAZETTE',
-    'education': 'CHAPTER 03 // ACADEMIC RECORD',
-    'leadership': 'CHAPTER 04 // LEADERSHIP & GUILD',
-    'projects': 'CHAPTER 05 // CLASSIFIED PROJECTS',
+    'projects': 'CHAPTER 03 // CLASSIFIED PROJECTS',
+    'education': 'CHAPTER 04 // ACADEMIC RECORD',
+    'leadership': 'CHAPTER 05 // LEADERSHIP & GUILD',
     'skills': 'CHAPTER 06 // WORKSHOP ARSENAL',
     'certificates': 'CHAPTER 07 // AUTOMATIC SCREENING ROOM',
     'contact': 'CHAPTER 08 // SECURE TRANSMISSION'
