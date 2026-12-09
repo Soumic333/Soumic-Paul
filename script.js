@@ -1838,23 +1838,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
-    // 3D Cinema Depth-Orbit Showcase (0 -> 1 -> 2 -> 0) + Shutter Flare Sweep + Bottom Manual Navigation
+    // 3D Cinema Depth-Orbit Showcase (0 -> 1 -> 2 -> 0) + Bottom Manual Navigation
     const netflixTrack = document.getElementById('netflixRailTrack');
-    const stageShutterSweep = document.getElementById('stageShutterSweep');
 
     if (netflixTrack && netflixCards.length > 0) {
       let currentSlide = 0;
       const totalSlides = netflixCards.length;
       const AUTO_SLIDE_MS = 4200;
       let autoSlideTimer = null;
-      let hasMountedOnce = false;
-
-      const triggerShutterSweep = () => {
-        if (!stageShutterSweep || prefersReduced) return;
-        stageShutterSweep.classList.remove('shutter-flashing');
-        void stageShutterSweep.offsetWidth;
-        stageShutterSweep.classList.add('shutter-flashing');
-      };
 
       const startAutoSlide = () => {
         clearInterval(autoSlideTimer);
@@ -1870,7 +1861,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const wrapped = ((slideIdx % totalSlides) + totalSlides) % totalSlides;
         const nextIdx = (wrapped + 1) % totalSlides;
         const prevIdx = (wrapped - 1 + totalSlides) % totalSlides;
-        const changed = wrapped !== currentSlide;
         currentSlide = wrapped;
 
         netflixCards.forEach((card, i) => {
@@ -1883,11 +1873,6 @@ document.addEventListener('DOMContentLoaded', () => {
             card.classList.add('is-stage-prev');
           }
         });
-
-        if (hasMountedOnce && changed) {
-          triggerShutterSweep();
-        }
-        hasMountedOnce = true;
 
         netflixDots.forEach((dot, i) => dot.classList.toggle('active', i === wrapped));
         if (netflixIndicator) {

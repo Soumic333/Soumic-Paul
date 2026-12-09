@@ -6583,36 +6583,6 @@ body.shelby-archive {
   padding: 18px 0 20px;
 }
 
-.stage-shutter-sweep {
-  position: absolute;
-  top: -25%;
-  left: -35%;
-  width: 45%;
-  height: 150%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 226, 140, 0.08) 40%,
-    rgba(255, 238, 175, 0.24) 50%,
-    rgba(255, 226, 140, 0.08) 60%,
-    transparent 100%
-  );
-  transform: rotate(18deg) translateX(0);
-  pointer-events: none;
-  opacity: 0;
-  z-index: 8;
-}
-
-.stage-shutter-sweep.shutter-flashing {
-  animation: shutterFlareSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes shutterFlareSweep {
-  0% { transform: rotate(18deg) translateX(-40%); opacity: 0; }
-  35% { opacity: 1; }
-  100% { transform: rotate(18deg) translateX(340%); opacity: 0; }
-}
-
 .netflix-rail-track {
   display: grid;
   grid-template-columns: 1fr;
@@ -6895,9 +6865,6 @@ body.shelby-archive {
     opacity: 0;
     filter: none;
     pointer-events: none;
-  }
-  .stage-shutter-sweep {
-    display: none;
   }
   .netflix-card-grid {
     grid-template-columns: 1fr;
