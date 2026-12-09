@@ -512,11 +512,18 @@ document.addEventListener('DOMContentLoaded', () => {
             targetYaw = null;
           }
         } else if (!isDraggingVoid) {
-          if (Math.abs(velYaw) > 0.04) {
+          // Spring tilted 3D plane smoothly back into core center orientation
+          orbitPitch += (-4 - orbitPitch) * 0.085;
+          if (Math.abs(-4 - orbitPitch) < 0.05) orbitPitch = -4;
+
+          if (Math.abs(velYaw) > 0.18) {
             orbitYaw += velYaw;
-            velYaw *= 0.93;
-          } else if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
-            orbitYaw -= 0.16;
+            velYaw *= 0.9;
+          } else {
+            velYaw = 0;
+            if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
+              orbitYaw -= 0.16;
+            }
           }
         }
         renderSurrealOrbit(now);
@@ -570,10 +577,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const endVoidDrag = () => {
       if (!isDraggingVoid) return;
       isDraggingVoid = false;
+      isHoveringCard = false;
+      pauseOrbitUntil = 0;
+      passivePitchTilt = 0;
       surrealStage.classList.remove('is-dragging');
-      if (hasMovedVoid) {
-        pauseOrbitUntil = performance.now() + 2600;
-      }
     };
 
     window.addEventListener('pointerup', endVoidDrag);
