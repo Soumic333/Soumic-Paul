@@ -1853,57 +1853,102 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Netflix Carousel Rail Navigation & Active Slide Tracking
-    if (netflixViewport && netflixCards.length > 0) {
-      let currentSlide = 0;
+    // Netflix Auto-Sliding Loop (0 -> 1 -> 2 -> 0) + Bottom Manual Navigation
+    const netflixShowcase = document.getElementById('aiCommercialsShowcase');
+    const netflixTrack = document.getElementById('netflixRailTrack');
+    const netflixProgressFill = document.getElementById('netflixProgressFill');
 
-      const scrollToSlide = (slideIdx) => {
-        const clamped = Math.max(0, Math.min(netflixCards.length - 1, slideIdx));
-        currentSlide = clamped;
-        const targetCard = netflixCards[clamped];
-        if (targetCard) {
-          const leftPos = targetCard.offsetLeft - netflixViewport.offsetLeft;
-          netflixViewport.scrollTo({ left: leftPos, behavior: 'smooth' });
-        }
-        netflixDots.forEach((dot, i) => dot.classList.toggle('active', i === clamped));
-        if (netflixIndicator) {
-          netflixIndicator.innerText = `0${clamped + 1} / 0${netflixCards.length} • SCROLL OR CLICK TO STREAM`;
+    if (netflixTrack && netflixCards.length > 0) {
+      let currentSlide = 0;
+      const totalSlides = netflixCards.length;
+      const AUTO_SLIDE_MS = 4800;
+      let autoSlideTimer = null;
+      let isHoveringShowcase = false;
+
+      const restartProgressAnimation = () => {
+        if (!netflixProgressFill) return;
+        netflixProgressFill.classList.remove('is-running', 'is-paused');
+        void netflixProgressFill.offsetWidth; // Reflow to restart 4.8s sweep cleanly
+        netflixProgressFill.classList.add('is-running');
+        if (isHoveringShowcase || !cinemaVideo.paused) {
+          netflixProgressFill.classList.add('is-paused');
         }
       };
 
+      const startAutoSlide = () => {
+        clearInterval(autoSlideTimer);
+        if (prefersReduced) return;
+        restartProgressAnimation();
+        autoSlideTimer = setInterval(() => {
+          if (!isHoveringShowcase && (cinemaVideo.paused || cinemaVideo.ended)) {
+            goToSlide((currentSlide + 1) % totalSlides);
+          }
+        }, AUTO_SLIDE_MS);
+      };
+
+      const goToSlide = (slideIdx) => {
+        const wrapped = ((slideIdx % totalSlides) + totalSlides) % totalSlides;
+        currentSlide = wrapped;
+        netflixTrack.style.transform = `translateX(-${wrapped * 100}%)`;
+
+        netflixDots.forEach((dot, i) => dot.classList.toggle('active', i === wrapped));
+        if (netflixIndicator) {
+          const modeNote = wrapped === totalSlides - 1
+            ? 'MORE COMING SOON'
+            : 'CLICK VIDEO TO PLAY';
+          netflixIndicator.innerText = `0${wrapped + 1} / 0${totalSlides} • ${modeNote}`;
+        }
+        startAutoSlide();
+      };
+
       if (netflixPrevBtn) {
-        netflixPrevBtn.addEventListener('click', () => scrollToSlide(currentSlide - 1));
+        netflixPrevBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(currentSlide - 1);
+        });
       }
 
       if (netflixNextBtn) {
-        netflixNextBtn.addEventListener('click', () => scrollToSlide(currentSlide + 1));
+        netflixNextBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(currentSlide + 1);
+        });
       }
 
       netflixDots.forEach((dot, i) => {
-        dot.addEventListener('click', () => scrollToSlide(i));
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(i);
+        });
       });
 
-      let scrollDebounce = null;
-      netflixViewport.addEventListener('scroll', () => {
-        clearTimeout(scrollDebounce);
-        scrollDebounce = setTimeout(() => {
-          const scrollLeft = netflixViewport.scrollLeft;
-          let closestIdx = 0;
-          let minDiff = Infinity;
-          netflixCards.forEach((card, i) => {
-            const diff = Math.abs((card.offsetLeft - netflixViewport.offsetLeft) - scrollLeft);
-            if (diff < minDiff) {
-              minDiff = diff;
-              closestIdx = i;
-            }
-          });
-          currentSlide = closestIdx;
-          netflixDots.forEach((dot, i) => dot.classList.toggle('active', i === closestIdx));
-          if (netflixIndicator) {
-            netflixIndicator.innerText = `0${closestIdx + 1} / 0${netflixCards.length} • SCROLL OR CLICK TO STREAM`;
+      if (netflixShowcase) {
+        netflixShowcase.addEventListener('mouseenter', () => {
+          isHoveringShowcase = true;
+          clearInterval(autoSlideTimer);
+          if (netflixProgressFill) netflixProgressFill.classList.add('is-paused');
+        });
+        netflixShowcase.addEventListener('mouseleave', () => {
+          isHoveringShowcase = false;
+          if (cinemaVideo.paused || cinemaVideo.ended) {
+            startAutoSlide();
           }
-        }, 70);
-      }, { passive: true });
+        });
+      }
+
+      cinemaVideo.addEventListener('play', () => {
+        clearInterval(autoSlideTimer);
+        if (netflixProgressFill) netflixProgressFill.classList.add('is-paused');
+      });
+      cinemaVideo.addEventListener('pause', () => {
+        if (!isHoveringShowcase) startAutoSlide();
+      });
+      cinemaVideo.addEventListener('ended', () => {
+        if (!isHoveringShowcase) startAutoSlide();
+      });
+
+      // Kick off smooth continuous loop
+      goToSlide(0);
     }
   }
 

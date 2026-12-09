@@ -937,13 +937,9 @@
         <div class="upcoming-reel-strip netflix-header-strip">
           <div class="netflix-title-group">
             <span class="reel-docket-badge">CASE FILE N&deg; 01 // GENERATIVE AI COMMERCIAL</span>
-            <span class="netflix-queue-count" id="netflixReelIndicator">01 / 03 &bull; SCROLL OR CLICK TO STREAM</span>
+            <span class="netflix-queue-count" id="netflixReelIndicator">01 / 03 &bull; AUTO-PLAYING REEL SHOWCASE</span>
           </div>
-          <div class="netflix-nav-cluster">
-            <button type="button" class="netflix-arrow-btn" id="netflixPrevBtn" aria-label="Previous AI Commercial">&#8249;</button>
-            <button type="button" class="netflix-arrow-btn" id="netflixNextBtn" aria-label="Next AI Commercial">&#8250;</button>
-            <span class="reel-status-pill released-pill">PREMIERED // 2026</span>
-          </div>
+          <span class="reel-status-pill released-pill">PREMIERED // 2026</span>
         </div>
 
         <div class="netflix-rail-viewport" id="netflixRailViewport">
@@ -1133,11 +1129,26 @@
           </div>
         </div>
 
-        <!-- Netflix Rail Dot Indicators -->
-        <div class="netflix-rail-dots" id="netflixRailDots" aria-label="Select commercial reel">
-          <button type="button" class="netflix-dot active" data-slide="0" aria-label="Reel 1: Pran Potata"></button>
-          <button type="button" class="netflix-dot" data-slide="1" aria-label="Reel 2: PRISM Round 1"></button>
-          <button type="button" class="netflix-dot" data-slide="2" aria-label="More Coming Soon"></button>
+        <!-- Subtle Auto-Advance Timeline Progress -->
+        <div class="netflix-auto-progress" aria-hidden="true">
+          <div class="netflix-auto-progress-fill" id="netflixProgressFill"></div>
+        </div>
+
+        <!-- Manual Navigation Controls Positioned Below Videos -->
+        <div class="netflix-bottom-controls" aria-label="Commercial showcase navigation">
+          <button type="button" class="netflix-arrow-btn netflix-manual-btn" id="netflixPrevBtn" aria-label="Previous AI Commercial">
+            <span>&#8249;</span> <span class="manual-btn-text">PREV</span>
+          </button>
+
+          <div class="netflix-rail-dots" id="netflixRailDots" aria-label="Select commercial reel">
+            <button type="button" class="netflix-dot active" data-slide="0" aria-label="Reel 1: Pran Potata"></button>
+            <button type="button" class="netflix-dot" data-slide="1" aria-label="Reel 2: PRISM Round 1"></button>
+            <button type="button" class="netflix-dot" data-slide="2" aria-label="More Coming Soon"></button>
+          </div>
+
+          <button type="button" class="netflix-arrow-btn netflix-manual-btn" id="netflixNextBtn" aria-label="Next AI Commercial">
+            <span class="manual-btn-text">NEXT</span> <span>&#8250;</span>
+          </button>
         </div>
       </article>
     <!-- PRIMARY CASE FILE: FOOTSTEP POWER HARVESTING -->
