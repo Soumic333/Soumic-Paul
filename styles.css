@@ -5456,6 +5456,25 @@ body.shelby-archive {
   transform: rotateX(4deg) rotateY(0deg) translateX(50%);
 }
 
+.diary-book-3d.is-showing-back {
+  transform: rotateX(7deg) rotateY(-192deg) translateX(0);
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.diary-book-3d.is-returning-front {
+  transform: rotateX(8deg) rotateY(-372deg) translateX(0);
+  transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.diary-book-3d.no-transition {
+  transition: none !important;
+}
+
+.diary-book-3d.is-showing-back .diary-sheet,
+.diary-book-3d.is-returning-front .diary-sheet {
+  pointer-events: none;
+}
+
 /* 3D SPINE & STACKED PAPER THICKNESS */
 .diary-spine {
   position: absolute;
@@ -5509,10 +5528,167 @@ body.shelby-archive {
   inset: 0;
   background: #1C140C;
   border: 2px solid rgba(184, 138, 74, 0.55);
-  border-radius: 3px 10px 10px 3px;
+  border-radius: 3px 16px 16px 3px;
   box-shadow: 0 26px 55px rgba(0, 0, 0, 0.85);
   transform-style: preserve-3d;
   z-index: 1;
+}
+
+/* EXTERIOR BACK LEATHER HARDCOVER (VISIBLE DURING BACK-TO-FRONT 3D ROTATION) */
+.diary-back-exterior {
+  position: absolute;
+  inset: -2px;
+  transform: rotateY(180deg) translateZ(18px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background:
+    radial-gradient(circle at 72% 22%, rgba(212, 175, 55, 0.14) 0%, transparent 52%),
+    radial-gradient(circle at 25% 80%, rgba(120, 78, 34, 0.18) 0%, transparent 50%),
+    linear-gradient(215deg, #2D1E13 0%, #1B120B 52%, #100B07 100%);
+  border: 2.5px solid #6E4E2B;
+  outline: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 16px 4px 4px 16px;
+  padding: 24px 36px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  box-shadow:
+    inset -16px 0 24px rgba(0, 0, 0, 0.8),
+    inset 3px 0 8px rgba(212, 175, 55, 0.12),
+    inset 0 0 36px rgba(0, 0, 0, 0.72),
+    0 18px 42px rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+}
+
+.diary-back-exterior::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1.5px dashed rgba(212, 175, 55, 0.58);
+  border-radius: 11px 2px 2px 11px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Override corner clip paths on Back Cover since rounded edges are on left */
+.diary-back-exterior .diary-corner-brass.tl {
+  border-top-left-radius: 14px;
+}
+.diary-back-exterior .diary-corner-brass.tr {
+  border-top-right-radius: 4px;
+}
+.diary-back-exterior .diary-corner-brass.bl {
+  border-bottom-left-radius: 14px;
+}
+.diary-back-exterior .diary-corner-brass.br {
+  border-bottom-right-radius: 4px;
+}
+
+.diary-back-spine-crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 20px;
+  width: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.75) 0%,
+    rgba(212, 175, 55, 0.2) 50%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+  border-left: 1px solid rgba(255, 226, 140, 0.14);
+  border-right: 1px solid rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.diary-elastic-band.back-strap {
+  right: auto;
+  left: 22px;
+}
+
+.back-cover-gold-frame {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  border: 1.5px solid rgba(212, 175, 55, 0.5);
+  box-shadow: inset 0 0 0 3px rgba(15, 10, 7, 0.85), inset 0 0 0 4px rgba(212, 175, 55, 0.24);
+  border-radius: 8px 4px 4px 8px;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.back-colophon-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: #D4AF37;
+  margin-bottom: 18px;
+}
+
+.back-crest-seal {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1.5px solid #D4AF37;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, rgba(16, 12, 8, 0.9) 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #FFE89A;
+  margin-bottom: 18px;
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+}
+
+.back-colophon-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.1em;
+  color: #F6ECD4;
+  margin: 0 0 10px;
+}
+
+.back-colophon-copy {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #B9A88C;
+  max-width: 240px;
+  margin: 0;
+}
+
+.back-colophon-rule {
+  width: 60%;
+  height: 1px;
+  background: rgba(212, 175, 55, 0.42);
+  margin: 18px auto;
+}
+
+.back-colophon-loc {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: #D4AF37;
+  margin-bottom: 20px;
+}
+
+.back-rotate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid #D4AF37;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: #FFE89A;
 }
 
 /* INDIVIDUAL 3D SHEETS & REAL-LIFE PAGE TURNING PHYSICS */
@@ -6173,6 +6349,18 @@ body.shelby-archive {
 
   .diary-book-3d.is-open {
     transform: rotateX(0deg) rotateY(0deg) translateX(0);
+  }
+
+  .diary-book-3d.is-showing-back {
+    transform: rotateX(4deg) rotateY(-186deg) translateX(0);
+  }
+
+  .diary-book-3d.is-returning-front {
+    transform: rotateX(4deg) rotateY(-366deg) translateX(0);
+  }
+
+  .diary-back-exterior {
+    box-shadow: none;
   }
 
   /* On mobile, hide left turned pages behind right page so single-page view stays centered */

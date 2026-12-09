@@ -664,6 +664,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const diaryFrontCover = document.getElementById('diaryFrontCover');
   const diarySheet1 = document.getElementById('diarySheet1');
   const diarySheet2 = document.getElementById('diarySheet2');
+  const diarySheet3 = document.getElementById('diarySheet3');
+  const diaryBackCover = document.getElementById('diaryBackCover');
   const diaryPrevBtn = document.getElementById('diaryPrevBtn');
   const diaryNextBtn = document.getElementById('diaryNextBtn');
   const diaryNextLabel = document.getElementById('diaryNextLabel');
@@ -673,11 +675,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (artDiaryBook && artDiaryStage) {
     let currentDiaryPage = 0; // 0 = closed, 1 = Page 1, 2 = Page 2, 3 = Page 3
+    let isAnimatingBackFlip = false;
+    let backHoldTimer = null;
+    let frontSettleTimer = null;
+
+    const clearBackSequenceTimers = () => {
+      clearTimeout(backHoldTimer);
+      clearTimeout(frontSettleTimer);
+    };
 
     const updateDiaryUI = () => {
       const isOpen = currentDiaryPage > 0;
       artDiaryBook.classList.toggle('is-open', isOpen);
-      artDiaryBook.classList.toggle('is-closed', !isOpen);
+      artDiaryBook.classList.toggle('is-closed', !isOpen && !isAnimatingBackFlip);
       artDiaryStage.classList.toggle('diary-is-open', isOpen);
       artDiaryBook.setAttribute('data-page', String(currentDiaryPage));
 
@@ -692,19 +702,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (diaryPrevBtn) {
-        diaryPrevBtn.disabled = currentDiaryPage <= 1;
+        diaryPrevBtn.disabled = isAnimatingBackFlip || currentDiaryPage <= 1;
       }
 
       if (diaryNextBtn && diaryNextLabel) {
-        if (currentDiaryPage === 0) {
+        if (isAnimatingBackFlip) {
+          diaryNextBtn.disabled = true;
+        } else if (currentDiaryPage === 0) {
           diaryNextLabel.innerText = 'OPEN DIARY →';
           diaryNextBtn.disabled = false;
         } else if (currentDiaryPage < 3) {
           diaryNextLabel.innerText = 'NEXT PAGE →';
           diaryNextBtn.disabled = false;
         } else {
-          diaryNextLabel.innerText = 'END OF DIARY';
-          diaryNextBtn.disabled = true;
+          diaryNextLabel.innerText = 'BACK COVER →';
+          diaryNextBtn.disabled = false;
         }
       }
 
@@ -719,7 +731,51 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     };
 
+    const finishRotateToFront = () => {
+      clearBackSequenceTimers();
+      if (diaryNextLabel) diaryNextLabel.innerText = 'ROTATING TO FRONT...';
+      artDiaryBook.classList.remove('is-showing-back');
+      artDiaryBook.classList.add('is-returning-front');
+
+      frontSettleTimer = setTimeout(() => {
+        artDiaryBook.classList.add('no-transition');
+        artDiaryBook.classList.remove('is-returning-front');
+        artDiaryBook.classList.add('is-closed');
+        void artDiaryBook.offsetWidth; // Reflow to reset -372deg -> -12deg seamlessly
+        artDiaryBook.classList.remove('no-transition');
+
+        isAnimatingBackFlip = false;
+        updateDiaryUI();
+      }, 1050);
+    };
+
+    const playBackToFrontSequence = () => {
+      if (isAnimatingBackFlip) return;
+      isAnimatingBackFlip = true;
+      clearBackSequenceTimers();
+
+      // Step 1: Close leaves smoothly and rotate 180deg to show Back Cover
+      currentDiaryPage = 0;
+      artDiaryBook.classList.remove('is-open', 'is-closed', 'is-returning-front');
+      artDiaryStage.classList.remove('diary-is-open');
+      if (diaryFrontCover) diaryFrontCover.classList.remove('is-turned');
+      if (diarySheet1) diarySheet1.classList.remove('is-turned');
+      if (diarySheet2) diarySheet2.classList.remove('is-turned');
+
+      artDiaryBook.classList.add('is-showing-back');
+      if (diaryNextLabel) diaryNextLabel.innerText = 'BACK COVER...';
+      if (diaryNextBtn) diaryNextBtn.disabled = true;
+      if (diaryPrevBtn) diaryPrevBtn.disabled = true;
+
+      diaryPills.forEach(p => p.classList.remove('active'));
+      diaryIndexBtns.forEach(b => b.classList.remove('active'));
+
+      // Step 2: Pause cleanly on the Back Cover (~1.75s), then rotate around to Front Cover
+      backHoldTimer = setTimeout(finishRotateToFront, 1750);
+    };
+
     const goToDiaryPage = (targetPage) => {
+      if (isAnimatingBackFlip) return;
       const clamped = Math.max(0, Math.min(3, targetPage));
       if (clamped === currentDiaryPage) return;
 
@@ -743,7 +799,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (diaryFrontCover) {
       diaryFrontCover.addEventListener('click', (e) => {
-        if (e.target.closest('.diary-index-btn')) return;
+        if (isAnimatingBackFlip || e.target.closest('.diary-index-btn')) return;
         if (currentDiaryPage === 0) {
           goToDiaryPage(1);
         } else if (currentDiaryPage === 1) {
@@ -752,7 +808,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       diaryFrontCover.addEventListener('keydown', (e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && currentDiaryPage === 0) {
+        if ((e.key === 'Enter' || e.key === ' ') && currentDiaryPage === 0 && !isAnimatingBackFlip) {
           e.preventDefault();
           goToDiaryPage(1);
         }
@@ -761,6 +817,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (diarySheet1) {
       diarySheet1.addEventListener('click', () => {
+        if (isAnimatingBackFlip) return;
         if (currentDiaryPage === 1) {
           goToDiaryPage(2);
         } else if (currentDiaryPage === 2) {
@@ -771,6 +828,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (diarySheet2) {
       diarySheet2.addEventListener('click', () => {
+        if (isAnimatingBackFlip) return;
         if (currentDiaryPage === 2) {
           goToDiaryPage(3);
         } else if (currentDiaryPage === 3) {
@@ -779,25 +837,49 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    if (diarySheet3) {
+      diarySheet3.addEventListener('click', () => {
+        if (isAnimatingBackFlip) return;
+        if (currentDiaryPage === 3) {
+          playBackToFrontSequence();
+        }
+      });
+    }
+
+    if (diaryBackCover) {
+      diaryBackCover.addEventListener('click', () => {
+        if (artDiaryBook.classList.contains('is-showing-back')) {
+          finishRotateToFront();
+        }
+      });
+    }
+
     if (diaryPrevBtn) {
       diaryPrevBtn.addEventListener('click', () => {
-        if (currentDiaryPage > 1) goToDiaryPage(currentDiaryPage - 1);
+        if (!isAnimatingBackFlip && currentDiaryPage > 1) {
+          goToDiaryPage(currentDiaryPage - 1);
+        }
       });
     }
 
     if (diaryNextBtn) {
       diaryNextBtn.addEventListener('click', () => {
+        if (isAnimatingBackFlip) return;
         if (currentDiaryPage === 0) goToDiaryPage(1);
         else if (currentDiaryPage < 3) goToDiaryPage(currentDiaryPage + 1);
+        else if (currentDiaryPage === 3) playBackToFrontSequence();
       });
     }
 
     if (diaryCloseBtn) {
-      diaryCloseBtn.addEventListener('click', () => goToDiaryPage(0));
+      diaryCloseBtn.addEventListener('click', () => {
+        if (!isAnimatingBackFlip) goToDiaryPage(0);
+      });
     }
 
     diaryPills.forEach(pill => {
       pill.addEventListener('click', () => {
+        if (isAnimatingBackFlip) return;
         const target = parseInt(pill.getAttribute('data-page') || '1', 10);
         goToDiaryPage(target);
       });
@@ -806,6 +888,7 @@ document.addEventListener('DOMContentLoaded', () => {
     diaryIndexBtns.forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (isAnimatingBackFlip) return;
         const target = parseInt(btn.getAttribute('data-goto') || '1', 10);
         goToDiaryPage(target);
       });

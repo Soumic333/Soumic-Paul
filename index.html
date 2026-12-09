@@ -1439,7 +1439,7 @@
             <!-- BACK BOARD (RIGHT BASE WHEN OPEN) -->
             <div class="diary-back-board">
               <!-- PAGE 3: BUSINESS & OPERATIONS (Rests on back board, visible when Pages 1 & 2 flip left) -->
-              <div class="diary-sheet diary-page-3" data-sheet="3">
+              <div class="diary-sheet diary-page-3 diary-turning-sheet" id="diarySheet3" data-sheet="3">
                 <div class="sheet-face sheet-front diary-paper-surface">
                   <div class="diary-page-header">
                     <span class="diary-folio">PAGE 03 // 03</span>
@@ -1538,7 +1538,35 @@
 
                   <div class="diary-page-footer">
                     <span class="diary-footer-note">END OF FIELD NOTES // VOL. III</span>
-                    <span class="diary-page-turn-hint">TAP NEXT OR CLOSE ✕</span>
+                    <span class="diary-page-turn-hint">TAP PAGE FOR BACK COVER &rarr;</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- EXTERIOR BACK HARDCOVER FACE (VISIBLE WHEN BOOK FLIPS AROUND AT PAGE 3) -->
+              <div class="diary-back-exterior" id="diaryBackCover" role="button" tabindex="-1" aria-label="Diary Back Cover">
+                <div class="diary-back-spine-crease" aria-hidden="true"></div>
+                <div class="diary-elastic-band back-strap" aria-hidden="true">
+                  <span class="elastic-clasp"></span>
+                </div>
+                <span class="diary-corner-brass tl"></span>
+                <span class="diary-corner-brass tr"></span>
+                <span class="diary-corner-brass bl"></span>
+                <span class="diary-corner-brass br"></span>
+                <div class="back-cover-gold-frame">
+                  <span class="back-colophon-tag">ARCHIVAL EDITION &bull; VOL. III</span>
+                  <div class="back-crest-seal">
+                    <span>✦</span>
+                  </div>
+                  <h4 class="back-colophon-title">SOUMIC ARCHIVE PRESS</h4>
+                  <p class="back-colophon-copy">
+                    Electrical &amp; Electronic Engineering &bull; Generative AI Direction &bull; Strategic Case Architecture
+                  </p>
+                  <div class="back-colophon-rule"></div>
+                  <span class="back-colophon-loc">BIRMINGHAM &mdash; DHAKA &bull; MMXXVI</span>
+                  <div class="back-rotate-badge">
+                    <span class="tap-pulse-dot"></span>
+                    <span>ROTATING TO FRONT COVER</span>
                   </div>
                 </div>
               </div>
