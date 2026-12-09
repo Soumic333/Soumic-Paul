@@ -30,12 +30,11 @@
   --color-accent-gold: var(--color-antique-gold);
   --color-accent-brass: var(--color-warm-brass);
 
-  /* TYPOGRAPHY — MOVIE & SERIES TRAILER PACKAGE */
-  --font-display: 'Cinzel', 'Barlow Condensed', serif;
-  --font-condensed: 'Barlow Condensed', sans-serif;
+  /* TYPOGRAPHY — UNIFIED EDITORIAL & ENGINEERING SYSTEM */
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'Manrope', sans-serif;
   --font-serif: 'Cormorant Garamond', serif;
-  --font-sans: 'Montserrat', sans-serif;
-  --font-mono: 'Space Mono', monospace;
+  --font-mono: 'Space Grotesk', sans-serif;
 
   /* TIMING & EASING */
   --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
@@ -212,37 +211,37 @@ body.shelby-archive {
 .brand-title {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 13.5px;
-  letter-spacing: 0.14em;
+  font-size: clamp(13px, 1.05vw, 15px);
+  letter-spacing: 0.1em;
   display: flex;
   flex-direction: column;
 }
 
 .brand-sub {
-  font-family: var(--font-mono);
-  font-size: 9px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
   color: var(--color-antique-gold);
-  letter-spacing: 0.18em;
-  font-weight: 400;
+  letter-spacing: 0.16em;
+  font-weight: 500;
 }
 
 .nav-content {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 28px;
 }
 
 .nav-content nav {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 18px;
 }
 
 .nav-content nav a {
-  font-family: var(--font-condensed);
-  font-size: 14px;
+  font-family: var(--font-display);
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-muted-ash);
   text-decoration: none;
@@ -280,9 +279,9 @@ body.shelby-archive {
   align-items: center;
   gap: 8px;
   padding: 8px 18px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-decoration: none;
   color: var(--color-vintage-ivory);
@@ -360,9 +359,10 @@ body.shelby-archive {
 
 .chapter-badge {
   display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.22em;
+  font-family: var(--font-display);
+  font-size: clamp(10px, 0.9vw, 11px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
   color: var(--color-antique-gold);
   border: 1px solid var(--color-border);
   padding: 6px 16px;
@@ -377,9 +377,10 @@ body.shelby-archive {
 }
 
 .section-kicker {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.22em;
+  font-family: var(--font-display);
+  font-size: clamp(10.5px, 0.95vw, 12px);
+  font-weight: 600;
+  letter-spacing: 0.2em;
   color: var(--color-antique-gold);
   margin-bottom: 12px;
   text-transform: uppercase;
@@ -387,19 +388,20 @@ body.shelby-archive {
 
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(30px, 3.6vw, 48px);
+  font-size: clamp(32px, 3.8vw, 52px);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: -0.02em;
   color: var(--color-vintage-ivory);
-  line-height: 1.18;
+  line-height: 1.12;
   margin-bottom: 16px;
 }
 
 .section-title em {
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--color-antique-gold);
+  letter-spacing: 0.01em;
 }
 
 .section-subtitle {
@@ -557,11 +559,11 @@ body.shelby-archive {
 }
 
 .marquee-text-chunk {
-  font-family: var(--font-condensed);
-  font-size: clamp(88px, 13vw, 188px);
+  font-family: var(--font-display);
+  font-size: clamp(92px, 14vw, 206px);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: -0.025em;
   line-height: 0.88;
   color: var(--color-vintage-ivory);
   -webkit-text-stroke: 1.5px var(--color-antique-gold);
@@ -775,20 +777,22 @@ body.shelby-archive {
 .film-logline-quote {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(23px, 3.2vw, 36px);
+  font-weight: 500;
+  font-size: clamp(24px, 3.2vw, 38px);
   color: var(--color-vintage-ivory);
-  letter-spacing: 0.02em;
-  line-height: 1.25;
+  letter-spacing: 0.01em;
+  line-height: 1.24;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8), 0 0 30px rgba(184, 138, 74, 0.15);
   margin-bottom: 12px;
 }
 
 .film-synopsis-text {
   font-family: var(--font-sans);
-  font-size: clamp(14px, 1.1vw, 16.5px);
+  font-size: clamp(14.5px, 1.12vw, 17px);
+  font-weight: 400;
   color: var(--color-muted-ash);
-  line-height: 1.65;
-  max-width: 720px;
+  line-height: 1.72;
+  max-width: 700px;
   margin: 0 auto;
 }
 
@@ -808,10 +812,10 @@ body.shelby-archive {
   gap: 12px;
   background: linear-gradient(135deg, #c49652 0%, #a07436 100%);
   color: #0b0a08;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: none;
   padding: 13px 28px;
@@ -849,10 +853,10 @@ body.shelby-archive {
   gap: 10px;
   background: rgba(22, 19, 15, 0.85);
   color: var(--color-vintage-ivory);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: none;
   padding: 12px 24px;
@@ -915,21 +919,21 @@ body.shelby-archive {
 }
 
 .billing-role {
-  font-family: var(--font-mono);
-  font-size: 9px;
+  font-family: var(--font-sans);
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   color: var(--color-antique-gold);
   text-transform: uppercase;
 }
 
 .billing-name {
   font-family: var(--font-display);
-  font-size: 13.5px;
-  letter-spacing: 0.1em;
+  font-size: clamp(12.5px, 1vw, 14px);
+  letter-spacing: 0.08em;
   color: var(--color-vintage-ivory);
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .billing-divider {
@@ -1351,7 +1355,7 @@ body.shelby-archive {
   justify-content: center;
   font-family: var(--font-mono);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   color: #FFE89A;
   box-shadow: 0 0 12px rgba(212, 175, 55, 0.3);
   margin-top: 2px;
@@ -1563,12 +1567,12 @@ body.shelby-archive {
 
 .case-heading {
   font-family: var(--font-display);
-  font-size: clamp(24px, 2.5vw, 31px);
+  font-size: clamp(26px, 2.7vw, 34px);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.015em;
   color: var(--color-vintage-ivory);
   margin-bottom: 16px;
-  line-height: 1.22;
+  line-height: 1.18;
 }
 
 .case-summary {
@@ -2437,7 +2441,7 @@ body.shelby-archive {
 .slate-label {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.18em;
   color: #FFFFFF;
   white-space: nowrap;
@@ -2832,9 +2836,10 @@ body.shelby-archive {
 
 .theatre-marquee-title {
   font-family: var(--font-display);
-  font-size: clamp(34px, 4.4vw, 54px);
+  font-size: clamp(32px, 4.2vw, 52px);
+  font-weight: 700;
   color: var(--color-vintage-ivory);
-  letter-spacing: 0.05em;
+  letter-spacing: -0.015em;
   text-transform: uppercase;
   margin-bottom: 10px;
   line-height: 1.1;
@@ -2844,15 +2849,15 @@ body.shelby-archive {
 .theatre-marquee-title em {
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--color-antique-gold);
   text-transform: none;
 }
 
 .theatre-marquee-subtitle {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(16px, 1.4vw, 19px);
+  font-family: var(--font-sans);
+  font-size: clamp(15px, 1.3vw, 17px);
+  font-weight: 400;
   color: var(--color-muted-ash);
   max-width: 620px;
   margin: 0 auto 16px;
@@ -3205,12 +3210,13 @@ body.shelby-archive {
 
 .theatre-cert-title {
   font-family: var(--font-display);
-  font-size: clamp(24px, 2.8vw, 34px);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700;
   color: var(--color-vintage-ivory);
-  letter-spacing: 0.06em;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   margin-bottom: 12px;
-  line-height: 1.22;
+  line-height: 1.18;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
   transition: opacity 0.3s ease;
 }
@@ -3937,9 +3943,9 @@ body.shelby-archive {
 
 .surreal-void-title {
   font-family: var(--font-display);
-  font-size: clamp(32px, 5.2vw, 62px);
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-size: clamp(32px, 4.8vw, 58px);
+  font-weight: 700;
+  letter-spacing: -0.015em;
   line-height: 1.05;
   margin: 4px 0 8px;
   background: linear-gradient(135deg, #FFF6D6 0%, #E5C158 50%, #9E7222 100%);
@@ -4142,10 +4148,11 @@ body.shelby-archive {
 
 .slate-heading {
   font-family: var(--font-display);
-  font-size: clamp(30px, 4.5vw, 56px);
+  font-size: clamp(32px, 4.8vw, 62px);
+  font-weight: 700;
   color: var(--color-vintage-ivory);
-  letter-spacing: 0.07em;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   margin-bottom: 18px;
 }
 
@@ -4164,10 +4171,10 @@ body.shelby-archive {
   padding: 18px 42px;
   background: var(--color-antique-gold);
   color: #0B0A08;
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--font-sans);
+  font-size: clamp(14px, 1.3vw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-decoration: none;
   border-radius: 2px;
   transition: all 0.25s var(--ease-cinematic);
@@ -5004,8 +5011,8 @@ body.shelby-archive {
 
 .laurel-stat-number {
   font-family: var(--font-display);
-  font-size: 38px;
-  font-weight: 800;
+  font-size: clamp(30px, 3vw, 38px);
+  font-weight: 700;
   color: #FFF6D6;
   line-height: 1;
   margin-bottom: 8px;
@@ -5027,7 +5034,7 @@ body.shelby-archive {
   color: #0E0C09;
   font-family: var(--font-mono);
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 700;
   padding: 3px 8px;
   border-radius: 2px;
   letter-spacing: 0.12em;
@@ -6667,7 +6674,7 @@ body.shelby-archive {
 .cover-monogram {
   font-family: var(--font-display);
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.08em;
   color: #FFE89A;
 }
@@ -6800,7 +6807,7 @@ body.shelby-archive {
 }
 
 .diary-index-btn span {
-  font-weight: 800;
+  font-weight: 700;
   color: #8A5E21;
 }
 
@@ -7047,7 +7054,7 @@ body.shelby-archive {
 .diary-nav-btn.primary-turn {
   background: linear-gradient(135deg, #F3D27A 0%, #B88A4A 100%);
   color: #0E0C09;
-  font-weight: 800;
+  font-weight: 700;
   border-color: #FFF2C2;
 }
 
@@ -7318,7 +7325,7 @@ body.shelby-archive {
   display: none;
   font-family: var(--font-mono);
   font-size: 9.5px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.14em;
   color: #0E0C09;
   background: linear-gradient(135deg, #F3D27A 0%, #D4AF37 100%);
@@ -7772,8 +7779,9 @@ body.shelby-archive {
 }
 
 .bizcomp-card-title {
-  font-family: var(--font-display, "Cinzel", serif);
-  font-size: 13px;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 600;
   color: #F6EFE2;
   white-space: nowrap;
   overflow: hidden;
@@ -7830,8 +7838,9 @@ body.shelby-archive {
 
 .telemetry-title {
   margin: 0;
-  font-family: var(--font-display, "Cinzel", serif);
-  font-size: 18px;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.4vw, 19px);
+  font-weight: 600;
   color: #F6EFE2;
   text-align: center;
   flex: 1 1 280px;
@@ -7907,8 +7916,9 @@ body.shelby-archive {
 
 .bizcomp-viewer-title {
   margin: 0;
-  font-family: var(--font-display, "Cinzel", serif);
-  font-size: 20px;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 600;
   color: #F6EFE2;
 }
 
