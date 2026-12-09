@@ -1839,17 +1839,14 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // 3D Cinema Depth-Orbit Showcase (0 -> 1 -> 2 -> 0) + Shutter Flare Sweep + Bottom Manual Navigation
-    const netflixShowcase = document.getElementById('aiCommercialsShowcase');
     const netflixTrack = document.getElementById('netflixRailTrack');
-    const netflixProgressFill = document.getElementById('netflixProgressFill');
     const stageShutterSweep = document.getElementById('stageShutterSweep');
 
     if (netflixTrack && netflixCards.length > 0) {
       let currentSlide = 0;
       const totalSlides = netflixCards.length;
-      const AUTO_SLIDE_MS = 4800;
+      const AUTO_SLIDE_MS = 4200;
       let autoSlideTimer = null;
-      let isHoveringShowcase = false;
       let hasMountedOnce = false;
 
       const triggerShutterSweep = () => {
@@ -1859,22 +1856,11 @@ document.addEventListener('DOMContentLoaded', () => {
         stageShutterSweep.classList.add('shutter-flashing');
       };
 
-      const restartProgressAnimation = () => {
-        if (!netflixProgressFill) return;
-        netflixProgressFill.classList.remove('is-running', 'is-paused');
-        void netflixProgressFill.offsetWidth; // Reflow to restart 4.8s sweep cleanly
-        netflixProgressFill.classList.add('is-running');
-        if (isHoveringShowcase || !cinemaVideo.paused) {
-          netflixProgressFill.classList.add('is-paused');
-        }
-      };
-
       const startAutoSlide = () => {
         clearInterval(autoSlideTimer);
         if (prefersReduced) return;
-        restartProgressAnimation();
         autoSlideTimer = setInterval(() => {
-          if (!isHoveringShowcase && (cinemaVideo.paused || cinemaVideo.ended)) {
+          if (!document.hidden && (cinemaVideo.paused || cinemaVideo.ended)) {
             goToSlide((currentSlide + 1) % totalSlides);
           }
         }, AUTO_SLIDE_MS);
@@ -1956,30 +1942,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
 
-      if (netflixShowcase) {
-        netflixShowcase.addEventListener('mouseenter', () => {
-          isHoveringShowcase = true;
-          clearInterval(autoSlideTimer);
-          if (netflixProgressFill) netflixProgressFill.classList.add('is-paused');
-        });
-        netflixShowcase.addEventListener('mouseleave', () => {
-          isHoveringShowcase = false;
-          if (cinemaVideo.paused || cinemaVideo.ended) {
-            startAutoSlide();
-          }
-        });
-      }
-
       cinemaVideo.addEventListener('play', () => {
         clearInterval(autoSlideTimer);
-        if (netflixProgressFill) netflixProgressFill.classList.add('is-paused');
       });
-      cinemaVideo.addEventListener('pause', () => {
-        if (!isHoveringShowcase) startAutoSlide();
-      });
-      cinemaVideo.addEventListener('ended', () => {
-        if (!isHoveringShowcase) startAutoSlide();
-      });
+      cinemaVideo.addEventListener('pause', startAutoSlide);
+      cinemaVideo.addEventListener('ended', startAutoSlide);
 
       // Kick off smooth continuous 3D orbit
       goToSlide(0);
