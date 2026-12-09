@@ -14,12 +14,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const SECTION_REGISTRY = {
     'home': 'CHAPTER 01 // ARCHIVE ADMISSION',
     'about': 'CHAPTER 02 // DOSSIER & GAZETTE',
-    'projects': 'CHAPTER 03 // CLASSIFIED PROJECTS',
-    'education': 'CHAPTER 04 // ACADEMIC RECORD',
-    'leadership': 'CHAPTER 05 // LEADERSHIP & GUILD',
-    'skills': 'CHAPTER 06 // WORKSHOP ARSENAL',
-    'certificates': 'CHAPTER 07 // AUTOMATIC SCREENING ROOM',
-    'contact': 'CHAPTER 08 // SECURE TRANSMISSION'
+    'projects': 'CHAPTER 03 // AI CINEMA & COMMERCIALS',
+    'engineering': 'CHAPTER 04 // HARDWARE & CIRCUIT LAB',
+    'education': 'CHAPTER 05 // ACADEMIC RECORD',
+    'leadership': 'CHAPTER 06 // LEADERSHIP & GUILD',
+    'skills': 'CHAPTER 07 // WORKSHOP ARSENAL',
+    'certificates': 'CHAPTER 08 // AUTOMATIC SCREENING ROOM',
+    'contact': 'CHAPTER 09 // SECURE TRANSMISSION'
   };
 
   /* =========================================================
