@@ -2274,7 +2274,6 @@ document.addEventListener('keydown', event => {
     ['braindead-cc3-chattogram', 'Chattogram Market Play \u2014 CC3 R1', 'TEAM BRAINDEAD', 'CC3 CHATTOGRAM // ROUND 1', 'REGIONAL GROWTH', '16:9', 20],
     ['corporate-dummies-aust-r1', 'Krako Flavor Surge \u2014 Round 1', 'CORPORATE DUMMIES', 'AUST CASE COMP // ROUND 1', 'CONSUMER SNACKS', '16:9', 16],
     ['team-fried-rice-osip25', "Public Health Access \u2014 OSIP '25", 'TEAM FRIED RICE', "OSIP '25 // SOCIAL IMPACT", 'HEALTHCARE ACCESS', '16:9', 12],
-    ['nexora-aust-hsbc-2025', 'Strategic Storyboard \u2014 HSBC 2025', 'TEAM NEXORA', 'HSBC BUSINESS CASE 2025', 'EXECUTIVE BRIEF', '16:9', 12],
     ['bridge-x-assessment-aust', 'Urban Drainage & Plastic \u2014 Bridge X', 'SOUMIC KUNDU PAUL', 'BRIDGE X // ASSESSMENT', 'CIVIC INNOVATION', '16:9', 10]
   ];
 
@@ -2360,6 +2359,12 @@ document.addEventListener('keydown', event => {
         <h3 class="bizcomp-card-title">${deck.title}</h3>
       </div>
     `;
+    card.addEventListener('click', (e) => {
+      if (dragMoved > 14) return;
+      e.stopPropagation();
+      focusDeck(idx);
+      openBizcompViewer(idx, 0);
+    });
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -2462,8 +2467,7 @@ document.addEventListener('keydown', event => {
 
       const stageW = stage.clientWidth || 1000;
       const isCompact = window.innerWidth <= 900;
-      const radiusX = isCompact ? Math.min(260, stageW * 0.42) : Math.min(470, stageW * 0.43);
-      const radiusZ = isCompact ? 290 : 480;
+      const radiusX = isCompact ? Math.min(250, stageW * 0.4) : Math.min(460, stageW * 0.42);
 
       let bestFrontIdx = 0;
       let bestDepth = -Infinity;
@@ -2474,16 +2478,18 @@ document.addEventListener('keydown', event => {
         const sinT = Math.sin(theta);
 
         const x = sinT * radiusX;
-        const z = (cosT - 1) * radiusZ * 0.55;
-        const yFloat = Math.sin(ts * 0.0014 + i * 0.75) * (isCompact ? 8 : 15) + pointerTiltY * 14 * cosT;
-        const rotY = (sinT * -36) + pointerTiltX * 8;
-        const scale = 0.56 + ((cosT + 1) * 0.5) * 0.48;
-        const opacity = 0.16 + ((cosT + 1) * 0.5) * 0.84;
+        const yArc = -cosT * (isCompact ? 18 : 30) + Math.sin(ts * 0.0016 + i * 0.72) * (isCompact ? 7 : 12) + pointerTiltY * 12 * cosT;
+        const rotY = (sinT * -34) + pointerTiltX * 7;
+        const rotX = -sinT * sinT * 6 + pointerTiltY * -5;
+        const scale = 0.62 + ((cosT + 1) * 0.5) * 0.44;
+        const brightness = 0.52 + ((cosT + 1) * 0.5) * 0.48;
 
         const card = cardElements[i];
-        card.style.transform = `translate3d(${x.toFixed(1)}px, ${yFloat.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-        card.style.opacity = opacity.toFixed(3);
-        card.style.zIndex = String(Math.round((cosT + 1) * 50) + 10);
+        card.style.transform = `perspective(1350px) translate3d(${x.toFixed(1)}px, ${yArc.toFixed(1)}px, 0px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        card.style.opacity = '1';
+        card.style.filter = brightness < 0.96 ? `brightness(${brightness.toFixed(2)})` : 'none';
+        card.style.pointerEvents = cosT > -0.25 ? 'auto' : 'none';
+        card.style.zIndex = String(Math.round((cosT + 1) * 100) + 10);
 
         if (cosT > bestDepth) {
           bestDepth = cosT;
@@ -2508,6 +2514,7 @@ document.addEventListener('keydown', event => {
     viewport.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       isDragging = true;
+      pointerHovering = true;
       targetAngle = null;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
@@ -2527,7 +2534,7 @@ document.addEventListener('keydown', event => {
       dragMoved = Math.max(dragMoved, Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY));
       const dx = e.clientX - dragLastX;
       dragLastX = e.clientX;
-      if (dragMoved > 6) {
+      if (dragMoved > 8) {
         const sensitivity = window.innerWidth <= 900 ? 0.0068 : 0.0048;
         orbitAngle += dx * sensitivity;
         velocity = dx * sensitivity * 16;
@@ -2537,8 +2544,9 @@ document.addEventListener('keydown', event => {
     const endDrag = (e) => {
       if (!isDragging) return;
       isDragging = false;
+      if (e && e.pointerType === 'touch') pointerHovering = false;
       const totalDist = e ? Math.max(dragMoved, Math.hypot((e.clientX ?? dragStartX) - dragStartX, (e.clientY ?? dragStartY) - dragStartY)) : dragMoved;
-      if (totalDist <= 14 && pressedCardIdx >= 0) {
+      if (totalDist <= 14 && pressedCardIdx >= 0 && !(modal && modal.classList.contains('open'))) {
         const targetIdx = pressedCardIdx;
         pressedCardIdx = -1;
         focusDeck(targetIdx);
@@ -2546,11 +2554,13 @@ document.addEventListener('keydown', event => {
         return;
       }
       pressedCardIdx = -1;
+      setTimeout(() => { dragMoved = 0; }, 80);
     };
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', () => {
       isDragging = false;
       pressedCardIdx = -1;
+      pointerHovering = false;
     });
   }
 
@@ -2569,16 +2579,17 @@ document.addEventListener('keydown', event => {
     obs.observe(stage);
   }
 
-  // Zero-Download In-Page Slide Reader Modal
-  function renderReaderSlide(idx) {
+  // Zero-Download In-Page Slide Reader Modal (3D Kinetic Swing transition — no dissolve)
+  function renderReaderSlide(idx, dir = 0) {
     if (!openDeck) return;
     openSlideIdx = (idx + openDeck.count) % openDeck.count;
     const src = openDeck.slides[openSlideIdx];
     if (viewerImg) {
-      viewerImg.style.opacity = '0.35';
+      viewerImg.classList.remove('kinetic-next', 'kinetic-prev', 'kinetic-open');
+      void viewerImg.offsetWidth;
       viewerImg.src = src;
       viewerImg.alt = `${openDeck.title} — Slide ${openSlideIdx + 1} of ${openDeck.count}`;
-      viewerImg.onload = () => { viewerImg.style.opacity = '1'; };
+      viewerImg.classList.add(dir > 0 ? 'kinetic-next' : dir < 0 ? 'kinetic-prev' : 'kinetic-open');
     }
     if (viewerCounter) {
       viewerCounter.textContent = `SLIDE ${String(openSlideIdx + 1).padStart(2, '0')} / ${String(openDeck.count).padStart(2, '0')}`;
@@ -2620,12 +2631,12 @@ document.addEventListener('keydown', event => {
         btn.className = 'viewer-thumb-btn';
         btn.setAttribute('aria-label', `Jump to slide ${i + 1}`);
         btn.innerHTML = `<img src="${slidePath}" alt="Slide ${i + 1} thumbnail" loading="lazy" draggable="false" /><span class="viewer-thumb-num">${String(i + 1).padStart(2, '0')}</span>`;
-        btn.addEventListener('click', () => renderReaderSlide(i));
+        btn.addEventListener('click', () => renderReaderSlide(i, i >= openSlideIdx ? 1 : -1));
         thumbStrip.appendChild(btn);
       });
     }
 
-    renderReaderSlide(slideIdx);
+    renderReaderSlide(slideIdx, 0);
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -2643,8 +2654,8 @@ document.addEventListener('keydown', event => {
 
   if (modalBackdrop) modalBackdrop.addEventListener('click', closeBizcompViewer);
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeBizcompViewer);
-  if (viewerPrevBtn) viewerPrevBtn.addEventListener('click', () => renderReaderSlide(openSlideIdx - 1));
-  if (viewerNextBtn) viewerNextBtn.addEventListener('click', () => renderReaderSlide(openSlideIdx + 1));
+  if (viewerPrevBtn) viewerPrevBtn.addEventListener('click', () => renderReaderSlide(openSlideIdx - 1, -1));
+  if (viewerNextBtn) viewerNextBtn.addEventListener('click', () => renderReaderSlide(openSlideIdx + 1, 1));
 
   // Touch swipe inside Slide Reader
   if (viewerStage) {
@@ -2656,7 +2667,8 @@ document.addEventListener('keydown', event => {
       if (!e.changedTouches.length || !openDeck) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       if (Math.abs(dx) > 42) {
-        renderReaderSlide(dx < 0 ? openSlideIdx + 1 : openSlideIdx - 1);
+        const dir = dx < 0 ? 1 : -1;
+        renderReaderSlide(openSlideIdx + dir, dir);
       }
     }, { passive: true });
   }
@@ -2666,10 +2678,10 @@ document.addEventListener('keydown', event => {
     if (!modal || !modal.classList.contains('open') || !openDeck) return;
     if (e.key === 'ArrowRight') {
       e.preventDefault();
-      renderReaderSlide(openSlideIdx + 1);
+      renderReaderSlide(openSlideIdx + 1, 1);
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      renderReaderSlide(openSlideIdx - 1);
+      renderReaderSlide(openSlideIdx - 1, -1);
     }
   });
 

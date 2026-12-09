@@ -7626,7 +7626,6 @@ body.shelby-archive {
   position: relative;
   width: 100%;
   height: 360px;
-  transform-style: preserve-3d;
   will-change: transform;
 }
 
@@ -7643,10 +7642,8 @@ body.shelby-archive {
   padding: 10px;
   box-shadow: 0 22px 45px rgba(0, 0, 0, 0.85), 0 0 24px rgba(212, 175, 55, 0.12);
   cursor: pointer;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
-  backface-visibility: visible;
+  will-change: transform;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
   overflow: hidden;
 }
 
@@ -7941,7 +7938,46 @@ body.shelby-archive {
   display: block;
   border-radius: 2px;
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
-  transition: opacity 0.18s ease, transform 0.2s ease;
+  will-change: transform;
+}
+
+.viewer-slide-img.kinetic-next {
+  animation: bizcompSlideKineticNext 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.viewer-slide-img.kinetic-prev {
+  animation: bizcompSlideKineticPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.viewer-slide-img.kinetic-open {
+  animation: bizcompSlideKineticOpen 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bizcompSlideKineticNext {
+  0% {
+    transform: perspective(1200px) translate3d(68px, 0, -90px) rotateY(-16deg) scale(0.92);
+  }
+  100% {
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes bizcompSlideKineticPrev {
+  0% {
+    transform: perspective(1200px) translate3d(-68px, 0, -90px) rotateY(16deg) scale(0.92);
+  }
+  100% {
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes bizcompSlideKineticOpen {
+  0% {
+    transform: perspective(1200px) translate3d(0, 26px, -110px) rotateX(10deg) scale(0.9);
+  }
+  100% {
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
 }
 
 .viewer-nav-arrow {
