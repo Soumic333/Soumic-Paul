@@ -16,11 +16,12 @@ document.addEventListener('DOMContentLoaded', () => {
     'about': 'CHAPTER 02 // DOSSIER & GAZETTE',
     'projects': 'CHAPTER 03 // AI PRODUCTION & COMMERCIALS',
     'engineering': 'CHAPTER 04 // HARDWARE & CIRCUIT LAB',
-    'education': 'CHAPTER 05 // ACADEMIC RECORD',
-    'leadership': 'CHAPTER 06 // LEADERSHIP & GUILD',
-    'skills': 'CHAPTER 07 // WORKSHOP ARSENAL',
-    'certificates': 'CHAPTER 08 // AUTOMATIC SCREENING ROOM',
-    'contact': 'CHAPTER 09 // SECURE TRANSMISSION'
+    'bizcomp-slides': 'CHAPTER 05 // BIZCOMP CASE VAULT',
+    'education': 'CHAPTER 06 // ACADEMIC RECORD',
+    'leadership': 'CHAPTER 07 // LEADERSHIP & GUILD',
+    'skills': 'CHAPTER 08 // WORKSHOP ARSENAL',
+    'certificates': 'CHAPTER 09 // AUTOMATIC SCREENING ROOM',
+    'contact': 'CHAPTER 10 // SECURE TRANSMISSION'
   };
 
   /* =========================================================
@@ -2252,5 +2253,456 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     closeCertificate();
     closeImage();
+    if (typeof window.closeBizcompViewer === 'function') window.closeBizcompViewer();
   }
 });
+
+/* =========================================================
+   SECTION 15 // BIZCOMP SLIDES — 3D ORBITAL VAULT & READER
+   ========================================================= */
+(() => {
+  const BIZCOMP_DECK_RAW = [
+    ['team-peaky-blinders-biznation-3', 'Team Peaky Blinders \u2014 BiznNation 3.0', 'TEAM PEAKY BLINDERS', 'BIZNATION 3.0 // ROUND 1', 'FMCG & BRAND STRATEGY', '16:9', 19],
+    ['team-chiramuri-bizception-2026', 'Team ChiraMuri \u2014 Bizception 2026', 'TEAM CHIRAMURI', 'BIZCEPTION 2026 // 1ST ROUND', 'MARKET EXPANSION', '16:9', 12],
+    ['team-of-losers-beyond-the-fair', 'Beyond The Fair \u2014 Idea Hunters 5.0', 'TEAM OF LOSERS', 'IDEA HUNTERS 5.0 // STUDYIN', 'BRAND & ACQUISITION', '16:9', 31],
+    ['iscea26-novacure-supply-chain', 'Beyond Disruption \u2014 ISCEA Prize 2026', 'TEAM AUST-0107-26', 'ISCEA PRIZE // GLOBAL SUPPLY CHAIN', 'SUPPLY CHAIN STRATEGY', 'portrait', 12],
+    ['nexora-ruet-crackjack', 'ShareTrip Automation \u2014 RUET Crackjack', 'TEAM NEXORA', 'RUET CRACKJACK // OPS STRATEGY', 'WORKFLOW AUTOMATION', '16:9', 11],
+    ['nexora-capitalizer-ryze-reset', "Operation RYZE RESET \u2014 Capitalizer '25", 'TEAM NEXORA', "CAPITALIZER '25 // ROUND 1", 'AI CAREERS & GTM', '16:9', 19],
+    ['nexora-casemotion-ev', 'Plug In, Power Up \u2014 Casemotion R1', 'TEAM NEXORA', 'CASEMOTION // ROUND 1', 'EV & CLEAN MOBILITY', '16:9', 20],
+    ['nexora-breaking-brand-2025', 'Bring Your Childhood Back \u2014 Breaking Brand', 'TEAM NEXORA', 'BREAKING BRAND 2025 // R1', 'NOSTALGIA & REBRANDING', '16:9', 15],
+    ['lily-of-the-valley-negocio-3', 'Fintech Growth \u2014 Negocio 3.0', 'LILY OF THE VALLEY', 'NEGOCIO 3.0 // ROUND 1', 'DIGITAL BANKING', '16:9', 18],
+    ['braindead-cc3-chattogram', 'Chattogram Market Play \u2014 CC3 R1', 'TEAM BRAINDEAD', 'CC3 CHATTOGRAM // ROUND 1', 'REGIONAL GROWTH', '16:9', 20],
+    ['corporate-dummies-aust-r1', 'Krako Flavor Surge \u2014 Round 1', 'CORPORATE DUMMIES', 'AUST CASE COMP // ROUND 1', 'CONSUMER SNACKS', '16:9', 16],
+    ['team-fried-rice-osip25', "Public Health Access \u2014 OSIP '25", 'TEAM FRIED RICE', "OSIP '25 // SOCIAL IMPACT", 'HEALTHCARE ACCESS', '16:9', 12],
+    ['nexora-aust-hsbc-2025', 'Strategic Storyboard \u2014 HSBC 2025', 'TEAM NEXORA', 'HSBC BUSINESS CASE 2025', 'EXECUTIVE BRIEF', '16:9', 12],
+    ['bridge-x-assessment-aust', 'Urban Drainage & Plastic \u2014 Bridge X', 'SOUMIC KUNDU PAUL', 'BRIDGE X // ASSESSMENT', 'CIVIC INNOVATION', '16:9', 10]
+  ];
+
+  const BIZCOMP_DECKS = BIZCOMP_DECK_RAW.map(([slug, title, team, competition, tag, aspect, count], idx) => {
+    const slides = Array.from({ length: count }, (_, i) =>
+      `assets/slides/${slug}/slide-${String(i + 1).padStart(2, '0')}.jpg`
+    );
+    return { id: idx + 1, slug, title, team, competition, tag, aspect, count, cover: slides[0], slides };
+  });
+
+  const stage = document.getElementById('bizcompSpaceStage');
+  const viewport = document.getElementById('bizcompPerspectiveViewport');
+  const carousel = document.getElementById('bizcompOrbitCarousel');
+  const spaceCanvas = document.getElementById('bizcompSpaceCanvas');
+  const coverRail = document.getElementById('bizcompCoverRail');
+  const prevDeckBtn = document.getElementById('bizcompPrevDeckBtn');
+  const nextDeckBtn = document.getElementById('bizcompNextDeckBtn');
+  const openActiveBtn = document.getElementById('bizcompOpenActiveBtn');
+
+  const activeTeamEl = document.getElementById('bizcompActiveTeam');
+  const activeCompEl = document.getElementById('bizcompActiveComp');
+  const activeTitleEl = document.getElementById('bizcompActiveTitle');
+  const activeCountEl = document.getElementById('bizcompActiveCount');
+  const activeTagEl = document.getElementById('bizcompActiveTag');
+
+  const modal = document.getElementById('bizcompViewerModal');
+  const modalBackdrop = document.getElementById('bizcompViewerBackdrop');
+  const modalCloseBtn = document.getElementById('bizcompViewerClose');
+  const viewerTeam = document.getElementById('viewerTeamBadge');
+  const viewerComp = document.getElementById('viewerCompBadge');
+  const viewerCounter = document.getElementById('viewerSlideCounter');
+  const viewerTitle = document.getElementById('viewerDeckTitle');
+  const viewerStage = document.getElementById('bizcompViewerStage');
+  const viewerImg = document.getElementById('viewerSlideImg');
+  const viewerPrevBtn = document.getElementById('viewerPrevSlideBtn');
+  const viewerNextBtn = document.getElementById('viewerNextSlideBtn');
+  const thumbStrip = document.getElementById('bizcompThumbStrip');
+
+  if (!stage || !carousel || !coverRail) return;
+
+  const totalDecks = BIZCOMP_DECKS.length;
+  const stepAngle = (Math.PI * 2) / totalDecks;
+
+  let orbitAngle = 0;
+  let targetAngle = null;
+  let velocity = 0;
+  let activeDeckIndex = 0;
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragLastX = 0;
+  let dragMoved = 0;
+  let pointerHovering = false;
+  let pointerTiltX = 0;
+  let pointerTiltY = 0;
+  let isStageVisible = true;
+  let lastFrameTs = 0;
+
+  let openDeck = null;
+  let openSlideIdx = 0;
+
+  // Build floating 3D cards & bottom quick rail
+  const cardElements = [];
+  const railButtons = [];
+
+  BIZCOMP_DECKS.forEach((deck, idx) => {
+    const card = document.createElement('article');
+    card.className = 'bizcomp-deck-card';
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', `View ${deck.title} (${deck.count} slides)`);
+    card.innerHTML = `
+      <div class="bizcomp-cover-frame">
+        <img src="${deck.cover}" alt="${deck.title} Cover" loading="lazy"
+             class="bizcomp-cover-img ${deck.aspect === 'portrait' ? 'is-portrait-cover' : ''}" draggable="false" />
+        <div class="bizcomp-cover-badge-top">
+          <span class="bizcomp-deck-num">DECK ${String(deck.id).padStart(2, '0')}</span>
+          <span class="bizcomp-slide-count-chip">${deck.count} SLIDES</span>
+        </div>
+        <div class="bizcomp-tap-overlay">
+          <span class="bizcomp-tap-pill">TAP TO VIEW ALL ${deck.count} SLIDES ✦</span>
+        </div>
+      </div>
+      <div class="bizcomp-card-caption">
+        <span class="bizcomp-card-team">${deck.team}</span>
+        <h3 class="bizcomp-card-title">${deck.title}</h3>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      if (dragMoved > 10) return;
+      focusDeck(idx);
+      openBizcompViewer(idx, 0);
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        focusDeck(idx);
+        openBizcompViewer(idx, 0);
+      }
+    });
+    carousel.appendChild(card);
+    cardElements.push(card);
+
+    const railBtn = document.createElement('button');
+    railBtn.type = 'button';
+    railBtn.className = 'bizcomp-rail-item';
+    railBtn.setAttribute('aria-label', `Open ${deck.title}`);
+    railBtn.innerHTML = `
+      <img src="${deck.cover}" alt="${deck.title} mini cover" loading="lazy"
+           class="bizcomp-rail-thumb ${deck.aspect === 'portrait' ? 'is-portrait-cover' : ''}" draggable="false" />
+      <div class="bizcomp-rail-meta">
+        <span class="bizcomp-rail-name">${deck.team}</span>
+        <span class="bizcomp-rail-pages">${deck.count}P</span>
+      </div>
+    `;
+    railBtn.addEventListener('click', () => {
+      focusDeck(idx);
+      openBizcompViewer(idx, 0);
+    });
+    coverRail.appendChild(railBtn);
+    railButtons.push(railBtn);
+  });
+
+  function updateTelemetry(idx) {
+    const deck = BIZCOMP_DECKS[idx];
+    if (!deck) return;
+    if (activeTeamEl) activeTeamEl.textContent = deck.team;
+    if (activeCompEl) activeCompEl.textContent = deck.competition;
+    if (activeTitleEl) activeTitleEl.textContent = deck.title;
+    if (activeCountEl) activeCountEl.textContent = `${deck.count} SLIDES`;
+    if (activeTagEl) activeTagEl.textContent = deck.tag;
+    railButtons.forEach((btn, i) => btn.classList.toggle('is-active', i === idx));
+  }
+
+  function focusDeck(idx) {
+    const desired = -idx * stepAngle;
+    const diff = Math.atan2(Math.sin(desired - orbitAngle), Math.cos(desired - orbitAngle));
+    targetAngle = orbitAngle + diff;
+    velocity = 0;
+  }
+
+  // Space canvas starfield & 3D constellation
+  const ctx = spaceCanvas ? spaceCanvas.getContext('2d') : null;
+  const stars = Array.from({ length: 78 }, () => ({
+    x: (Math.random() - 0.5) * 2,
+    y: (Math.random() - 0.5) * 2,
+    z: Math.random() * 0.95 + 0.05,
+    size: Math.random() * 1.9 + 0.6,
+    alpha: Math.random() * 0.55 + 0.25
+  }));
+
+  function resizeSpaceCanvas() {
+    if (!spaceCanvas || !stage) return;
+    const rect = stage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    spaceCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    spaceCanvas.height = Math.max(200, Math.floor(rect.height * dpr));
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeSpaceCanvas();
+  window.addEventListener('resize', resizeSpaceCanvas);
+
+  function renderSpaceCanvas(dt) {
+    if (!ctx || !stage) return;
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5 + pointerTiltX * 26;
+    const cy = h * 0.5 + pointerTiltY * 18;
+    const speedFactor = 0.09 + Math.min(0.6, Math.abs(velocity) * 2.5);
+
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      s.z -= speedFactor * dt;
+      if (s.z <= 0.04) {
+        s.z = 1;
+        s.x = (Math.random() - 0.5) * 2;
+        s.y = (Math.random() - 0.5) * 2;
+      }
+      const px = cx + (s.x / s.z) * (w * 0.36);
+      const py = cy + (s.y / s.z) * (h * 0.36);
+      if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+      const radius = Math.max(0.5, (1.15 - s.z) * s.size * 1.6);
+      const opacity = Math.min(0.9, (1 - s.z) * s.alpha * 1.25);
+      ctx.fillStyle = `rgba(229, 192, 108, ${opacity.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function animateOrbit(ts) {
+    if (!lastFrameTs) lastFrameTs = ts;
+    const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+    lastFrameTs = ts;
+
+    if (isStageVisible && !(modal && modal.classList.contains('open'))) {
+      if (targetAngle !== null) {
+        const delta = targetAngle - orbitAngle;
+        orbitAngle += delta * Math.min(1, dt * 8.5);
+        if (Math.abs(delta) < 0.002) {
+          orbitAngle = targetAngle;
+          targetAngle = null;
+        }
+      } else if (!isDragging) {
+        orbitAngle += velocity * dt;
+        velocity *= Math.pow(0.04, dt);
+        if (Math.abs(velocity) < 0.015 && !pointerHovering) {
+          orbitAngle -= 0.14 * dt;
+        }
+      }
+
+      const stageW = stage.clientWidth || 1000;
+      const isCompact = window.innerWidth <= 900;
+      const radiusX = isCompact ? Math.min(260, stageW * 0.42) : Math.min(470, stageW * 0.43);
+      const radiusZ = isCompact ? 290 : 480;
+
+      let bestFrontIdx = 0;
+      let bestDepth = -Infinity;
+
+      for (let i = 0; i < totalDecks; i++) {
+        const theta = orbitAngle + i * stepAngle;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+
+        const x = sinT * radiusX;
+        const z = (cosT - 1) * radiusZ * 0.55;
+        const yFloat = Math.sin(ts * 0.0014 + i * 0.75) * (isCompact ? 8 : 15) + pointerTiltY * 14 * cosT;
+        const rotY = (sinT * -36) + pointerTiltX * 8;
+        const scale = 0.56 + ((cosT + 1) * 0.5) * 0.48;
+        const opacity = 0.16 + ((cosT + 1) * 0.5) * 0.84;
+
+        const card = cardElements[i];
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${yFloat.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(Math.round((cosT + 1) * 50) + 10);
+
+        if (cosT > bestDepth) {
+          bestDepth = cosT;
+          bestFrontIdx = i;
+        }
+      }
+
+      if (bestFrontIdx !== activeDeckIndex) {
+        activeDeckIndex = bestFrontIdx;
+        updateTelemetry(activeDeckIndex);
+      }
+      cardElements.forEach((c, idx) => c.classList.toggle('is-front', idx === activeDeckIndex));
+
+      renderSpaceCanvas(dt);
+    }
+
+    window.requestAnimationFrame(animateOrbit);
+  }
+
+  // Drag to spin in 3D space
+  if (viewport) {
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDragging = true;
+      targetAngle = null;
+      dragStartX = e.clientX;
+      dragLastX = e.clientX;
+      dragMoved = 0;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+        pointerTiltX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        pointerTiltY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      }
+      if (!isDragging) return;
+      const dx = e.clientX - dragLastX;
+      dragLastX = e.clientX;
+      dragMoved += Math.abs(dx);
+      const sensitivity = window.innerWidth <= 900 ? 0.0068 : 0.0048;
+      orbitAngle += dx * sensitivity;
+      velocity = dx * sensitivity * 16;
+    });
+
+    const endDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+  }
+
+  stage.addEventListener('mouseenter', () => { pointerHovering = true; });
+  stage.addEventListener('mouseleave', () => {
+    pointerHovering = false;
+    pointerTiltX = 0;
+    pointerTiltY = 0;
+  });
+
+  if (prevDeckBtn) {
+    prevDeckBtn.addEventListener('click', () => {
+      const prevIdx = (activeDeckIndex - 1 + totalDecks) % totalDecks;
+      focusDeck(prevIdx);
+    });
+  }
+
+  if (nextDeckBtn) {
+    nextDeckBtn.addEventListener('click', () => {
+      const nextIdx = (activeDeckIndex + 1) % totalDecks;
+      focusDeck(nextIdx);
+    });
+  }
+
+  if (openActiveBtn) {
+    openActiveBtn.addEventListener('click', () => {
+      openBizcompViewer(activeDeckIndex, 0);
+    });
+  }
+
+  // Visibility observer to save GPU/CPU off-screen
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      isStageVisible = entries.some((entry) => entry.isIntersecting);
+    }, { threshold: 0.05 });
+    obs.observe(stage);
+  }
+
+  // Zero-Download In-Page Slide Reader Modal
+  function renderReaderSlide(idx) {
+    if (!openDeck) return;
+    openSlideIdx = (idx + openDeck.count) % openDeck.count;
+    const src = openDeck.slides[openSlideIdx];
+    if (viewerImg) {
+      viewerImg.style.opacity = '0.35';
+      viewerImg.src = src;
+      viewerImg.alt = `${openDeck.title} — Slide ${openSlideIdx + 1} of ${openDeck.count}`;
+      viewerImg.onload = () => { viewerImg.style.opacity = '1'; };
+    }
+    if (viewerCounter) {
+      viewerCounter.textContent = `SLIDE ${String(openSlideIdx + 1).padStart(2, '0')} / ${String(openDeck.count).padStart(2, '0')}`;
+    }
+
+    // Preload adjacent slides
+    [-1, 1].forEach((offset) => {
+      const preIdx = (openSlideIdx + offset + openDeck.count) % openDeck.count;
+      const pre = new Image();
+      pre.src = openDeck.slides[preIdx];
+    });
+
+    if (thumbStrip) {
+      const thumbs = thumbStrip.querySelectorAll('.viewer-thumb-btn');
+      thumbs.forEach((btn, i) => {
+        const isCurrent = i === openSlideIdx;
+        btn.classList.toggle('is-current', isCurrent);
+        if (isCurrent) {
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    }
+  }
+
+  function openBizcompViewer(deckIdx, slideIdx = 0) {
+    const deck = BIZCOMP_DECKS[deckIdx];
+    if (!deck || !modal) return;
+    openDeck = deck;
+
+    if (viewerTeam) viewerTeam.textContent = deck.team;
+    if (viewerComp) viewerComp.textContent = deck.competition;
+    if (viewerTitle) viewerTitle.textContent = deck.title;
+
+    if (thumbStrip) {
+      thumbStrip.innerHTML = '';
+      deck.slides.forEach((slidePath, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'viewer-thumb-btn';
+        btn.setAttribute('aria-label', `Jump to slide ${i + 1}`);
+        btn.innerHTML = `<img src="${slidePath}" alt="Slide ${i + 1} thumbnail" loading="lazy" draggable="false" /><span class="viewer-thumb-num">${String(i + 1).padStart(2, '0')}</span>`;
+        btn.addEventListener('click', () => renderReaderSlide(i));
+        thumbStrip.appendChild(btn);
+      });
+    }
+
+    renderReaderSlide(slideIdx);
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeBizcompViewer() {
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    openDeck = null;
+  }
+
+  window.closeBizcompViewer = closeBizcompViewer;
+
+  if (modalBackdrop) modalBackdrop.addEventListener('click', closeBizcompViewer);
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeBizcompViewer);
+  if (viewerPrevBtn) viewerPrevBtn.addEventListener('click', () => renderReaderSlide(openSlideIdx - 1));
+  if (viewerNextBtn) viewerNextBtn.addEventListener('click', () => renderReaderSlide(openSlideIdx + 1));
+
+  // Touch swipe inside Slide Reader
+  if (viewerStage) {
+    let touchStartX = 0;
+    viewerStage.addEventListener('touchstart', (e) => {
+      if (e.touches.length) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    viewerStage.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length || !openDeck) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 42) {
+        renderReaderSlide(dx < 0 ? openSlideIdx + 1 : openSlideIdx - 1);
+      }
+    }, { passive: true });
+  }
+
+  // Keyboard arrows inside Slide Reader
+  document.addEventListener('keydown', (e) => {
+    if (!modal || !modal.classList.contains('open') || !openDeck) return;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      renderReaderSlide(openSlideIdx + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      renderReaderSlide(openSlideIdx - 1);
+    }
+  });
+
+  updateTelemetry(0);
+  window.requestAnimationFrame(animateOrbit);
+})();

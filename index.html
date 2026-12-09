@@ -49,6 +49,7 @@
           <a href="#about"><span class="nav-dot"></span>About</a>
           <a href="#projects"><span class="nav-dot"></span>AI Production</a>
           <a href="#engineering"><span class="nav-dot"></span>Circuit Lab</a>
+          <a href="#bizcomp-slides"><span class="nav-dot"></span>Bizcomp Slides</a>
           <a href="#education"><span class="nav-dot"></span>Education</a>
           <a href="#leadership"><span class="nav-dot"></span>Leadership</a>
           <a href="#skills"><span class="nav-dot"></span>Skills</a>
@@ -1353,6 +1354,65 @@
       </article>
     </section>
 
+<section class="archive-chapter bizcomp-chapter" id="bizcomp-slides">
+      <div class="chapter-badge">BIZCOMP SLIDES // CASE STRATEGY VAULT</div>
+
+      <div class="section-heading-centered">
+        <p class="section-kicker">NATIONAL &amp; GLOBAL BUSINESS CASE ARCHIVE</p>
+        <h2 class="section-title">14 competition decks floating in <em>3D orbital space.</em></h2>
+        <div class="brass-rule"></div>
+      </div>
+
+      <!-- 3D SPACE MOTION ARENA -->
+      <div class="bizcomp-space-stage" id="bizcompSpaceStage">
+        <canvas class="bizcomp-space-canvas" id="bizcompSpaceCanvas" aria-hidden="true"></canvas>
+        <div class="bizcomp-orbital-halo" aria-hidden="true"></div>
+        <div class="bizcomp-orbital-ring-outer" aria-hidden="true"></div>
+        <div class="bizcomp-orbital-ring-inner" aria-hidden="true"></div>
+
+        <div class="bizcomp-top-hud">
+          <span class="bizcomp-hud-pill">14 UNIQUE DECKS • 227 SLIDES</span>
+          <span class="bizcomp-hud-hint">DRAG SPACE TO ORBIT · TAP ANY COVER TO READ IN-PAGE</span>
+        </div>
+
+        <div class="bizcomp-perspective-viewport" id="bizcompPerspectiveViewport">
+          <div class="bizcomp-orbit-carousel" id="bizcompOrbitCarousel" aria-label="3D orbiting business competition slide decks">
+            <!-- Dynamically populated by script.js -->
+          </div>
+        </div>
+
+        <div class="bizcomp-stage-controls">
+          <button type="button" class="bizcomp-ctrl-btn" id="bizcompPrevDeckBtn" aria-label="Previous competition deck">
+            <span>‹</span> PREV DECK
+          </button>
+          <button type="button" class="bizcomp-open-active-btn" id="bizcompOpenActiveBtn">
+            <span id="bizcompOpenBtnLabel">OPEN DECK SLIDES</span> <span aria-hidden="true">✦</span>
+          </button>
+          <button type="button" class="bizcomp-ctrl-btn" id="bizcompNextDeckBtn" aria-label="Next competition deck">
+            NEXT DECK <span>›</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ACTIVE DECK TELEMETRY STRIP -->
+      <div class="bizcomp-active-telemetry" id="bizcompActiveTelemetry">
+        <div class="telemetry-left">
+          <span class="telemetry-team-pill" id="bizcompActiveTeam">TEAM PEAKY BLINDERS</span>
+          <span class="telemetry-comp-pill" id="bizcompActiveComp">BIZNATION 3.0 // ROUND 1</span>
+        </div>
+        <h3 class="telemetry-title" id="bizcompActiveTitle">Team Peaky Blinders — BiznNation 3.0</h3>
+        <div class="telemetry-right">
+          <span class="telemetry-count-pill" id="bizcompActiveCount">19 SLIDES</span>
+          <span class="telemetry-tag-pill" id="bizcompActiveTag">FMCG &amp; BRAND STRATEGY</span>
+        </div>
+      </div>
+
+      <!-- ALL 14 COVERS QUICK INDEX RAIL -->
+      <div class="bizcomp-cover-rail" id="bizcompCoverRail" aria-label="All Bizcomp slide deck covers">
+        <!-- Dynamically populated by script.js -->
+      </div>
+    </section>
+
 <section class="archive-chapter education-chapter" id="education">
       <div class="chapter-badge">EDUCATION // ACADEMIC RECORD</div>
 
@@ -2281,6 +2341,38 @@
     <div class="modal-card image-modal-card">
       <button class="modal-close" onclick="closeImage()" aria-label="Close modal">✕</button>
       <img src="" alt="Fullscreen Blueprint or Graphic" id="imageModalImg" class="fullscreen-img" />
+    </div>
+  </div>
+
+  <!-- BIZCOMP IN-PAGE SLIDE DECK READER (ZERO DOWNLOAD) -->
+  <div class="modal bizcomp-viewer-modal" id="bizcompViewerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Bizcomp Slide Deck Reader">
+    <div class="modal-backdrop" id="bizcompViewerBackdrop"></div>
+    <div class="modal-card bizcomp-viewer-card">
+      <div class="bizcomp-viewer-topbar">
+        <div class="bizcomp-viewer-meta">
+          <span class="viewer-team-badge" id="viewerTeamBadge">TEAM</span>
+          <span class="viewer-sep">•</span>
+          <span class="viewer-comp-badge" id="viewerCompBadge">COMPETITION</span>
+        </div>
+        <div class="bizcomp-viewer-counter-wrap">
+          <span class="viewer-slide-counter" id="viewerSlideCounter">SLIDE 01 / 19</span>
+          <button type="button" class="modal-close viewer-close-btn" id="bizcompViewerClose" aria-label="Close slide deck reader">✕</button>
+        </div>
+      </div>
+
+      <h2 class="bizcomp-viewer-title" id="viewerDeckTitle">Deck Title</h2>
+
+      <div class="bizcomp-viewer-stage" id="bizcompViewerStage">
+        <button type="button" class="viewer-nav-arrow viewer-prev" id="viewerPrevSlideBtn" aria-label="Previous slide">‹</button>
+        <div class="viewer-slide-frame" id="viewerSlideFrame">
+          <img src="" alt="Case Competition Slide" id="viewerSlideImg" class="viewer-slide-img" draggable="false" />
+        </div>
+        <button type="button" class="viewer-nav-arrow viewer-next" id="viewerNextSlideBtn" aria-label="Next slide">›</button>
+      </div>
+
+      <div class="bizcomp-viewer-thumb-rail" id="bizcompThumbStrip" aria-label="Slide thumbnails">
+        <!-- Dynamically populated thumbnails -->
+      </div>
     </div>
   </div>
 

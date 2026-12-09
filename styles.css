@@ -7491,3 +7491,687 @@ body.shelby-archive {
     display: none;
   }
 }
+
+/* =========================================================
+   CHAPTER // BIZCOMP SLIDES — 3D ORBITAL CASE DECK VAULT
+   ========================================================= */
+.bizcomp-chapter {
+  position: relative;
+  overflow: hidden;
+}
+
+.bizcomp-space-stage {
+  position: relative;
+  width: 100%;
+  max-width: 1180px;
+  height: 540px;
+  margin: 0 auto 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: radial-gradient(ellipse at 50% 48%, rgba(28, 22, 12, 0.94) 0%, rgba(10, 9, 7, 0.98) 65%, #070605 100%);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78), inset 0 0 80px rgba(212, 175, 55, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  user-select: none;
+  transform: translateZ(0);
+}
+
+.bizcomp-space-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bizcomp-orbital-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 620px;
+  height: 220px;
+  transform: translate(-50%, -44%);
+  background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.22) 0%, rgba(184, 138, 74, 0.06) 52%, transparent 75%);
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bizcomp-orbital-ring-outer,
+.bizcomp-orbital-ring-inner {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+
+.bizcomp-orbital-ring-outer {
+  width: 820px;
+  height: 820px;
+  margin-left: -410px;
+  margin-top: -410px;
+  border: 1px dashed rgba(212, 175, 55, 0.26);
+  transform: rotateX(74deg);
+  animation: bizcompRingSpin 42s linear infinite;
+}
+
+.bizcomp-orbital-ring-inner {
+  width: 580px;
+  height: 580px;
+  margin-left: -290px;
+  margin-top: -290px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  transform: rotateX(74deg);
+  animation: bizcompRingSpin 26s linear infinite reverse;
+}
+
+@keyframes bizcompRingSpin {
+  0% { transform: rotateX(74deg) rotateZ(0deg); }
+  100% { transform: rotateX(74deg) rotateZ(360deg); }
+}
+
+.bizcomp-top-hud {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px 0;
+  flex-wrap: wrap;
+}
+
+.bizcomp-hud-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #FFE89A;
+  padding: 5px 12px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.12);
+  border-radius: 2px;
+}
+
+.bizcomp-hud-hint {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: rgba(235, 224, 198, 0.72);
+}
+
+.bizcomp-perspective-viewport {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1450px;
+  perspective-origin: 50% 48%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.bizcomp-perspective-viewport:active {
+  cursor: grabbing;
+}
+
+.bizcomp-orbit-carousel {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.bizcomp-deck-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  margin-left: -170px;
+  margin-top: -128px;
+  background: linear-gradient(160deg, rgba(24, 19, 13, 0.98) 0%, rgba(11, 9, 7, 0.99) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  border-radius: 5px;
+  padding: 10px;
+  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.85), 0 0 24px rgba(212, 175, 55, 0.12);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  backface-visibility: visible;
+  overflow: hidden;
+}
+
+.bizcomp-deck-card.is-front {
+  border-color: rgba(255, 224, 130, 0.88);
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.92), 0 0 38px rgba(212, 175, 55, 0.28);
+}
+
+.bizcomp-deck-card::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -120%;
+  width: 65%;
+  height: 160%;
+  background: linear-gradient(105deg, transparent 15%, rgba(255, 240, 190, 0.22) 50%, transparent 85%);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.bizcomp-deck-card.is-front::after {
+  opacity: 1;
+  animation: bizcompCoverGlance 4.8s ease-in-out infinite;
+}
+
+@keyframes bizcompCoverGlance {
+  0%, 35% { left: -120%; }
+  65%, 100% { left: 165%; }
+}
+
+.bizcomp-cover-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #0d0b08;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.bizcomp-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.bizcomp-cover-img.is-portrait-cover {
+  object-fit: contain;
+  background: radial-gradient(circle at center, #1b1610 0%, #090807 100%);
+}
+
+.bizcomp-cover-badge-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.bizcomp-deck-num,
+.bizcomp-slide-count-chip {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: rgba(8, 7, 5, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #FFE89A;
+}
+
+.bizcomp-tap-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 7, 5, 0.82) 0%, rgba(8, 7, 5, 0.08) 55%, transparent 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.bizcomp-deck-card.is-front .bizcomp-tap-overlay,
+.bizcomp-deck-card:hover .bizcomp-tap-overlay {
+  opacity: 1;
+}
+
+.bizcomp-tap-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  padding: 4px 12px;
+  border-radius: 2px;
+  background: rgba(212, 175, 55, 0.92);
+  color: #0b0907;
+  font-weight: 700;
+}
+
+.bizcomp-card-caption {
+  padding: 9px 4px 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bizcomp-card-team {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #D4AF37;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bizcomp-card-title {
+  font-family: var(--font-display, "Cinzel", serif);
+  font-size: 13px;
+  color: #F6EFE2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.bizcomp-stage-controls {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 18px 16px;
+  flex-wrap: wrap;
+}
+
+.bizcomp-ctrl-btn,
+.bizcomp-open-active-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  padding: 9px 16px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.bizcomp-ctrl-btn {
+  background: rgba(16, 13, 9, 0.92);
+  color: #EAE0CD;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+.bizcomp-ctrl-btn:hover {
+  border-color: #FFE89A;
+  color: #FFE89A;
+  transform: translateY(-1px);
+}
+
+.bizcomp-open-active-btn {
+  background: linear-gradient(135deg, #D4AF37 0%, #F4D77B 55%, #B88A4A 100%);
+  color: #0b0907;
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28);
+}
+
+.bizcomp-open-active-btn:hover {
+  transform: translateY(-2px);
+}
+
+/* ACTIVE DECK TELEMETRY STRIP */
+.bizcomp-active-telemetry {
+  max-width: 1180px;
+  margin: 0 auto 18px;
+  padding: 14px 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(14, 12, 9, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.telemetry-left,
+.telemetry-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.telemetry-team-pill,
+.telemetry-count-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  padding: 4px 10px;
+  background: rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #FFE89A;
+  border-radius: 2px;
+}
+
+.telemetry-comp-pill,
+.telemetry-tag-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(235, 224, 198, 0.78);
+}
+
+.telemetry-title {
+  margin: 0;
+  font-family: var(--font-display, "Cinzel", serif);
+  font-size: 18px;
+  color: #F6EFE2;
+  text-align: center;
+  flex: 1 1 280px;
+}
+
+/* ALL 14 COVERS QUICK INDEX RAIL */
+.bizcomp-cover-rail {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bizcomp-rail-item {
+  position: relative;
+  background: rgba(15, 12, 9, 0.92);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 4px;
+  padding: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.bizcomp-rail-item:hover,
+.bizcomp-rail-item.is-active {
+  border-color: #FFE89A;
+  transform: translateY(-3px);
+}
+
+.bizcomp-rail-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 2px;
+  display: block;
+  background: #090807;
+}
+
+.bizcomp-rail-thumb.is-portrait-cover {
+  object-fit: contain;
+}
+
+.bizcomp-rail-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.bizcomp-rail-name {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: #EAE0CD;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bizcomp-rail-pages {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #D4AF37;
+  flex-shrink: 0;
+}
+
+/* ZERO-DOWNLOAD IN-PAGE SLIDE DECK READER MODAL */
+.bizcomp-viewer-modal {
+  z-index: 12000;
+}
+
+.bizcomp-viewer-card {
+  width: min(1080px, 95vw);
+  max-height: 92vh;
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #0b0907;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+}
+
+.bizcomp-viewer-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 42px;
+}
+
+.bizcomp-viewer-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.viewer-team-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  padding: 4px 9px;
+  background: rgba(212, 175, 55, 0.16);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #FFE89A;
+}
+
+.viewer-sep {
+  color: #D4AF37;
+}
+
+.viewer-comp-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(235, 224, 198, 0.8);
+}
+
+.bizcomp-viewer-counter-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.viewer-slide-counter {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #FFE89A;
+  padding: 4px 10px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 2px;
+}
+
+.bizcomp-viewer-title {
+  margin: 0;
+  font-family: var(--font-display, "Cinzel", serif);
+  font-size: 20px;
+  color: #F6EFE2;
+}
+
+.bizcomp-viewer-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #060504;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 4px;
+  min-height: 360px;
+  max-height: 60vh;
+  overflow: hidden;
+  padding: 10px 46px;
+}
+
+.viewer-slide-frame {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewer-slide-img {
+  max-width: 100%;
+  max-height: 56vh;
+  object-fit: contain;
+  display: block;
+  border-radius: 2px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+  transition: opacity 0.18s ease, transform 0.2s ease;
+}
+
+.viewer-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 56px;
+  border-radius: 3px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(15, 12, 9, 0.9);
+  color: #FFE89A;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 4;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.viewer-nav-arrow:hover {
+  background: rgba(212, 175, 55, 0.22);
+  border-color: #FFE89A;
+}
+
+.viewer-prev { left: 8px; }
+.viewer-next { right: 8px; }
+
+.bizcomp-viewer-thumb-rail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 2px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.45) rgba(15, 12, 9, 0.6);
+}
+
+.viewer-thumb-btn {
+  flex: 0 0 92px;
+  padding: 3px;
+  border-radius: 3px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: #120f0b;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.viewer-thumb-btn.is-current {
+  border-color: #FFE89A;
+  transform: translateY(-2px);
+}
+
+.viewer-thumb-btn img {
+  width: 100%;
+  height: 52px;
+  object-fit: cover;
+  display: block;
+  border-radius: 2px;
+}
+
+.viewer-thumb-num {
+  position: absolute;
+  bottom: 4px;
+  right: 5px;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  padding: 1px 4px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #FFE89A;
+  border-radius: 2px;
+}
+
+@media (max-width: 900px) {
+  .bizcomp-space-stage {
+    height: 440px;
+    box-shadow: none;
+  }
+  .bizcomp-orbital-halo {
+    filter: none;
+    opacity: 0.45;
+  }
+  .bizcomp-orbital-ring-outer {
+    width: 480px;
+    height: 480px;
+    margin-left: -240px;
+    margin-top: -240px;
+  }
+  .bizcomp-orbital-ring-inner {
+    width: 340px;
+    height: 340px;
+    margin-left: -170px;
+    margin-top: -170px;
+  }
+  .bizcomp-orbit-carousel {
+    height: 290px;
+  }
+  .bizcomp-deck-card {
+    width: 248px;
+    margin-left: -124px;
+    margin-top: -102px;
+    box-shadow: none;
+  }
+  .bizcomp-deck-card.is-front {
+    box-shadow: none;
+  }
+  .bizcomp-cover-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bizcomp-viewer-card {
+    padding: 12px;
+    max-height: 94vh;
+  }
+  .bizcomp-viewer-stage {
+    padding: 8px 36px;
+    min-height: 220px;
+  }
+  .viewer-nav-arrow {
+    width: 30px;
+    height: 44px;
+    font-size: 20px;
+  }
+  .viewer-slide-img {
+    box-shadow: none;
+  }
+}
