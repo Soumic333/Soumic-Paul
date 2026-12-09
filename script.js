@@ -1555,7 +1555,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
-     13B. PRAN POTATA BISCUIT — 1080P CINEMA MEDIA PLAYER ENGINE
+     13B. GENERATIVE AI COMMERCIALS — CINEMA PLAYER & NETFLIX RAIL ENGINE
      ========================================================= */
   const cinemaShell = document.getElementById('cinemaPlayerShell');
   const cinemaVideo = document.getElementById('pranPotataVideo');
@@ -1571,10 +1571,41 @@ document.addEventListener('DOMContentLoaded', () => {
   const speedBtn = document.getElementById('cinemaSpeedBtn');
   const fullscreenBtn = document.getElementById('cinemaFullscreenBtn');
   const playerStatus = document.getElementById('cinemaPlayerStatus');
-  const case03Trigger = document.getElementById('caseFile03PreviewTrigger');
-  const case03PlayBtn = document.getElementById('caseFile03PlayBtn');
+  const screeningTitleEl = document.getElementById('cinemaScreeningTitle');
+  const screeningSubtitleEl = document.getElementById('cinemaScreeningSubtitle');
+  const qualityBadgeEl = document.getElementById('cinemaQualityBadge');
+  const hudBadgeTextEl = document.getElementById('cinemaHudBadgeText');
+
+  const netflixViewport = document.getElementById('netflixRailViewport');
+  const netflixPrevBtn = document.getElementById('netflixPrevBtn');
+  const netflixNextBtn = document.getElementById('netflixNextBtn');
+  const netflixCards = document.querySelectorAll('.netflix-commercial-card');
+  const netflixDots = document.querySelectorAll('.netflix-dot');
+  const netflixIndicator = document.getElementById('netflixReelIndicator');
+
+  const AI_COMMERCIAL_REELS = [
+    {
+      title: 'PREMIERE SCREENING // PRAN POTATA PLANET',
+      subtitle: '“CRUNCH INTO YOUR IMAGINATION” — CREATIVE AI TELEVISION COMMERCIAL',
+      src: 'assets/Pran_Potata_AI_TVC.mp4',
+      poster: 'assets/Pran_Potata_Poster.jpg',
+      quality: '1080P HD',
+      statusLabel: 'FULL HD 1080p',
+      durationStr: '01:16'
+    },
+    {
+      title: 'PRISM AI CREATIVE AWARDS 2026 // তোর রঙে (ROUND 1)',
+      subtitle: 'OFFICIAL 1ST ROUND SUBMISSION — CREATIVE AI PROMO & STORYTELLING',
+      src: 'assets/PRISM_Round1_Tor_Ronge.mp4',
+      poster: 'assets/PRISM_Round1_Poster.jpg',
+      quality: '2K QHD',
+      statusLabel: '2K QHD 1440p',
+      durationStr: '01:02'
+    }
+  ];
 
   if (cinemaShell && cinemaVideo) {
+    let activeReelIndex = 0;
     const speeds = [1.0, 1.25, 1.5, 0.75];
     let speedIndex = 0;
     let isSeeking = false;
@@ -1587,9 +1618,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     };
 
+    const getQualityText = () => (AI_COMMERCIAL_REELS[activeReelIndex] || AI_COMMERCIAL_REELS[0]).statusLabel;
+
     const updatePlayIcons = () => {
       const iconPlay = playBtn ? playBtn.querySelector('.icon-play') : null;
       const iconPause = playBtn ? playBtn.querySelector('.icon-pause') : null;
+      const qText = getQualityText();
       if (cinemaVideo.paused || cinemaVideo.ended) {
         cinemaShell.classList.remove('is-playing');
         if (iconPlay) iconPlay.style.display = 'block';
@@ -1597,14 +1631,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (playerStatus) {
           playerStatus.innerText = cinemaVideo.ended
             ? 'SCREENING COMPLETE • CLICK TO REPLAY'
-            : 'PAUSED • FULL HD 1080P MASTER';
+            : `PAUSED • ${qText}`;
         }
       } else {
         cinemaShell.classList.add('is-playing');
         if (iconPlay) iconPlay.style.display = 'none';
         if (iconPause) iconPause.style.display = 'block';
         if (playerStatus) {
-          playerStatus.innerText = 'SCREENING LIVE • FULL HD 1080P MASTER';
+          playerStatus.innerText = `SCREENING LIVE • ${qText}`;
         }
       }
     };
@@ -1764,28 +1798,112 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    const scrollToAndPlayScreening = () => {
+    const switchCommercialReel = (reelIndex, autoPlay = true) => {
+      const reel = AI_COMMERCIAL_REELS[reelIndex];
+      if (!reel) return;
+
+      const isDifferent = activeReelIndex !== reelIndex;
+      activeReelIndex = reelIndex;
+
+      if (isDifferent) {
+        cinemaVideo.pause();
+        cinemaVideo.poster = reel.poster;
+        cinemaVideo.src = reel.src;
+        cinemaVideo.load();
+        if (seekFill) seekFill.style.width = '0%';
+        if (seekBuffer) seekBuffer.style.width = '0%';
+        if (timecodeDisplay) timecodeDisplay.innerText = `00:00 / ${reel.durationStr}`;
+      }
+
+      if (screeningTitleEl) screeningTitleEl.innerText = reel.title;
+      if (screeningSubtitleEl) screeningSubtitleEl.innerText = reel.subtitle;
+      if (qualityBadgeEl) qualityBadgeEl.innerText = reel.quality;
+      if (hudBadgeTextEl) hudBadgeTextEl.innerText = reel.quality;
+      if (playerStatus) playerStatus.innerText = `READY FOR SCREENING • ${reel.statusLabel}`;
+
+      netflixCards.forEach(card => {
+        const idx = card.getAttribute('data-reel-index');
+        card.classList.toggle('is-active-reel', idx !== null && parseInt(idx, 10) === reelIndex);
+      });
+
       const screeningStage = document.getElementById('pranPotataScreening');
       if (screeningStage) {
         screeningStage.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      setTimeout(() => {
-        cinemaVideo.play().catch(() => {});
-      }, 380);
+
+      if (autoPlay) {
+        setTimeout(() => {
+          cinemaVideo.play().catch(() => {});
+        }, 380);
+      }
     };
 
-    if (case03Trigger) {
-      case03Trigger.addEventListener('click', scrollToAndPlayScreening);
-      case03Trigger.addEventListener('keydown', (e) => {
+    // Netflix Commercial Cards Click / Key Activation
+    netflixCards.forEach(card => {
+      const idxAttr = card.getAttribute('data-reel-index');
+      if (idxAttr === null) return; // Coming soon card
+      const idx = parseInt(idxAttr, 10);
+
+      card.addEventListener('click', () => switchCommercialReel(idx, true));
+      card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          scrollToAndPlayScreening();
+          switchCommercialReel(idx, true);
         }
       });
-    }
+    });
 
-    if (case03PlayBtn) {
-      case03PlayBtn.addEventListener('click', scrollToAndPlayScreening);
+    // Netflix Carousel Rail Navigation & Active Slide Tracking
+    if (netflixViewport && netflixCards.length > 0) {
+      let currentSlide = 0;
+
+      const scrollToSlide = (slideIdx) => {
+        const clamped = Math.max(0, Math.min(netflixCards.length - 1, slideIdx));
+        currentSlide = clamped;
+        const targetCard = netflixCards[clamped];
+        if (targetCard) {
+          const leftPos = targetCard.offsetLeft - netflixViewport.offsetLeft;
+          netflixViewport.scrollTo({ left: leftPos, behavior: 'smooth' });
+        }
+        netflixDots.forEach((dot, i) => dot.classList.toggle('active', i === clamped));
+        if (netflixIndicator) {
+          netflixIndicator.innerText = `0${clamped + 1} / 0${netflixCards.length} • SCROLL OR CLICK TO STREAM`;
+        }
+      };
+
+      if (netflixPrevBtn) {
+        netflixPrevBtn.addEventListener('click', () => scrollToSlide(currentSlide - 1));
+      }
+
+      if (netflixNextBtn) {
+        netflixNextBtn.addEventListener('click', () => scrollToSlide(currentSlide + 1));
+      }
+
+      netflixDots.forEach((dot, i) => {
+        dot.addEventListener('click', () => scrollToSlide(i));
+      });
+
+      let scrollDebounce = null;
+      netflixViewport.addEventListener('scroll', () => {
+        clearTimeout(scrollDebounce);
+        scrollDebounce = setTimeout(() => {
+          const scrollLeft = netflixViewport.scrollLeft;
+          let closestIdx = 0;
+          let minDiff = Infinity;
+          netflixCards.forEach((card, i) => {
+            const diff = Math.abs((card.offsetLeft - netflixViewport.offsetLeft) - scrollLeft);
+            if (diff < minDiff) {
+              minDiff = diff;
+              closestIdx = i;
+            }
+          });
+          currentSlide = closestIdx;
+          netflixDots.forEach((dot, i) => dot.classList.toggle('active', i === closestIdx));
+          if (netflixIndicator) {
+            netflixIndicator.innerText = `0${closestIdx + 1} / 0${netflixCards.length} • SCROLL OR CLICK TO STREAM`;
+          }
+        }, 70);
+      }, { passive: true });
     }
   }
 

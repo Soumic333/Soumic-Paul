@@ -6464,3 +6464,301 @@ body.shelby-archive {
     font-size: 20px;
   }
 }
+
+/* =========================================================
+   NETFLIX-STYLE GENERATIVE AI COMMERCIAL SHOWCASE RAIL
+   Smooth horizontal sliding rail, Ken Burns moving preview, active screening ring & Coming Soon card
+   ========================================================= */
+
+.netflix-showcase-module {
+  padding: 28px 28px 22px;
+}
+
+.netflix-header-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.netflix-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.netflix-queue-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--color-muted-ash);
+}
+
+.netflix-nav-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.netflix-arrow-btn {
+  width: 34px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 13, 10, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 3px;
+  color: #FFE89A;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.netflix-arrow-btn:hover {
+  background: rgba(212, 175, 55, 0.2);
+  border-color: #FFD700;
+  transform: translateY(-1px);
+}
+
+.netflix-rail-viewport {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 6px 2px 10px;
+}
+
+.netflix-rail-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.netflix-rail-track {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+}
+
+.netflix-commercial-card {
+  position: relative;
+  width: min(860px, 84vw);
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  background: linear-gradient(135deg, rgba(18, 15, 11, 0.96) 0%, rgba(10, 9, 7, 0.98) 100%);
+  border: 1px solid rgba(184, 138, 74, 0.28);
+  border-radius: 4px;
+  padding: 22px;
+  cursor: pointer;
+  transition:
+    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.32s ease,
+    box-shadow 0.36s ease;
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+.netflix-commercial-card:hover {
+  transform: translateY(-5px) scale(1.008) translateZ(0);
+  border-color: rgba(212, 175, 55, 0.72);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.8), 0 0 24px rgba(212, 175, 55, 0.14);
+}
+
+.netflix-commercial-card.is-active-reel {
+  border-color: #D4AF37;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), inset 0 0 22px rgba(212, 175, 55, 0.08);
+}
+
+/* Subtle Netflix Ken Burns slow breathing zoom on commercial posters */
+.netflix-commercial-card .reel-preview-poster {
+  animation: netflixPosterDrift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.netflix-commercial-card:hover .reel-preview-poster {
+  animation-play-state: paused;
+  transform: scale(1.07);
+}
+
+@keyframes netflixPosterDrift {
+  0% { transform: scale(1) translateX(0); }
+  100% { transform: scale(1.06) translateX(-1.5%); }
+}
+
+.netflix-ep-badge {
+  position: absolute;
+  top: 20px;
+  left: 12px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #FFF4D2;
+  background: rgba(11, 10, 8, 0.85);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+.netflix-kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.netflix-now-playing-pill {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #0E0C09;
+  background: linear-gradient(135deg, #F3D27A 0%, #D4AF37 100%);
+  padding: 3px 9px;
+  border-radius: 2px;
+}
+
+.netflix-commercial-card.is-active-reel .netflix-now-playing-pill {
+  display: inline-block;
+}
+
+/* NETFLIX CARD 03: MORE COMING SOON */
+.netflix-coming-soon-card {
+  width: min(460px, 78vw);
+  min-height: 270px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: default;
+  border: 1px dashed rgba(212, 175, 55, 0.45);
+  background: radial-gradient(ellipse at center, rgba(36, 28, 18, 0.9) 0%, #0A0907 100%);
+}
+
+.netflix-coming-soon-card:hover {
+  transform: translateY(-4px) translateZ(0);
+}
+
+.coming-soon-beam {
+  position: absolute;
+  top: -40%;
+  left: -30%;
+  width: 60%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.12) 50%, transparent 100%);
+  transform: rotate(22deg);
+  animation: comingSoonSweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes comingSoonSweep {
+  0% { transform: translateX(-80%) rotate(22deg); opacity: 0.2; }
+  50% { transform: translateX(260%) rotate(22deg); opacity: 0.75; }
+  100% { transform: translateX(-80%) rotate(22deg); opacity: 0.2; }
+}
+
+.coming-soon-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.coming-soon-reel-emblem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--color-antique-gold);
+}
+
+.coming-soon-content h3 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--color-vintage-ivory);
+  margin: 0;
+  letter-spacing: 0.05em;
+}
+
+.coming-soon-content p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-muted-ash);
+  margin: 0 0 6px;
+}
+
+.coming-soon-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: #FFE89A;
+}
+
+/* DOTS */
+.netflix-rail-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.netflix-dot {
+  width: 24px;
+  height: 4px;
+  border: none;
+  border-radius: 2px;
+  background: rgba(212, 175, 55, 0.25);
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.28s ease, background 0.28s ease;
+}
+
+.netflix-dot.active {
+  width: 42px;
+  background: #D4AF37;
+}
+
+@media (max-width: 900px) {
+  .netflix-showcase-module {
+    padding: 20px 16px 18px;
+  }
+  .netflix-commercial-card {
+    width: calc(100vw - 68px);
+    padding: 16px;
+    box-shadow: none;
+  }
+  .netflix-coming-soon-card {
+    width: calc(100vw - 68px);
+  }
+  .netflix-card-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .netflix-commercial-card .reel-preview-poster {
+    animation: none;
+  }
+}
