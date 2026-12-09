@@ -329,12 +329,12 @@ document.addEventListener('DOMContentLoaded', () => {
      7. SOUMIC'S LIFELESS UPDATES — 3D SURREAL ZERO-GRAVITY ORBIT SPACE
      Infinite wireframe void, interlocking gyroscopes, anti-gravity card ring
      ========================================================= */
+  const surrealVoid = document.getElementById('gazetteWrapper');
   const surrealStage = document.getElementById('surrealOrbitStage');
   const surrealRing = document.getElementById('surrealOrbitRing');
+  const voidGyroAssembly = document.getElementById('voidGyroAssembly');
+  const voidCursorAura = document.getElementById('voidCursorAura');
   const surrealCards = document.querySelectorAll('.surreal-orb-card');
-  const voidPrevBtn = document.getElementById('voidPrevBtn');
-  const voidNextBtn = document.getElementById('voidNextBtn');
-  const voidNodeCounter = document.getElementById('voidNodeCounter');
 
   if (surrealStage && surrealRing && surrealCards.length > 0) {
     const totalNodes = surrealCards.length;
@@ -342,6 +342,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let orbitYaw = 0;
     let targetYaw = null;
     let orbitPitch = -4;
+    let passivePitchTilt = 0;
     let velYaw = 0;
     let isDraggingVoid = false;
     let hasMovedVoid = false;
@@ -352,11 +353,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let pauseOrbitUntil = 0;
     let isHoveringCard = false;
 
-    const getOrbitRadius = () => (window.innerWidth <= 900 ? 255 : 410);
+    const getOrbitRadius = () => (window.innerWidth <= 900 ? 255 : 415);
 
-    const renderSurrealOrbit = () => {
+    const renderSurrealOrbit = (nowTime = 0) => {
       const radius = getOrbitRadius();
-      surrealRing.style.transform = `rotateX(${orbitPitch.toFixed(2)}deg)`;
+      const totalPitch = orbitPitch + passivePitchTilt;
+      surrealRing.style.transform = `rotateX(${totalPitch.toFixed(2)}deg)`;
+
+      if (voidGyroAssembly) {
+        voidGyroAssembly.style.transform = `translate(-50%, -50%) rotateX(${(totalPitch * 1.4).toFixed(2)}deg) rotateY(${(orbitYaw * 0.25).toFixed(2)}deg)`;
+      }
 
       let closestIdx = 0;
       let highestFrontness = -2;
@@ -364,20 +370,22 @@ document.addEventListener('DOMContentLoaded', () => {
       surrealCards.forEach((card, i) => {
         const angleDeg = i * stepDeg + orbitYaw;
         const rad = (angleDeg * Math.PI) / 180;
-        const frontness = Math.cos(rad); // +1 at direct front, -1 at direct back
+        const frontness = Math.cos(rad);
 
         if (frontness > highestFrontness) {
           highestFrontness = frontness;
           closestIdx = i;
         }
 
-        // Surreal organic vertical & tilt distortion around the orbit
-        const floatArcY = Math.sin(rad * 2) * 14;
-        const tiltZ = Math.sin(rad) * -4.5;
-        const cardOpacity = Math.max(0.22, Math.min(1, (frontness + 1.15) / 1.85));
-        const brightness = 0.45 + Math.max(0, (frontness + 1) / 2) * 0.65;
+        // Unrealistic Figure-8 Lissajous anti-gravity wave + subtle breathing radius
+        const waveT = nowTime * 0.0012;
+        const floatArcY = Math.sin(rad * 2 + waveT) * 18;
+        const radialPulse = radius + Math.cos(rad * 3 - waveT) * 16;
+        const tiltZ = Math.sin(rad + waveT * 0.5) * -5.2;
+        const cardOpacity = Math.max(0.24, Math.min(1, (frontness + 1.15) / 1.82));
+        const brightness = 0.48 + Math.max(0, (frontness + 1) / 2) * 0.62;
 
-        card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radius}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
+        card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
         card.style.opacity = cardOpacity.toFixed(2);
         card.style.filter = `brightness(${brightness.toFixed(2)})`;
         card.style.zIndex = String(Math.round((frontness + 1) * 50));
@@ -386,20 +394,13 @@ document.addEventListener('DOMContentLoaded', () => {
       surrealCards.forEach((card, i) => {
         card.classList.toggle('is-orb-focus', i === closestIdx);
       });
-
-      if (voidNodeCounter) {
-        const padded = String(closestIdx + 1).padStart(2, '0');
-        const totalPad = String(totalNodes).padStart(2, '0');
-        voidNodeCounter.innerText = `NODE ${padded} / ${totalPad}`;
-      }
     };
 
     const focusNodeByIndex = (targetIdx) => {
       const normalizedIdx = ((targetIdx % totalNodes) + totalNodes) % totalNodes;
       const desiredMod = -normalizedIdx * stepDeg;
-      // Pick nearest coterminal angle to avoid long reverse spin
       const currentMod = orbitYaw;
-      let diff = ((desiredMod - currentMod) % 360 + 540) % 360 - 180;
+      const diff = ((desiredMod - currentMod) % 360 + 540) % 360 - 180;
       targetYaw = currentMod + diff;
       pauseOrbitUntil = performance.now() + 4800;
     };
@@ -418,14 +419,30 @@ document.addEventListener('DOMContentLoaded', () => {
             orbitYaw += velYaw;
             velYaw *= 0.93;
           } else if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
-            // Smooth zero-gravity anti-clockwise drift
-            orbitYaw -= 0.15;
+            orbitYaw -= 0.16;
           }
         }
-        renderSurrealOrbit();
+        renderSurrealOrbit(now);
       }
       requestAnimationFrame(animateVoidLoop);
     };
+
+    if (surrealVoid && voidCursorAura) {
+      surrealVoid.addEventListener('mousemove', (e) => {
+        const rect = surrealVoid.getBoundingClientRect();
+        const relX = e.clientX - rect.left - rect.width / 2;
+        const relY = e.clientY - rect.top - rect.height / 2;
+        voidCursorAura.style.transform = `translate(calc(-50% + ${(relX * 0.65).toFixed(1)}px), calc(-50% + ${(relY * 0.65).toFixed(1)}px))`;
+        if (!isDraggingVoid) {
+          passivePitchTilt = -(relY / rect.height) * 14;
+        }
+      });
+
+      surrealVoid.addEventListener('mouseleave', () => {
+        voidCursorAura.style.transform = 'translate(-50%, -50%)';
+        passivePitchTilt = 0;
+      });
+    }
 
     surrealStage.addEventListener('pointerdown', (e) => {
       isDraggingVoid = true;
@@ -478,32 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    if (voidPrevBtn) {
-      voidPrevBtn.addEventListener('click', () => {
-        // Find current front node index
-        let frontIdx = 0;
-        let maxF = -2;
-        surrealCards.forEach((_, i) => {
-          const f = Math.cos(((i * stepDeg + orbitYaw) * Math.PI) / 180);
-          if (f > maxF) { maxF = f; frontIdx = i; }
-        });
-        focusNodeByIndex(frontIdx - 1);
-      });
-    }
-
-    if (voidNextBtn) {
-      voidNextBtn.addEventListener('click', () => {
-        let frontIdx = 0;
-        let maxF = -2;
-        surrealCards.forEach((_, i) => {
-          const f = Math.cos(((i * stepDeg + orbitYaw) * Math.PI) / 180);
-          if (f > maxF) { maxF = f; frontIdx = i; }
-        });
-        focusNodeByIndex(frontIdx + 1);
-      });
-    }
-
-    renderSurrealOrbit();
+    renderSurrealOrbit(0);
     requestAnimationFrame(animateVoidLoop);
   }
 

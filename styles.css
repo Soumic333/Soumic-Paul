@@ -3534,6 +3534,89 @@ body.shelby-archive {
   }
 }
 
+/* EXPANDING DIMENSIONAL SHOCKWAVE PULSES FROM SINGULARITY */
+.void-pulse-wave {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 215, 0, 0.45);
+  transform: translate(-50%, -50%) scale(0.8);
+  animation: voidShockwave 5.4s cubic-bezier(0.16, 0.85, 0.35, 1) infinite;
+  pointer-events: none;
+}
+
+.void-pulse-wave.wave-2 {
+  animation-delay: 2.7s;
+}
+
+@keyframes voidShockwave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(4.6);
+    opacity: 0;
+  }
+}
+
+/* FLOATING GEOMETRIC CRYSTALS & QUANTUM DUST */
+.void-debris-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.void-debris-shard {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(255, 224, 130, 0.6);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.25), transparent);
+  transform: rotate(45deg);
+  animation: shardDrift3D 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.shard-1 { left: 12%; top: 78%; animation-delay: 0s; animation-duration: 12s; }
+.shard-2 { left: 26%; top: 24%; animation-delay: -3s; animation-duration: 9.5s; width: 9px; height: 9px; }
+.shard-3 { left: 74%; top: 20%; animation-delay: -5.5s; animation-duration: 11.5s; width: 14px; height: 14px; }
+.shard-4 { left: 86%; top: 72%; animation-delay: -2s; animation-duration: 10.5s; }
+.shard-5 { left: 48%; top: 82%; animation-delay: -7s; animation-duration: 13s; width: 8px; height: 8px; }
+.shard-6 { left: 60%; top: 15%; animation-delay: -4.2s; animation-duration: 10s; width: 10px; height: 10px; }
+
+@keyframes shardDrift3D {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(45deg) scale(0.9);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(18px, -42px, 40px) rotate(225deg) scale(1.25);
+    opacity: 0.85;
+  }
+}
+
+/* MAGNETIC CURSOR PLASMA AURA */
+.void-cursor-aura {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.14) 0%, rgba(184, 138, 74, 0.05) 45%, transparent 72%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
 /* HEADER */
 .surreal-void-header {
   position: relative;
@@ -3625,13 +3708,40 @@ body.shelby-archive {
 }
 
 .orb-levitate-inner {
-  background: linear-gradient(145deg, rgba(24, 19, 13, 0.94) 0%, rgba(10, 9, 7, 0.96) 100%);
-  border: 1px solid rgba(212, 175, 55, 0.38);
+  position: relative;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 215, 0, 0.025) 0px,
+      rgba(255, 215, 0, 0.025) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    linear-gradient(145deg, rgba(24, 19, 13, 0.94) 0%, rgba(10, 9, 7, 0.96) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.42);
   border-radius: 6px;
   padding: 20px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), inset 0 0 18px rgba(212, 175, 55, 0.08);
   animation: orbAntiGravity 5.2s ease-in-out infinite;
   transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.orb-levitate-inner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #FFD700, transparent);
+  animation: orbEdgeTrace 3.8s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes orbEdgeTrace {
+  0% { left: -60%; }
+  100% { left: 160%; }
 }
 
 .surreal-orb-card:nth-child(2n) .orb-levitate-inner {
@@ -3707,43 +3817,6 @@ body.shelby-archive {
   color: var(--color-antique-gold);
   border-top: 1px solid rgba(212, 175, 55, 0.22);
   padding-top: 8px;
-}
-
-/* 3D SPATIAL CONTROLS */
-.surreal-void-controls {
-  position: relative;
-  z-index: 6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 10px;
-}
-
-.void-ctrl-btn {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: #FFE89A;
-  background: rgba(14, 12, 9, 0.9);
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  border-radius: 3px;
-  padding: 7px 14px;
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-}
-
-.void-ctrl-btn:hover {
-  background: rgba(212, 175, 55, 0.2);
-  border-color: #FFD700;
-  transform: translateY(-2px);
-}
-
-.void-node-counter {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  color: var(--color-vintage-ivory);
 }
 
 /* =========================================================
@@ -4496,6 +4569,10 @@ body.shelby-archive {
   .void-gyro-assembly {
     width: 290px;
     height: 290px;
+  }
+
+  .void-cursor-aura {
+    display: none;
   }
 
   .cine-lens-barrel {
