@@ -4057,4 +4057,357 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+
+  /* ---------------------------------------------------------
+     16H. INTERACTIVE 3D DRAGGABLE CINEMA POPCORN BUCKET (GLOBAL)
+     --------------------------------------------------------- */
+  const initCinemaPopcorn3D = () => {
+    let widget = document.getElementById('cinemaPopcornWidget');
+    if (!widget) {
+      widget = document.createElement('div');
+      widget.id = 'cinemaPopcornWidget';
+      widget.className = 'pc3d-widget';
+      widget.setAttribute('aria-label', 'Interactive 3D Cinema Popcorn Bucket');
+      document.body.appendChild(widget);
+    }
+
+    const MAX_KERNELS = 12;
+    const STORAGE_KEY = 'sp_cinema_popcorn_v1';
+    const KERNEL_SVG = `<svg viewBox="0 0 28 28" width="100%" height="100%" aria-hidden="true">
+      <path d="M9 12 C5 10, 4 5, 9 4 C11 2, 16 2, 18 5 C23 5, 24 10, 21 13 C24 16, 22 22, 17 22 C14 25, 9 24, 8 20 C4 19, 4 14, 9 12 Z"
+            fill="#FFF7DC" stroke="#B67C1A" stroke-width="1.3"/>
+      <circle cx="11" cy="9" r="3.4" fill="#FFFDF7"/>
+      <circle cx="17" cy="10" r="3.2" fill="#F4C752" opacity="0.88"/>
+      <circle cx="13.5" cy="15.5" r="3.8" fill="#F7D36A" opacity="0.92"/>
+      <circle cx="17.5" cy="17.5" r="2.6" fill="#FFFDF7"/>
+      <path d="M10.5 13.5 Q14 11.5 17 14" stroke="#B97B16" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+
+    // Arranged bottom-to-top so eating removes peak kernels naturally first
+    const KERNEL_LAYOUTS = [
+      { kx: 2, ky: 12, kz: 6, kr: -18 },
+      { kx: 32, ky: 11, kz: 5, kr: 22 },
+      { kx: 17, ky: 13, kz: -4, kr: 8 },
+      { kx: 6, ky: 8, kz: 16, kr: -12 },
+      { kx: 27, ky: 8, kz: 15, kr: 16 },
+      { kx: 16, ky: 10, kz: 18, kr: -6 },
+      { kx: 10, ky: 3, kz: 2, kr: -24 },
+      { kx: 26, ky: 4, kz: 3, kr: 28 },
+      { kx: 18, ky: 2, kz: 12, kr: 10 },
+      { kx: 12, ky: -4, kz: 9, kr: -15 },
+      { kx: 24, ky: -3, kz: 11, kr: 20 },
+      { kx: 18, ky: -8, kz: 14, kr: -4 }
+    ];
+
+    const BITE_WORDS = ['CRUNCH!', 'BUTTERY!', '+1 POP!', 'DELICIOUS!', 'SHOWTIME!', 'YUM!'];
+
+    let remaining = MAX_KERNELS;
+    let savedX = null;
+    let savedY = null;
+
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (parsed && typeof parsed === 'object') {
+        if (typeof parsed.remaining === 'number' && parsed.remaining >= 0 && parsed.remaining <= MAX_KERNELS) {
+          remaining = parsed.remaining;
+        }
+        if (typeof parsed.x === 'number' && Number.isFinite(parsed.x)) savedX = parsed.x;
+        if (typeof parsed.y === 'number' && Number.isFinite(parsed.y)) savedY = parsed.y;
+      }
+    } catch (_) {
+      // Ignore storage access restrictions
+    }
+
+    widget.innerHTML = `
+      <div class="pc3d-fx-layer" aria-hidden="true"></div>
+      <div class="pc3d-scene" role="button" tabindex="0" title="Click to eat popcorn • Drag anywhere">
+        <div class="pc3d-tub-wrap">
+          <div class="pc3d-pivot">
+            <div class="pc3d-floor-shadow"></div>
+            <div class="pc3d-tub">
+              <div class="pc3d-base-cap"></div>
+              <div class="pc3d-wall face-back"></div>
+              <div class="pc3d-wall face-left-b"></div>
+              <div class="pc3d-wall face-right-b"></div>
+              <div class="pc3d-wall face-left-a"></div>
+              <div class="pc3d-wall face-right-a"></div>
+              <div class="pc3d-wall face-front"></div>
+              <div class="pc3d-cavity"></div>
+              <div class="pc3d-crest">
+                <strong>SP</strong>
+                <span>CORN</span>
+              </div>
+              <div class="pc3d-mound"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pc3d-hud-pill">
+        <span class="pc3d-count-num">12</span>
+        <span class="pc3d-hud-label">EAT • DRAG</span>
+      </div>
+    `;
+
+    const fxLayer = widget.querySelector('.pc3d-fx-layer');
+    const scene = widget.querySelector('.pc3d-scene');
+    const tubWrap = widget.querySelector('.pc3d-tub-wrap');
+    const pivot = widget.querySelector('.pc3d-pivot');
+    const mound = widget.querySelector('.pc3d-mound');
+    const hudPill = widget.querySelector('.pc3d-hud-pill');
+    const countNumEl = widget.querySelector('.pc3d-count-num');
+    const hudLabelEl = widget.querySelector('.pc3d-hud-label');
+
+    const kernelEls = KERNEL_LAYOUTS.map((cfg, idx) => {
+      const k = document.createElement('span');
+      k.className = 'pc3d-kernel';
+      k.style.setProperty('--kx', `${cfg.kx}px`);
+      k.style.setProperty('--ky', `${cfg.ky}px`);
+      k.style.setProperty('--kz', `${cfg.kz}px`);
+      k.style.setProperty('--kr', `${cfg.kr}deg`);
+      k.innerHTML = KERNEL_SVG;
+      if (idx >= remaining) k.classList.add('is-eaten');
+      mound.appendChild(k);
+      return k;
+    });
+
+    const saveState = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ x: posX, y: posY, remaining }));
+      } catch (_) {
+        // Ignore quota errors
+      }
+    };
+
+    const syncHud = () => {
+      if (remaining > 0) {
+        hudPill.classList.remove('is-empty');
+        countNumEl.textContent = String(remaining);
+        hudLabelEl.textContent = 'EAT • DRAG';
+      } else {
+        hudPill.classList.add('is-empty');
+        countNumEl.textContent = '0';
+        hudLabelEl.textContent = 'TAP TO REFILL';
+      }
+    };
+
+    let posX = 0;
+    let posY = 0;
+
+    const clampWidgetPos = (rawX, rawY) => {
+      const w = widget.offsetWidth || 96;
+      const h = widget.offsetHeight || 116;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pad = vw <= 900 ? 10 : 18;
+      const topPad = 72;
+      return {
+        x: Math.max(pad, Math.min(vw - w - pad, rawX)),
+        y: Math.max(topPad, Math.min(vh - h - pad, rawY))
+      };
+    };
+
+    const applyWidgetPosition = () => {
+      widget.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
+    };
+
+    const initPlacement = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const w = widget.offsetWidth || 96;
+      const h = widget.offsetHeight || 116;
+      const pad = vw <= 900 ? 14 : 26;
+      const fallbackX = vw - w - pad;
+      const fallbackY = vh - h - pad;
+      const clamped = clampWidgetPos(savedX !== null ? savedX : fallbackX, savedY !== null ? savedY : fallbackY);
+      posX = clamped.x;
+      posY = clamped.y;
+      applyWidgetPosition();
+      widget.classList.add('is-ready');
+    };
+
+    syncHud();
+    requestAnimationFrame(initPlacement);
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const clamped = clampWidgetPos(posX, posY);
+        posX = clamped.x;
+        posY = clamped.y;
+        applyWidgetPosition();
+      }, 150);
+    }, { passive: true });
+
+    const spawnFlyKernel = (delayMs = 0) => {
+      if (prefersReduced || !fxLayer) return;
+      const start = () => {
+        if (fxLayer.childElementCount > 18) return;
+        const pop = document.createElement('span');
+        pop.className = 'pc3d-fly-pop';
+        const dx = (Math.random() - 0.5) * 68;
+        const rot = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 140);
+        pop.style.setProperty('--dx', `${dx.toFixed(0)}px`);
+        pop.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
+        pop.innerHTML = KERNEL_SVG;
+        fxLayer.appendChild(pop);
+        setTimeout(() => pop.remove(), 600);
+      };
+      if (delayMs > 0) setTimeout(start, delayMs);
+      else start();
+    };
+
+    const spawnEatBurst = (labelText) => {
+      if (prefersReduced || !fxLayer) return;
+      spawnFlyKernel(0);
+
+      for (let i = 0; i < 5; i++) {
+        if (fxLayer.childElementCount > 24) break;
+        const crumb = document.createElement('span');
+        crumb.className = 'pc3d-crumb';
+        const angle = (-Math.PI * 0.85) + (i / 4) * (Math.PI * 0.7) + (Math.random() - 0.5) * 0.25;
+        const dist = 24 + Math.random() * 26;
+        crumb.style.setProperty('--cx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        crumb.style.setProperty('--cy', `${(Math.sin(angle) * dist - 14).toFixed(1)}px`);
+        fxLayer.appendChild(crumb);
+        setTimeout(() => crumb.remove(), 520);
+      }
+
+      const toast = document.createElement('span');
+      toast.className = 'pc3d-eat-toast';
+      toast.textContent = labelText;
+      fxLayer.appendChild(toast);
+      setTimeout(() => toast.remove(), 700);
+    };
+
+    const triggerBucketHop = (className, durationMs) => {
+      tubWrap.classList.remove('is-eating', 'is-refilling');
+      void tubWrap.offsetWidth;
+      tubWrap.classList.add(className);
+      setTimeout(() => tubWrap.classList.remove(className), durationMs);
+    };
+
+    let wordIdx = 0;
+    const handleConsumeOrRefill = () => {
+      if (remaining > 0) {
+        remaining -= 1;
+        if (kernelEls[remaining]) kernelEls[remaining].classList.add('is-eaten');
+        triggerBucketHop('is-eating', 360);
+        const word = remaining === 0 ? 'BUCKET EMPTY!' : BITE_WORDS[wordIdx % BITE_WORDS.length];
+        wordIdx += 1;
+        spawnEatBurst(word);
+      } else {
+        remaining = MAX_KERNELS;
+        kernelEls.forEach((el, idx) => {
+          el.classList.remove('is-eaten', 'is-refill-pop');
+          el.style.animationDelay = `${idx * 22}ms`;
+        });
+        void mound.offsetWidth;
+        kernelEls.forEach((el) => {
+          el.classList.add('is-refill-pop');
+        });
+        triggerBucketHop('is-refilling', 500);
+        if (!prefersReduced) {
+          spawnFlyKernel(0);
+          spawnFlyKernel(70);
+          spawnFlyKernel(140);
+          const toast = document.createElement('span');
+          toast.className = 'pc3d-eat-toast';
+          toast.textContent = 'FRESH POP!';
+          fxLayer.appendChild(toast);
+          setTimeout(() => toast.remove(), 700);
+        }
+      }
+      syncHud();
+      saveState();
+    };
+
+    // Drag anywhere across viewport with reactive 3D tilt physics
+    let isDragging = false;
+    let dragMoved = 0;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let originX = 0;
+    let originY = 0;
+    let lastClientX = 0;
+    let lastClientY = 0;
+    let tiltVX = 0;
+    let tiltVY = 0;
+    let dragRafPending = false;
+
+    const flushDragFrame = () => {
+      dragRafPending = false;
+      applyWidgetPosition();
+      if (!prefersReduced && isDragging) {
+        const rotY = Math.max(-34, Math.min(2, -18 + tiltVX * 0.75));
+        const rotX = Math.max(-28, Math.min(4, -13 - tiltVY * 0.55));
+        const rotZ = Math.max(-14, Math.min(14, tiltVX * 0.45));
+        pivot.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale3d(1.06, 1.06, 1.06)`;
+      }
+    };
+
+    widget.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDragging = true;
+      dragMoved = 0;
+      pointerStartX = e.clientX;
+      pointerStartY = e.clientY;
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+      originX = posX;
+      originY = posY;
+      tiltVX = 0;
+      tiltVY = 0;
+      widget.classList.add('is-dragging');
+      if (widget.setPointerCapture) {
+        try { widget.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - pointerStartX;
+      const dy = e.clientY - pointerStartY;
+      dragMoved = Math.max(dragMoved, Math.hypot(dx, dy));
+
+      if (dragMoved > 5) {
+        const clamped = clampWidgetPos(originX + dx, originY + dy);
+        posX = clamped.x;
+        posY = clamped.y;
+        tiltVX = Math.max(-22, Math.min(22, e.clientX - lastClientX));
+        tiltVY = Math.max(-22, Math.min(22, e.clientY - lastClientY));
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+
+        if (!dragRafPending) {
+          dragRafPending = true;
+          requestAnimationFrame(flushDragFrame);
+        }
+      }
+    }, { passive: true });
+
+    const endDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      widget.classList.remove('is-dragging');
+      pivot.style.transform = '';
+      if (dragMoved <= 6) {
+        handleConsumeOrRefill();
+      } else {
+        saveState();
+      }
+    };
+
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    scene.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleConsumeOrRefill();
+      }
+    });
+  };
+
+  initCinemaPopcorn3D();
 });

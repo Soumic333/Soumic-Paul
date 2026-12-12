@@ -539,9 +539,11 @@ body.shelby-archive {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  opacity: 0.22;
+  opacity: 0.92;
   user-select: none;
   contain: layout style paint;
+  -webkit-mask-image: radial-gradient(ellipse 28% 76% at 50% 50%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.56) 54%, rgba(0, 0, 0, 1) 100%);
+  mask-image: radial-gradient(ellipse 28% 76% at 50% 50%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.56) 54%, rgba(0, 0, 0, 1) 100%);
 }
 
 .marquee-row {
@@ -574,15 +576,15 @@ body.shelby-archive {
   text-transform: uppercase;
   letter-spacing: -0.025em;
   line-height: 0.88;
-  color: var(--color-vintage-ivory);
-  -webkit-text-stroke: 1.5px var(--color-antique-gold);
-  text-shadow: 0 0 25px rgba(184, 138, 74, 0.3);
+  color: rgba(255, 255, 255, 0.045);
+  -webkit-text-stroke: 1.25px rgba(235, 235, 238, 0.22);
+  text-shadow: none;
   display: inline-block;
   padding-right: 48px;
 }
 
 .marquee-bullet {
-  color: var(--color-antique-gold);
+  color: rgba(235, 235, 238, 0.28);
   font-size: 0.5em;
   vertical-align: middle;
   margin: 0 16px;
@@ -5516,7 +5518,7 @@ body.shelby-archive {
   transform: translate3d(-50%, 0, 0);
   width: 540px;
   height: 620px;
-  background: radial-gradient(ellipse at 50% 14%, rgba(212, 175, 55, 0.26) 0%, rgba(184, 138, 74, 0.08) 52%, transparent 74%);
+  background: radial-gradient(ellipse at 50% 14%, rgba(238, 238, 242, 0.11) 0%, rgba(205, 205, 210, 0.03) 50%, transparent 74%);
   pointer-events: none;
   z-index: 1;
 }
@@ -11639,6 +11641,451 @@ body.shelby-archive {
   .main3d-scroll-node.is-pending-3d {
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* =========================================================
+   INTERACTIVE 3D DRAGGABLE CINEMA POPCORN BUCKET (GLOBAL)
+   ========================================================= */
+.pc3d-widget {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 950;
+  width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  will-change: transform;
+  transform: translate3d(-9999px, -9999px, 0);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pc3d-widget.is-ready {
+  opacity: 1;
+}
+
+.pc3d-widget.is-dragging {
+  cursor: grabbing;
+}
+
+.pc3d-fx-layer {
+  position: absolute;
+  inset: -70px -45px 10px -45px;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 20;
+}
+
+.pc3d-scene {
+  position: relative;
+  width: 88px;
+  height: 86px;
+  perspective: 540px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  pointer-events: auto;
+}
+
+.pc3d-tub-wrap {
+  position: relative;
+  width: 64px;
+  height: 70px;
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
+  animation: pc3dIdleFloat 3.8s ease-in-out infinite;
+}
+
+.pc3d-widget:hover .pc3d-tub-wrap {
+  animation-play-state: paused;
+}
+
+.pc3d-widget.is-dragging .pc3d-tub-wrap {
+  animation: none;
+  transition: none;
+}
+
+.pc3d-tub-wrap.is-eating {
+  animation: pc3dEatBounce 0.34s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.pc3d-tub-wrap.is-refilling {
+  animation: pc3dRefillPop 0.48s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes pc3dIdleFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+@keyframes pc3dEatBounce {
+  0% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+  35% { transform: translate3d(0, 4px, 0) scale3d(1.1, 0.88, 1.08); }
+  70% { transform: translate3d(0, -7px, 0) scale3d(0.95, 1.08, 0.96); }
+  100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+
+@keyframes pc3dRefillPop {
+  0% { transform: scale3d(0.92, 0.86, 0.92); }
+  45% { transform: translate3d(0, -9px, 0) scale3d(1.09, 1.09, 1.09); }
+  100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
+}
+
+.pc3d-pivot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-13deg) rotateY(-18deg);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pc3d-widget.is-dragging .pc3d-pivot {
+  transition: none;
+}
+
+.pc3d-floor-shadow {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  width: 62px;
+  height: 22px;
+  transform: translate3d(-50%, 8px, -16px) rotateX(78deg);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.38) 55%, transparent 78%);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 0.24s ease, opacity 0.24s ease;
+}
+
+.pc3d-widget.is-dragging .pc3d-floor-shadow {
+  transform: translate3d(-50%, 16px, -22px) rotateX(78deg) scale(0.84);
+  opacity: 0.65;
+}
+
+/* 3D Faceted Tapered Cinema Tub Geometry */
+.pc3d-tub {
+  position: relative;
+  width: 64px;
+  height: 56px;
+  margin-top: 14px;
+  transform-style: preserve-3d;
+}
+
+.pc3d-wall {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 54px;
+  transform-origin: center center;
+  backface-visibility: hidden;
+  border-bottom: 2px solid #9A7222;
+  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Multi-facet cylinder wrap (5 visible faces + back seal) */
+.pc3d-wall.face-front {
+  width: 30px;
+  margin-left: -15px;
+  transform: rotateY(0deg) translateZ(24px);
+  background: repeating-linear-gradient(90deg, #74161B 0 7.5px, #EFE0BA 7.5px 15px);
+}
+
+.pc3d-wall.face-left-a {
+  width: 22px;
+  margin-left: -11px;
+  transform: rotateY(-46deg) translateZ(23px);
+  background: repeating-linear-gradient(90deg, #520D11 0 7.3px, #C7B285 7.3px 14.6px);
+}
+
+.pc3d-wall.face-left-b {
+  width: 22px;
+  margin-left: -11px;
+  transform: rotateY(-92deg) translateZ(22px);
+  background: repeating-linear-gradient(90deg, #34080A 0 7.3px, #9B855C 7.3px 14.6px);
+}
+
+.pc3d-wall.face-right-a {
+  width: 22px;
+  margin-left: -11px;
+  transform: rotateY(46deg) translateZ(23px);
+  background: repeating-linear-gradient(90deg, #891E24 0 7.3px, #FFF1CC 7.3px 14.6px);
+}
+
+.pc3d-wall.face-right-b {
+  width: 22px;
+  margin-left: -11px;
+  transform: rotateY(92deg) translateZ(22px);
+  background: repeating-linear-gradient(90deg, #5A1015 0 7.3px, #D2BE92 7.3px 14.6px);
+}
+
+.pc3d-wall.face-back {
+  width: 36px;
+  margin-left: -18px;
+  transform: rotateY(180deg) translateZ(21px);
+  background: #230608;
+}
+
+/* Top Gold Lip & Deep Cavity */
+.pc3d-cavity {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 54px;
+  height: 44px;
+  margin-left: -27px;
+  border-radius: 50%;
+  transform: rotateX(78deg) translateZ(4px);
+  background: radial-gradient(circle at 50% 50%, #1F150B 0%, #0D0906 72%, #5A3F14 100%);
+  border: 3.5px solid #E5B94C;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.78), inset 0 0 12px rgba(212, 175, 55, 0.22);
+}
+
+.pc3d-base-cap {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  width: 48px;
+  height: 40px;
+  margin-left: -24px;
+  border-radius: 50%;
+  transform: rotateX(78deg) translateZ(-2px);
+  background: #17100A;
+  border: 2.5px solid #B68728;
+}
+
+/* Front Gold Crest Badge Floating at +Z */
+.pc3d-crest {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 26px;
+  height: 22px;
+  margin-left: -13px;
+  transform: translate3d(0, 0, 27px);
+  background: linear-gradient(155deg, #24190E 0%, #0E0B08 100%);
+  border: 1.5px solid #F2C95A;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+
+.pc3d-crest strong {
+  font-family: var(--font-display);
+  font-size: 7.5px;
+  letter-spacing: 0.08em;
+  color: #FFD966;
+}
+
+.pc3d-crest span {
+  font-family: var(--font-mono);
+  font-size: 5px;
+  letter-spacing: 0.06em;
+  color: #E8D9BA;
+  margin-top: 1px;
+}
+
+/* 3D Popcorn Mound Inside Rim */
+.pc3d-mound {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 56px;
+  height: 36px;
+  margin-left: -28px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.pc3d-kernel {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  transform: translate3d(var(--kx, 0px), var(--ky, 0px), var(--kz, 0px)) rotate(var(--kr, 0deg));
+  transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1.4, 0.36, 1);
+  will-change: transform, opacity;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+}
+
+.pc3d-kernel.is-eaten {
+  opacity: 0 !important;
+  pointer-events: none;
+  transform: translate3d(var(--kx), -28px, var(--kz)) scale(0.15) rotate(var(--kr)) !important;
+}
+
+.pc3d-kernel.is-refill-pop {
+  animation: pc3dKernelPopIn 0.38s cubic-bezier(0.22, 1.35, 0.36, 1) backwards;
+}
+
+@keyframes pc3dKernelPopIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--kx), 12px, var(--kz)) scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(var(--kx), calc(var(--ky) - 6px), var(--kz)) scale(1.16) rotate(var(--kr));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(var(--kx), var(--ky), var(--kz)) scale(1) rotate(var(--kr));
+  }
+}
+
+/* Flying Eaten Popcorn + Butter Crumbs + Wordmark */
+.pc3d-fly-pop {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: pc3dFlyEat 0.56s cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
+}
+
+@keyframes pc3dFlyEat {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 12px, 0) scale(0.85) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(calc(var(--dx, 14px) * 0.55), -52px, 0) scale(1.38) rotate(calc(var(--rot, 120deg) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 24px), -74px, 0) scale(0.22) rotate(var(--rot, 200deg));
+  }
+}
+
+.pc3d-crumb {
+  position: absolute;
+  left: 50%;
+  top: 42px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF5CC 0%, #F5C342 65%, #B8860B 100%);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: pc3dCrumbBurst 0.5s ease-out forwards;
+}
+
+@keyframes pc3dCrumbBurst {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--cx, 18px), var(--cy, -38px), 0) scale(0.2);
+  }
+}
+
+.pc3d-eat-toast {
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  transform: translate3d(-50%, 0, 0);
+  white-space: nowrap;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(15, 12, 8, 0.94);
+  border: 1px solid rgba(255, 215, 0, 0.72);
+  color: #FFD966;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: pc3dToastFloat 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pc3dToastFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0) scale(0.8);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(-50%, -18px, 0) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -44px, 0) scale(0.95);
+  }
+}
+
+/* Status Pill Under 3D Popcorn Bucket */
+.pc3d-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: rgba(14, 12, 9, 0.94);
+  border: 1px solid rgba(184, 138, 74, 0.58);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #E8D9BA;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.pc3d-count-num {
+  color: #FFD700;
+  font-weight: 700;
+}
+
+.pc3d-hud-pill.is-empty {
+  border-color: rgba(255, 215, 0, 0.85);
+  color: #FFD700;
+}
+
+@media (max-width: 900px) {
+  .pc3d-widget {
+    width: 82px;
+  }
+  .pc3d-scene {
+    transform: scale(0.88);
+    transform-origin: bottom center;
+  }
+  .pc3d-cavity,
+  .pc3d-crest,
+  .pc3d-hud-pill {
+    box-shadow: none !important;
+  }
+  .pc3d-kernel {
+    filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc3d-tub-wrap,
+  .pc3d-kernel,
+  .pc3d-fly-pop,
+  .pc3d-crumb,
+  .pc3d-eat-toast {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
