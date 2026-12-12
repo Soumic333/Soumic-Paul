@@ -4,133 +4,498 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
-  <title>Case Study - Footstep Power Harvesting — Soumic Paul</title>
+  <title>3D Circuit World — Footstep Power Harvesting — Soumic Paul</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Manrope:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body class="shelby-archive teammates-page">
+<body class="shelby-archive teammates-page cs3d-world-body">
   <div class="film-grain" aria-hidden="true"></div>
   <canvas id="ambient-smoke" class="ambient-smoke" aria-hidden="true"></canvas>
+  <canvas id="cinematicSparksCanvas" class="cinematic-sparks-canvas" aria-hidden="true"></canvas>
 
-  <div class="cs-page-wrapper">
-    <div class="cs-container">
-      <div class="cs-nav">
-        <a href="index.html#engineering" class="cs-back-btn"><span>←</span> RETURN TO HARDWARE &amp; CIRCUIT LAB</a>
-      </div>
-      
-      <div class="cs-content">
-        <!-- 1. HERO HEADER -->
-        <header class="cs-hero">
-          <p class="cs-subtitle">ARCHIVE FILE N° 01 • ENGINEERING DOSSIER</p>
-          <h1>Footstep Power<br><em>Harvesting System</em></h1>
-          <p class="cs-outcome">A fully realized hardware prototype validating the conversion of mechanical energy from ambient human footsteps into stable, conditioned electrical energy for practical low-power applications.</p>
-        </header>
+  <!-- FULL-VIEWPORT 3D CIRCUIT SPACE BACKDROP -->
+  <div class="cs3d-universe-backdrop" aria-hidden="true">
+    <canvas id="cs3dWorldCanvas" class="cs3d-world-canvas"></canvas>
+    <div class="cs3d-infinite-grid grid-floor"></div>
+    <div class="cs3d-infinite-grid grid-ceiling"></div>
+    <div class="cs3d-ambient-core"></div>
+  </div>
 
-        <!-- 2. THE PROBLEM -->
-        <section class="cs-section">
-          <h3 class="cs-section-title">01 // The Problem</h3>
-          <div class="cs-visual-card">
-            <div class="cs-icon-wrapper">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="8" x2="12" y2="12"></line>
-                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-              </svg>
-            </div>
-            <p class="cs-text-content">Footsteps generate mechanical kinetic impulses that are dissipated into surrounding surfaces in daily environments. The objective of this project was to capture this ambient strain energy and rectify it into usable DC power using an array of piezoelectric transducers.</p>
-          </div>
-        </section>
+  <!-- FLOATING 3D COMMAND HUD -->
+  <header class="cs3d-hud-bar">
+    <div class="cs3d-hud-inner">
+      <a href="index.html#engineering" class="cs-back-btn cs3d-hud-back">
+        <span>←</span>
+        <span>HARDWARE &amp; CIRCUIT LAB</span>
+      </a>
 
-        <!-- 3. PHYSICAL PROTOTYPE -->
-        <section class="cs-section">
-          <h3 class="cs-section-title">02 // Physical Prototype</h3>
-          <div class="cs-visual-card">
-            <div class="cs-icon-wrapper">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-              </svg>
-            </div>
-            <p class="cs-text-content">An array of 40 piezoelectric discs was physically embedded beneath an engineered stepping platform and coupled to precision power-conditioning and storage circuitry. The prototype validated the operational viability of kinetic energy conversion under continuous load.</p>
-          </div>
-          <div class="cs-image-frame" style="margin-top: 20px;">
-            <img src="assets/Footstep.jpeg" alt="Footstep Power Harvesting System Prototype" class="cs-prototype-img" loading="lazy" decoding="async" />
-          </div>
-        </section>
+      <nav class="cs3d-hud-nav" aria-label="3D Engineering World Chapters">
+        <a href="#cs3dRigSection" class="cs3d-nav-chip active">00 RIG</a>
+        <a href="#cs3dProblem" class="cs3d-nav-chip">01 PROBLEM</a>
+        <a href="#cs3dPrototype" class="cs3d-nav-chip">02 PROTOTYPE</a>
+        <a href="#cs3dComponents" class="cs3d-nav-chip">03 MODULES</a>
+        <a href="#cs3dEnergyFlow" class="cs3d-nav-chip">04 PIPELINE</a>
+        <a href="#cs3dChallenge" class="cs3d-nav-chip">05 CHALLENGE</a>
+        <a href="#cs3dCommand" class="cs3d-nav-chip">06 COMMAND</a>
+      </nav>
 
-        <!-- 4. SYSTEM COMPONENTS -->
-        <section class="cs-section">
-          <h3 class="cs-section-title">03 // System Components</h3>
-          <div class="cs-components-grid">
-            <div class="cs-comp-card"><span>01</span><h4>Piezo Array</h4><p>40 Piezoelectric Disc Transducers</p></div>
-            <div class="cs-comp-card"><span>02</span><h4>Rectification</h4><p>Fast-Recovery Bridge Rectifier Circuit</p></div>
-            <div class="cs-comp-card"><span>03</span><h4>Filter Stage</h4><p>Electrolytic Smoothing Capacitors</p></div>
-            <div class="cs-comp-card"><span>04</span><h4>Regulation</h4><p>DC-DC Boost Voltage Converter Module</p></div>
-            <div class="cs-comp-card"><span>05</span><h4>Storage</h4><p>Rechargeable Chemical Battery Cell</p></div>
-            <div class="cs-comp-card"><span>06</span><h4>Microcontroller</h4><p>Monitoring &amp; Telemetry Section</p></div>
-            <div class="cs-comp-card"><span>07</span><h4>Load Stage</h4><p>Demonstration LED Electrical Array</p></div>
-            <div class="cs-comp-card"><span>08</span><h4>Architecture</h4><p>Low-Loss Interconnect Wiring Harness</p></div>
-          </div>
-        </section>
-
-        <!-- 5. ENERGY FLOW -->
-        <section class="cs-section">
-          <h3 class="cs-section-title">04 // Energy Flow Architecture</h3>
-          <div class="cs-flow-diagram">
-            <div class="cs-flow-node">Footstep<br>(Mechanical)</div>
-            <div class="cs-flow-line"></div>
-            <div class="cs-flow-node">Piezo Array<br>(AC Impulses)</div>
-            <div class="cs-flow-line"></div>
-            <div class="cs-flow-node">Rectifier<br>&amp; Smoothing</div>
-            <div class="cs-flow-line"></div>
-            <div class="cs-flow-node">Boost Module<br>(Conditioned DC)</div>
-            <div class="cs-flow-line"></div>
-            <div class="cs-flow-node">Battery Cell<br>(Energy Stored)</div>
-            <div class="cs-flow-line"></div>
-            <div class="cs-flow-node">Demonstration<br>Output Load</div>
-          </div>
-        </section>
-
-        <!-- 6. ENGINEERING CHALLENGE -->
-        <section class="cs-section">
-          <h3 class="cs-section-title">05 // Engineering Challenge</h3>
-          <div class="cs-visual-card">
-            <div class="cs-icon-wrapper">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-              </svg>
-            </div>
-            <p class="cs-text-content">Piezoelectric discs generate high-voltage but micro-ampere electrical pulses with severe variability. The central engineering hurdle was minimizing diode forward-voltage drop in rectification, suppressing AC ripple, and stabilizing the energy into a low-impedance storage element.</p>
-          </div>
-        </section>
-
-        <!-- 7. MY CONTRIBUTION -->
-        <section class="cs-section">
-          <h3 class="cs-section-title">06 // Command &amp; Contribution</h3>
-          <div class="cs-visual-card">
-            <div class="cs-icon-wrapper">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
-              </svg>
-            </div>
-            <p class="cs-text-content">Spearheaded the project from initial schematic design and mathematical modelling to physical assembly, breadboard testing, soldering, transducer calibration, and formal presentation to faculty evaluators.</p>
-          </div>
-        </section>
-        
-        <div class="cs-footer" style="text-align: center; margin-top: 48px;">
-          <a href="index.html#engineering" class="archive-btn primary-brass">
-            <span>RETURN TO HARDWARE &amp; CIRCUIT LAB</span>
-            <span>←</span>
-          </a>
-        </div>
+      <div class="cs3d-hud-tools">
+        <button type="button" class="cs3d-tool-btn" onclick="openImage('assets/Piezo Circuit Diagram.png')">
+          <span>⚡</span><span>BLUEPRINT</span>
+        </button>
+        <a href="teammates.html" class="cs3d-tool-btn">
+          <span>👥</span><span>TEAM</span>
+        </a>
       </div>
     </div>
+  </header>
+
+  <main class="cs-page-wrapper cs3d-world-stage" id="cs3dWorldStage">
+    <div class="cs-container">
+
+      <!-- 1. HERO + INTERACTIVE 3D HARDWARE RIG SIMULATOR -->
+      <section class="cs-hero cs3d-hero-grid cs3d-reveal-node" id="cs3dRigSection">
+        <div class="cs3d-hero-monolith" data-tilt-3d>
+          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+
+          <p class="cs-subtitle cs3d-z-1">ARCHIVE FILE N° 01 &bull; 3D ENGINEERING WORLD</p>
+          <h1 class="cs3d-z-2">Footstep Power<br><em>Harvesting System</em></h1>
+          <p class="cs-outcome cs3d-z-1">
+            A fully realized hardware prototype validating the conversion of mechanical energy from ambient human footsteps into stable, conditioned electrical energy for practical low-power applications.
+          </p>
+
+          <div class="cs3d-hero-metrics cs3d-z-2">
+            <div class="cs3d-metric-chip">
+              <span class="metric-k">TRANSDUCERS</span>
+              <span class="metric-v">40&times; PIEZO DISCS</span>
+            </div>
+            <div class="cs3d-metric-chip">
+              <span class="metric-k">PEAK IMPULSE</span>
+              <span class="metric-v" id="cs3dHeroVolt">18.4 V AC</span>
+            </div>
+            <div class="cs3d-metric-chip">
+              <span class="metric-k">OUTPUT RAIL</span>
+              <span class="metric-v">5.0 V DC BUS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRUE 3D CSS MULTI-LAYER PIEZOELECTRIC HARDWARE RIG -->
+        <div class="cs3d-rig-arena" id="cs3dRigArena">
+          <div class="cs3d-rig-hud-top">
+            <span class="cs3d-rig-tag"><i class="eng-live-dot"></i> INTERACTIVE 3D HARDWARE MODEL</span>
+            <span class="cs3d-rig-hint">DRAG 360° TO ORBIT &bull; CLICK PAD TO STEP</span>
+          </div>
+
+          <div class="cs3d-rig-viewport" id="cs3dRigViewport">
+            <div class="cs3d-harvester-rig" id="cs3dHarvesterRig">
+
+              <!-- LAYER 0: SUB-FLOOR ENERGY HALO & SHOCKWAVE -->
+              <div class="rig-floor-shadow">
+                <div class="rig-shockwave-ring" id="rigShockwave1"></div>
+                <div class="rig-shockwave-ring delay" id="rigShockwave2"></div>
+              </div>
+
+              <!-- LAYER 1: 3D PCB COPPER BASEBOARD (Z = 0) -->
+              <div class="rig-pcb-slab">
+                <div class="rig-slab-edge edge-front"></div>
+                <div class="rig-slab-edge edge-back"></div>
+                <div class="rig-slab-edge edge-left"></div>
+                <div class="rig-slab-edge edge-right"></div>
+
+                <!-- ANIMATED COPPER CIRCUIT BUS TRACES -->
+                <div class="rig-pcb-traces" aria-hidden="true">
+                  <span class="pcb-trace trace-1"><i class="trace-pulse"></i></span>
+                  <span class="pcb-trace trace-2"><i class="trace-pulse delay"></i></span>
+                  <span class="pcb-trace trace-3"><i class="trace-pulse"></i></span>
+                </div>
+
+                <!-- 3D HARDWARE MODULES MOUNTED ON PCB -->
+                <div class="rig-pcb-modules">
+                  <!-- BRIDGE RECTIFIER 3D IC -->
+                  <div class="rig-mod-block mod-rectifier" title="Bridge Rectifier">
+                    <div class="mod-top"><span>BRIDGE IC</span></div>
+                    <div class="mod-front"></div>
+                    <div class="mod-side"></div>
+                  </div>
+
+                  <!-- DUAL 3D ELECTROLYTIC CAPACITORS -->
+                  <div class="rig-mod-caps" title="Smoothing Capacitors">
+                    <div class="rig-cap-cyl">
+                      <span class="cap-top"></span>
+                      <span class="cap-label">470&mu;F</span>
+                    </div>
+                    <div class="rig-cap-cyl small">
+                      <span class="cap-top"></span>
+                      <span class="cap-label">100&mu;F</span>
+                    </div>
+                  </div>
+
+                  <!-- 3D BOOST CONVERTER COIL -->
+                  <div class="rig-mod-block mod-boost" title="DC-DC Boost Converter">
+                    <div class="mod-top"><span>BOOST 5V</span></div>
+                    <div class="mod-front"></div>
+                    <div class="mod-side"></div>
+                  </div>
+
+                  <!-- 3D RECHARGEABLE BATTERY CELL -->
+                  <div class="rig-mod-battery" title="Storage Battery Cell">
+                    <div class="batt-body">
+                      <div class="batt-charge-fill" id="rigBatteryFill"></div>
+                      <span class="batt-txt" id="rigBatteryPct">82%</span>
+                    </div>
+                  </div>
+
+                  <!-- 3D LED LOAD BAR -->
+                  <div class="rig-mod-leds" id="rigLedArray" title="Demonstration LED Array">
+                    <span class="rig-led"></span>
+                    <span class="rig-led"></span>
+                    <span class="rig-led"></span>
+                    <span class="rig-led"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LAYER 2: 3D 4x4 PIEZO TRANSDUCER DISC MATRIX (Z = +28px) -->
+              <div class="rig-piezo-matrix" id="rigPiezoMatrix">
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+              </div>
+
+              <!-- LAYER 3: 3D STEPPING PRESSURE PLATE (Z = +58px) -->
+              <button type="button" class="rig-step-plate" id="rigStepPlate" aria-label="Trigger 3D Footstep Mechanical Compression">
+                <span class="plate-face-top">
+                  <span class="plate-reticle"></span>
+                  <span class="plate-label-main">STEP PAD // 40&times; PIEZO</span>
+                  <span class="plate-label-sub">CLICK TO COMPRESS</span>
+                </span>
+                <span class="plate-edge edge-front"></span>
+                <span class="plate-edge edge-right"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3D RIG CONTROLS & LIVE OSCILLOSCOPE -->
+          <div class="cs3d-rig-controls">
+            <button type="button" class="eng-3d-control-btn is-pulse-btn" id="cs3dPulseBtn">
+              <span>⚡</span><span>FIRE FOOTSTEP IMPULSE</span>
+            </button>
+            <button type="button" class="eng-3d-control-btn" id="cs3dResetRigBtn">
+              <span>⟲</span><span>RESET 3D ANGLE</span>
+            </button>
+            <div class="cs3d-rig-osc-wrap">
+              <canvas id="cs3dRigOscCanvas" width="220" height="34"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 01 // THE PROBLEM (3D VOLUMETRIC SLAB) -->
+      <section class="cs-section cs3d-reveal-node" id="cs3dProblem">
+        <div class="cs3d-section-head">
+          <span class="cs3d-stage-chip">STAGE 01 // KINETIC LOSS ANALYSIS</span>
+          <h2 class="cs-section-title">01 // The Problem</h2>
+        </div>
+
+        <div class="cs-visual-card cs3d-slab" data-tilt-3d>
+          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+
+          <div class="cs-icon-wrapper cs3d-icon-prism">
+            <div class="prism-orbit-ring" aria-hidden="true"></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <div class="cs3d-slab-body">
+            <p class="cs-text-content">
+              Footsteps generate mechanical kinetic impulses that are dissipated into surrounding surfaces in daily environments. The objective of this project was to capture this ambient strain energy and rectify it into usable DC power using an array of piezoelectric transducers.
+            </p>
+            <div class="cs3d-slab-tags">
+              <span>AMBIENT STRAIN CAPTURE</span>
+              <span>PIEZOELECTRIC TRANSDUCTION</span>
+              <span>ZERO-WASTE HARVESTING</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 02 // PHYSICAL PROTOTYPE (3D DUAL-FACE HOLOGRAPHIC SPECIMEN) -->
+      <section class="cs-section cs3d-reveal-node" id="cs3dPrototype">
+        <div class="cs3d-section-head">
+          <span class="cs3d-stage-chip">STAGE 02 // HARDWARE VALIDATION</span>
+          <h2 class="cs-section-title">02 // Physical Prototype</h2>
+        </div>
+
+        <div class="cs-visual-card cs3d-slab" data-tilt-3d>
+          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <div class="cs-icon-wrapper cs3d-icon-prism">
+            <div class="prism-orbit-ring" aria-hidden="true"></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </div>
+          <div class="cs3d-slab-body">
+            <p class="cs-text-content">
+              An array of 40 piezoelectric discs was physically embedded beneath an engineered stepping platform and coupled to precision power-conditioning and storage circuitry. The prototype validated the operational viability of kinetic energy conversion under continuous load.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3D FLIPPABLE & TILTABLE PROTOTYPE / SCHEMATIC CHAMBER -->
+        <div class="cs3d-proto-chamber">
+          <div class="cs3d-proto-toolbar">
+            <span class="cs3d-proto-label">3D HOLOGRAPHIC SPECIMEN CHAMBER // DRAG POINTER TO TILT</span>
+            <div class="cs3d-proto-actions">
+              <button type="button" class="eng-3d-control-btn" id="cs3dProtoFlipBtn">
+                <span>↻</span><span id="cs3dProtoFlipText">3D FLIP TO SCHEMATIC</span>
+              </button>
+              <button type="button" class="eng-3d-control-btn" id="cs3dProtoZoomBtn">
+                <span>🔍</span><span>FULLSCREEN INSPECT</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cs3d-proto-perspective">
+            <div class="cs3d-proto-card" id="cs3dProtoCard">
+              <!-- FRONT: HARDWARE PROTOTYPE -->
+              <div class="cs3d-proto-face face-front">
+                <div class="cs-image-frame cs3d-image-frame">
+                  <img src="assets/Footstep.jpeg" alt="Footstep Power Harvesting System Prototype" class="cs-prototype-img" loading="lazy" decoding="async" />
+                  <div class="eng-scan-beam" aria-hidden="true"></div>
+                  <div class="cs3d-callout-pin pin-1">40&times; PIEZO ARRAY MATRIX</div>
+                  <div class="cs3d-callout-pin pin-2">BRIDGE RECTIFICATION BUS</div>
+                  <div class="cs3d-callout-pin pin-3">REGULATED STORAGE CELL</div>
+                </div>
+              </div>
+              <!-- BACK: CIRCUIT BLUEPRINT -->
+              <div class="cs3d-proto-face face-back">
+                <div class="cs-image-frame cs3d-image-frame is-blueprint">
+                  <img src="assets/Piezo Circuit Diagram.png" alt="Piezoelectric Power Conditioning Circuit Blueprint" class="cs-prototype-img" loading="lazy" decoding="async" />
+                  <div class="cs3d-callout-pin pin-1">BRIDGE DIODE STAGE</div>
+                  <div class="cs3d-callout-pin pin-2">CAPACITIVE SMOOTHING</div>
+                  <div class="cs3d-callout-pin pin-3">DC-DC BOOST + LOAD</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 03 // SYSTEM COMPONENTS (3D ORBITAL CAROUSEL + 3D GRID TOGGLE) -->
+      <section class="cs-section cs3d-reveal-node" id="cs3dComponents">
+        <div class="cs3d-section-head cs3d-head-with-toggle">
+          <div>
+            <span class="cs3d-stage-chip">STAGE 03 // 8 SUBSYSTEM MODULES</span>
+            <h2 class="cs-section-title">03 // System Components</h2>
+          </div>
+          <div class="cs3d-mode-switch" role="group" aria-label="Switch component display mode">
+            <button type="button" class="cs3d-mode-btn active" id="cs3dOrbitModeBtn">◌ 3D ORBIT RING</button>
+            <button type="button" class="cs3d-mode-btn" id="cs3dGridModeBtn">⊞ 3D DEPTH GRID</button>
+          </div>
+        </div>
+
+        <!-- 3D ORBITAL MODULE ARENA -->
+        <div class="cs3d-comp-orbit-arena" id="cs3dCompOrbitArena">
+          <div class="cs3d-orbit-ring-halo" aria-hidden="true"></div>
+          <div class="cs3d-orbit-gyro-track" aria-hidden="true"></div>
+
+          <div class="cs3d-comp-hud">
+            <span class="bizcomp-hud-pill">8 HARDWARE MODULES // 360° ORBIT</span>
+            <span class="bizcomp-hud-hint">DRAG TO SPIN 3D RING &bull; TAP ANY MODULE TO FOCUS</span>
+          </div>
+
+          <div class="cs3d-comp-viewport" id="cs3dCompViewport">
+            <div class="cs3d-comp-carousel" id="cs3dCompCarousel">
+              <!-- Populated/enhanced from canonical 8 cards below or directly structured -->
+            </div>
+          </div>
+
+          <div class="cs3d-comp-telemetry" id="cs3dCompTelemetry">
+            <span class="telemetry-team-pill" id="cs3dCompNum">MODULE 01</span>
+            <h3 class="telemetry-title" id="cs3dCompTitle">Piezo Array</h3>
+            <span class="telemetry-count-pill" id="cs3dCompDesc">40 Piezoelectric Disc Transducers</span>
+          </div>
+        </div>
+
+        <!-- 3D DEPTH GRID (SHOWN WHEN GRID MODE SELECTED OR AS ACCESSIBLE VIEW) -->
+        <div class="cs-components-grid cs3d-comp-grid is-hidden" id="cs3dCompGrid">
+          <div class="cs-comp-card cs3d-mod-card" data-tilt-3d><span>01</span><h4>Piezo Array</h4><p>40 Piezoelectric Disc Transducers</p></div>
+          <div class="cs-comp-card cs3d-mod-card" data-tilt-3d><span>02</span><h4>Rectification</h4><p>Fast-Recovery Bridge Rectifier Circuit</p></div>
+          <div class="cs-comp-card cs3d-mod-card" data-tilt-3d><span>03</span><h4>Filter Stage</h4><p>Electrolytic Smoothing Capacitors</p></div>
+          <div class="cs-comp-card cs3d-mod-card" data-tilt-3d><span>04</span><h4>Regulation</h4><p>DC-DC Boost Voltage Converter Module</p></div>
+          <div class="cs-comp-card cs3d-mod-card" data-tilt-3d><span>05</span><h4>Storage</h4><p>Rechargeable Chemical Battery Cell</p></div>
+          <div class="cs-comp-card cs3d-mod-card" data-tilt-3d><span>06</span><h4>Microcontroller</h4><p>Monitoring &amp; Telemetry Section</p></div>
+          <div class="cs-comp-card cs3d-mod-card" data-tilt-3d><span>07</span><h4>Load Stage</h4><p>Demonstration LED Electrical Array</p></div>
+          <div class="cs-comp-card cs3d-mod-card" data-tilt-3d><span>08</span><h4>Architecture</h4><p>Low-Loss Interconnect Wiring Harness</p></div>
+        </div>
+      </section>
+
+      <!-- 5. 04 // ENERGY FLOW ARCHITECTURE (3D ISOMETRIC ENERGY CONDUIT) -->
+      <section class="cs-section cs3d-reveal-node" id="cs3dEnergyFlow">
+        <div class="cs3d-section-head">
+          <span class="cs3d-stage-chip">STAGE 04 // INTERACTIVE 3D POWER PIPELINE</span>
+          <h2 class="cs-section-title">04 // Energy Flow Architecture</h2>
+        </div>
+
+        <div class="cs3d-pipeline-stage" id="cs3dPipelineStage">
+          <div class="cs3d-pipeline-hud">
+            <span>LIVE ELECTRON CONDUIT // CLICK ANY 3D STAGE TO INJECT SURGE</span>
+            <span class="cs3d-pipeline-status" id="cs3dPipelineStatus">ACTIVE SURGE: FULL HARVESTING LOOP</span>
+          </div>
+
+          <div class="cs-flow-diagram cs3d-flow-3d" id="cs3dFlowDiagram">
+            <button type="button" class="cs-flow-node cs3d-flow-node is-lit" data-pipe-idx="0">
+              <span class="node-3d-idx">01</span>
+              <span class="node-3d-title">Footstep<br>(Mechanical)</span>
+              <span class="node-3d-sub">KINETIC INPUT</span>
+            </button>
+            <div class="cs-flow-line cs3d-flow-conduit"><i class="conduit-orb"></i></div>
+
+            <button type="button" class="cs-flow-node cs3d-flow-node" data-pipe-idx="1">
+              <span class="node-3d-idx">02</span>
+              <span class="node-3d-title">Piezo Array<br>(AC Impulses)</span>
+              <span class="node-3d-sub">18.4V PEAK AC</span>
+            </button>
+            <div class="cs-flow-line cs3d-flow-conduit"><i class="conduit-orb"></i></div>
+
+            <button type="button" class="cs-flow-node cs3d-flow-node" data-pipe-idx="2">
+              <span class="node-3d-idx">03</span>
+              <span class="node-3d-title">Rectifier<br>&amp; Smoothing</span>
+              <span class="node-3d-sub">RIPPLE FILTER</span>
+            </button>
+            <div class="cs-flow-line cs3d-flow-conduit"><i class="conduit-orb"></i></div>
+
+            <button type="button" class="cs-flow-node cs3d-flow-node" data-pipe-idx="3">
+              <span class="node-3d-idx">04</span>
+              <span class="node-3d-title">Boost Module<br>(Conditioned DC)</span>
+              <span class="node-3d-sub">5.0V REGULATED</span>
+            </button>
+            <div class="cs-flow-line cs3d-flow-conduit"><i class="conduit-orb"></i></div>
+
+            <button type="button" class="cs-flow-node cs3d-flow-node" data-pipe-idx="4">
+              <span class="node-3d-idx">05</span>
+              <span class="node-3d-title">Battery Cell<br>(Energy Stored)</span>
+              <span class="node-3d-sub">DC RESERVOIR</span>
+            </button>
+            <div class="cs-flow-line cs3d-flow-conduit"><i class="conduit-orb"></i></div>
+
+            <button type="button" class="cs-flow-node cs3d-flow-node" data-pipe-idx="5">
+              <span class="node-3d-idx">06</span>
+              <span class="node-3d-title">Demonstration<br>Output Load</span>
+              <span class="node-3d-sub">LED ARRAY ILLUMINATED</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 05 // ENGINEERING CHALLENGE -->
+      <section class="cs-section cs3d-reveal-node" id="cs3dChallenge">
+        <div class="cs3d-section-head">
+          <span class="cs3d-stage-chip">STAGE 05 // IMPEDANCE &amp; LOSS MITIGATION</span>
+          <h2 class="cs-section-title">05 // Engineering Challenge</h2>
+        </div>
+
+        <div class="cs-visual-card cs3d-slab" data-tilt-3d>
+          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+
+          <div class="cs-icon-wrapper cs3d-icon-prism">
+            <div class="prism-orbit-ring" aria-hidden="true"></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+          <div class="cs3d-slab-body">
+            <p class="cs-text-content">
+              Piezoelectric discs generate high-voltage but micro-ampere electrical pulses with severe variability. The central engineering hurdle was minimizing diode forward-voltage drop in rectification, suppressing AC ripple, and stabilizing the energy into a low-impedance storage element.
+            </p>
+            <div class="cs3d-slab-tags">
+              <span>LOW-DROP RECTIFICATION</span>
+              <span>RIPPLE SUPPRESSION</span>
+              <span>IMPEDANCE MATCHING</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 06 // COMMAND & CONTRIBUTION -->
+      <section class="cs-section cs3d-reveal-node" id="cs3dCommand">
+        <div class="cs3d-section-head">
+          <span class="cs3d-stage-chip">STAGE 06 // LEADERSHIP &amp; EXECUTION</span>
+          <h2 class="cs-section-title">06 // Command &amp; Contribution</h2>
+        </div>
+
+        <div class="cs-visual-card cs3d-slab" data-tilt-3d>
+          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+
+          <div class="cs-icon-wrapper cs3d-icon-prism">
+            <div class="prism-orbit-ring" aria-hidden="true"></div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <div class="cs3d-slab-body">
+            <p class="cs-text-content">
+              Spearheaded the project from initial schematic design and mathematical modelling to physical assembly, breadboard testing, soldering, transducer calibration, and formal presentation to faculty evaluators.
+            </p>
+            <div class="cs3d-slab-tags">
+              <span>SCHEMATIC &amp; MODELLING</span>
+              <span>SOLDERING &amp; CALIBRATION</span>
+              <span>FACULTY EVALUATION</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. 3D PORTAL FOOTER -->
+      <footer class="cs-footer cs3d-footer-portal">
+        <a href="index.html#engineering" class="archive-btn primary-brass eng-3d-portal-btn">
+          <span>RETURN TO HARDWARE &amp; CIRCUIT LAB</span>
+          <span>←</span>
+        </a>
+        <a href="teammates.html" class="archive-btn secondary-charcoal">
+          <span>👥 VIEW 3D ENGINEERING TEAM</span>
+        </a>
+        <a href="assets/Footstep Power harvesting System.pdf" target="_blank" rel="noreferrer" class="archive-btn secondary-charcoal">
+          <span>📄 PRESENTATION SLIDE (PDF)</span>
+        </a>
+      </footer>
+    </div>
+  </main>
+
+  <!-- FULLSCREEN BLUEPRINT / PHOTO MODAL -->
+  <div class="modal" id="imageModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" onclick="closeImage()"></div>
+    <div class="modal-card image-modal-card">
+      <button class="modal-close" onclick="closeImage()" aria-label="Close modal">✕</button>
+      <img src="" alt="Fullscreen Blueprint or Graphic" id="imageModalImg" class="fullscreen-img" />
+    </div>
   </div>
-  
+
   <script src="script.js" defer></script>
 </body>
 </html>

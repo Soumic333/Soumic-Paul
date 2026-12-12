@@ -2768,3 +2768,883 @@ document.addEventListener('keydown', event => {
   updateTelemetry(0);
   if (cardElements[0]) cardElements[0].classList.add('is-front');
 })();
+
+/* =========================================================
+   SECTION 16 // ENGINEERING CIRCUIT LAB — 3D WORKBENCH & INNER 3D WORLD
+   ========================================================= */
+document.addEventListener('DOMContentLoaded', () => {
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------------------------------------------------
+     16A. MAIN PORTFOLIO (#engineering): 3D WORKBENCH & LIVE PIEZO ENGINE
+     --------------------------------------------------------- */
+  const engStage = document.getElementById('eng3dSpaceStage');
+  const engChassis = document.getElementById('eng3dChassis');
+  const engSpaceCanvas = document.getElementById('engSpaceCanvas');
+  const engSpecimenCard = document.getElementById('engSpecimenCard3d');
+  const engFlipBtn = document.getElementById('engFlipSpecimenBtn');
+  const engFlipLabel = document.getElementById('engFlipBtnLabel');
+  const engPulseBtn = document.getElementById('engTriggerPulseBtn');
+  const engZoomBtn = document.getElementById('engEnlargeSpecimenBtn');
+  const engShockLayer = document.getElementById('engShockwaveLayer');
+  const engVoltageReadout = document.getElementById('engVoltageReadout');
+  const engLiveStatusPill = document.getElementById('engLiveStatusPill');
+  const engOscCanvas = document.getElementById('engOscCanvas');
+  const engOscPeakText = document.getElementById('engOscPeakText');
+  const engMiniBus = document.getElementById('engMiniBus');
+
+  if (engStage && engChassis) {
+    let engPointerActive = false;
+    let targetRotX = 0;
+    let targetRotY = 0;
+    let curRotX = 0;
+    let curRotY = 0;
+    let pointerNormX = 0;
+    let pointerNormY = 0;
+    let isEngVisible = false;
+    let engRafId = null;
+    let oscAmp = 0.28;
+    let oscPhase = 0;
+    let lastAutoPulse = 0;
+
+    // 3D Star/Electron Circuit Backdrop Canvas
+    const engCtx = engSpaceCanvas ? engSpaceCanvas.getContext('2d') : null;
+    const engParticles = Array.from({ length: 58 }, () => ({
+      x: (Math.random() - 0.5) * 2,
+      y: (Math.random() - 0.5) * 2,
+      z: Math.random() * 0.9 + 0.1,
+      size: Math.random() * 1.9 + 0.7,
+      alpha: Math.random() * 0.5 + 0.25
+    }));
+
+    const resizeEngCanvas = () => {
+      if (!engSpaceCanvas || !engStage) return;
+      const rect = engStage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      engSpaceCanvas.width = Math.max(280, Math.floor(rect.width * dpr));
+      engSpaceCanvas.height = Math.max(200, Math.floor(rect.height * dpr));
+      if (engCtx) engCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeEngCanvas();
+    let engResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(engResizeTimer);
+      engResizeTimer = setTimeout(resizeEngCanvas, 150);
+    }, { passive: true });
+
+    const oscCtx = engOscCanvas ? engOscCanvas.getContext('2d') : null;
+    const busNodes = engMiniBus ? Array.from(engMiniBus.querySelectorAll('.eng-bus-node')) : [];
+    let busStepTimer = null;
+
+    const triggerEngStepImpulse = () => {
+      oscAmp = 1.0;
+      if (engShockLayer) {
+        engShockLayer.classList.remove('pulse-active');
+        void engShockLayer.offsetWidth;
+        engShockLayer.classList.add('pulse-active');
+      }
+      engChassis.classList.add('is-pulsing');
+      if (engLiveStatusPill) engLiveStatusPill.classList.add('spike');
+      if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: STEP IMPULSE · 21.8V PEAK';
+      if (engOscPeakText) engOscPeakText.innerHTML = 'V<sub>PK</sub>: 21.8V &rarr; 5.0V DC';
+
+      // Sequential 5-node current cascade
+      clearInterval(busStepTimer);
+      let step = 0;
+      const highlightStep = (idx) => {
+        busNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
+      };
+      highlightStep(0);
+      busStepTimer = setInterval(() => {
+        step += 1;
+        if (step >= busNodes.length) {
+          clearInterval(busStepTimer);
+          setTimeout(() => highlightStep(0), 320);
+          return;
+        }
+        highlightStep(step);
+      }, 170);
+
+      setTimeout(() => {
+        engChassis.classList.remove('is-pulsing');
+        if (engLiveStatusPill) engLiveStatusPill.classList.remove('spike');
+        if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: HARVESTING · 18.4V PEAK';
+        if (engOscPeakText) engOscPeakText.innerHTML = 'V<sub>PK</sub>: 18.4V &rarr; 5.0V DC';
+      }, 1250);
+    };
+
+    if (engFlipBtn && engSpecimenCard) {
+      engFlipBtn.addEventListener('click', () => {
+        const flipped = engSpecimenCard.classList.toggle('is-flipped');
+        engFlipBtn.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+        if (engFlipLabel) {
+          engFlipLabel.textContent = flipped ? '3D FLIP TO PROTOTYPE' : '3D FLIP TO SCHEMATIC';
+        }
+      });
+    }
+
+    if (engPulseBtn) {
+      engPulseBtn.addEventListener('click', (e) => {
+        triggerEngStepImpulse();
+        if (typeof window.triggerCinematicSpark === 'function') {
+          const rect = engPulseBtn.getBoundingClientRect();
+          window.triggerCinematicSpark(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+        }
+        e.stopPropagation();
+      });
+    }
+
+    if (engZoomBtn) {
+      engZoomBtn.addEventListener('click', () => {
+        const isFlipped = engSpecimenCard && engSpecimenCard.classList.contains('is-flipped');
+        if (typeof window.openImage === 'function') {
+          window.openImage(isFlipped ? 'assets/Piezo Circuit Diagram.png' : 'assets/Footstep.jpeg');
+        }
+      });
+    }
+
+    engStage.addEventListener('mousemove', (e) => {
+      if (window.innerWidth <= 900 || prefersReduced) return;
+      engPointerActive = true;
+      const rect = engStage.getBoundingClientRect();
+      pointerNormX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      pointerNormY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      targetRotY = pointerNormX * 6.5;
+      targetRotX = -pointerNormY * 5.0;
+    });
+
+    engStage.addEventListener('mouseleave', () => {
+      engPointerActive = false;
+      pointerNormX = 0;
+      pointerNormY = 0;
+    });
+
+    const renderEngLoop = (now) => {
+      if (!isEngVisible || document.hidden) {
+        engRafId = null;
+        return;
+      }
+
+      const isDesktop = window.innerWidth > 900 && !prefersReduced;
+      if (isDesktop) {
+        if (!engPointerActive) {
+          const t = now * 0.001;
+          targetRotY = Math.sin(t) * 3.4;
+          targetRotX = Math.cos(t * 0.8) * 2.4;
+        }
+        curRotX += (targetRotX - curRotX) * 0.085;
+        curRotY += (targetRotY - curRotY) * 0.085;
+        engChassis.style.transform = `rotateX(${curRotX.toFixed(2)}deg) rotateY(${curRotY.toFixed(2)}deg)`;
+      } else if (engChassis.style.transform) {
+        engChassis.style.transform = '';
+      }
+
+      // Autonomous gentle step pulse every 4.2s
+      if (!prefersReduced && now - lastAutoPulse > 4200) {
+        lastAutoPulse = now;
+        triggerEngStepImpulse();
+      }
+
+      // Draw 3D Space Electron Backdrop
+      if (engCtx && engSpaceCanvas) {
+        const w = engStage.clientWidth;
+        const h = engStage.clientHeight;
+        engCtx.clearRect(0, 0, w, h);
+        const cx = w * 0.5 + pointerNormX * 28;
+        const cy = h * 0.5 + pointerNormY * 20;
+
+        for (let i = 0; i < engParticles.length; i++) {
+          const p = engParticles[i];
+          p.z -= 0.0038;
+          if (p.z <= 0.05) {
+            p.z = 1;
+            p.x = (Math.random() - 0.5) * 2;
+            p.y = (Math.random() - 0.5) * 2;
+          }
+          const px = cx + (p.x / p.z) * (w * 0.34);
+          const py = cy + (p.y / p.z) * (h * 0.34);
+          if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+          const r = Math.max(0.6, (1.1 - p.z) * p.size * 1.5);
+          const a = Math.min(0.88, (1 - p.z) * p.alpha * 1.3);
+          engCtx.fillStyle = `rgba(229, 192, 108, ${a.toFixed(3)})`;
+          engCtx.beginPath();
+          engCtx.arc(px, py, r, 0, Math.PI * 2);
+          engCtx.fill();
+        }
+      }
+
+      // Draw Live Piezo Waveform
+      if (oscCtx && engOscCanvas) {
+        const ow = engOscCanvas.width;
+        const oh = engOscCanvas.height;
+        const midY = oh * 0.52;
+        oscPhase += 0.16;
+        oscAmp += (0.28 - oscAmp) * 0.032;
+
+        oscCtx.clearRect(0, 0, ow, oh);
+        oscCtx.strokeStyle = 'rgba(212, 175, 55, 0.2)';
+        oscCtx.lineWidth = 1;
+        oscCtx.beginPath();
+        oscCtx.moveTo(0, midY);
+        oscCtx.lineTo(ow, midY);
+        oscCtx.stroke();
+
+        oscCtx.strokeStyle = oscAmp > 0.55 ? '#FFF6D6' : '#D4AF37';
+        oscCtx.lineWidth = 1.8;
+        oscCtx.beginPath();
+        for (let x = 0; x <= ow; x += 3) {
+          const norm = x / ow;
+          const env = Math.sin(norm * Math.PI);
+          const ring = Math.sin(x * 0.095 - oscPhase) * Math.exp(-Math.abs(norm - 0.38) * 3.5);
+          const dcFloor = Math.sin(x * 0.03 + oscPhase * 0.5) * 0.14;
+          const y = midY - (ring * oscAmp * env + dcFloor * 0.35) * (oh * 0.44);
+          if (x === 0) oscCtx.moveTo(x, y);
+          else oscCtx.lineTo(x, y);
+        }
+        oscCtx.stroke();
+      }
+
+      engRafId = requestAnimationFrame(renderEngLoop);
+    };
+
+    const startEngLoop = () => {
+      if (!engRafId && isEngVisible && !document.hidden) {
+        engRafId = requestAnimationFrame(renderEngLoop);
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        isEngVisible = entries.some((entry) => entry.isIntersecting);
+        if (isEngVisible) startEngLoop();
+      }, { threshold: 0.05 });
+      obs.observe(engStage);
+    } else {
+      isEngVisible = true;
+      startEngLoop();
+    }
+    document.addEventListener('visibilitychange', startEngLoop);
+  }
+
+  /* ---------------------------------------------------------
+     16B. INNER 3D WORLD (case-study.html & teammates.html)
+     --------------------------------------------------------- */
+  const cs3dWorldCanvas = document.getElementById('cs3dWorldCanvas');
+  if (cs3dWorldCanvas) {
+    const wCtx = cs3dWorldCanvas.getContext('2d');
+    const nodes = Array.from({ length: 85 }, () => ({
+      x: (Math.random() - 0.5) * 2,
+      y: (Math.random() - 0.5) * 2,
+      z: Math.random() * 0.92 + 0.08,
+      size: Math.random() * 2.0 + 0.7,
+      alpha: Math.random() * 0.52 + 0.25
+    }));
+    let ptrX = 0;
+    let ptrY = 0;
+    let scrollBoost = 0;
+    let lastScrollY = window.scrollY;
+    let worldRaf = null;
+
+    const resizeWorldCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cs3dWorldCanvas.width = Math.max(300, Math.floor(window.innerWidth * dpr));
+      cs3dWorldCanvas.height = Math.max(300, Math.floor(window.innerHeight * dpr));
+      if (wCtx) wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeWorldCanvas();
+    let worldResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(worldResizeTimer);
+      worldResizeTimer = setTimeout(resizeWorldCanvas, 160);
+    }, { passive: true });
+
+    window.addEventListener('mousemove', (e) => {
+      ptrX = (e.clientX / window.innerWidth - 0.5) * 2;
+      ptrY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    window.addEventListener('scroll', () => {
+      const dy = Math.abs(window.scrollY - lastScrollY);
+      lastScrollY = window.scrollY;
+      scrollBoost = Math.min(0.022, dy * 0.0005);
+    }, { passive: true });
+
+    const renderWorldSpace = () => {
+      if (document.hidden || prefersReduced) {
+        worldRaf = null;
+        return;
+      }
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      wCtx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5 + ptrX * 38;
+      const cy = h * 0.45 + ptrY * 28;
+      const speed = 0.0026 + scrollBoost;
+      scrollBoost *= 0.9;
+
+      for (let i = 0; i < nodes.length; i++) {
+        const s = nodes[i];
+        s.z -= speed;
+        if (s.z <= 0.04) {
+          s.z = 1;
+          s.x = (Math.random() - 0.5) * 2;
+          s.y = (Math.random() - 0.5) * 2;
+        }
+        const px = cx + (s.x / s.z) * (w * 0.42);
+        const py = cy + (s.y / s.z) * (h * 0.42);
+        if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+        const r = Math.max(0.55, (1.15 - s.z) * s.size * 1.55);
+        const a = Math.min(0.9, (1 - s.z) * s.alpha * 1.3);
+        wCtx.fillStyle = `rgba(229, 192, 108, ${a.toFixed(3)})`;
+        wCtx.beginPath();
+        wCtx.arc(px, py, r, 0, Math.PI * 2);
+        wCtx.fill();
+      }
+      worldRaf = requestAnimationFrame(renderWorldSpace);
+    };
+
+    if (!prefersReduced) {
+      worldRaf = requestAnimationFrame(renderWorldSpace);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !worldRaf) worldRaf = requestAnimationFrame(renderWorldSpace);
+      });
+    }
+  }
+
+  // Universal 3D Card Pointer Tilt ([data-tilt-3d])
+  const tiltNodes = document.querySelectorAll('[data-tilt-3d]');
+  if (tiltNodes.length > 0 && !prefersReduced) {
+    tiltNodes.forEach((el) => {
+      el.addEventListener('mousemove', (e) => {
+        if (window.innerWidth <= 900) return;
+        const rect = el.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        el.style.transform = `perspective(1200px) rotateX(${(-ny * 6).toFixed(2)}deg) rotateY(${(nx * 7).toFixed(2)}deg) translateZ(6px)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.transform = '';
+      });
+    });
+  }
+
+  // 3D Scroll Entrance Reveal & Active HUD Nav Tracking
+  const revealNodes = document.querySelectorAll('.cs3d-reveal-node');
+  const hudNavChips = document.querySelectorAll('.cs3d-nav-chip');
+  if (revealNodes.length > 0 && 'IntersectionObserver' in window && !prefersReduced) {
+    revealNodes.forEach((node, idx) => {
+      if (idx > 0) node.classList.add('is-pending-3d');
+      else node.classList.add('is-in-3d');
+    });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.remove('is-pending-3d');
+          entry.target.classList.add('is-in-3d');
+          const id = entry.target.getAttribute('id');
+          if (id && hudNavChips.length > 0) {
+            hudNavChips.forEach((chip) => {
+              chip.classList.toggle('active', chip.getAttribute('href') === `#${id}`);
+            });
+          }
+        }
+      });
+    }, { threshold: 0.04, rootMargin: '0px 0px -4% 0px' });
+
+    revealNodes.forEach((n) => revealObserver.observe(n));
+
+    hudNavChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const target = document.querySelector(chip.getAttribute('href'));
+        if (target) {
+          target.classList.remove('is-pending-3d');
+          target.classList.add('is-in-3d');
+        }
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------
+     16C. INTERACTIVE 3D PIEZOELECTRIC HARVESTER HARDWARE RIG
+     --------------------------------------------------------- */
+  const rigViewport = document.getElementById('cs3dRigViewport');
+  const rigModel = document.getElementById('cs3dHarvesterRig');
+  const rigStepPlate = document.getElementById('rigStepPlate');
+  const cs3dPulseBtn = document.getElementById('cs3dPulseBtn');
+  const cs3dResetRigBtn = document.getElementById('cs3dResetRigBtn');
+  const cs3dRigOsc = document.getElementById('cs3dRigOscCanvas');
+  const cs3dHeroVolt = document.getElementById('cs3dHeroVolt');
+  const rigBatteryFill = document.getElementById('rigBatteryFill');
+  const rigBatteryPct = document.getElementById('rigBatteryPct');
+
+  if (rigViewport && rigModel) {
+    let rigRotX = 56;
+    let rigRotZ = -28;
+    let rigVelX = 0;
+    let rigVelZ = 0;
+    let draggingRig = false;
+    let rigStartX = 0;
+    let rigStartY = 0;
+    let rigLastX = 0;
+    let rigLastY = 0;
+    let rigMoved = 0;
+    let rigTargetReset = false;
+    let rigOscAmp = 0.3;
+    let rigOscPhase = 0;
+    let batteryPct = 82;
+    let lastRigAutoPulse = 0;
+    let isRigVisible = true;
+    let rigRaf = null;
+
+    const rigOscCtx = cs3dRigOsc ? cs3dRigOsc.getContext('2d') : null;
+
+    const fireRigImpulse = () => {
+      rigOscAmp = 1.0;
+      batteryPct = Math.min(99, batteryPct + 1);
+      if (rigBatteryFill) rigBatteryFill.style.width = `${batteryPct}%`;
+      if (rigBatteryPct) rigBatteryPct.textContent = `${batteryPct}%`;
+      if (cs3dHeroVolt) cs3dHeroVolt.textContent = '22.4 V AC';
+
+      rigModel.classList.remove('is-pulsing');
+      void rigModel.offsetWidth;
+      rigModel.classList.add('is-pulsing');
+      if (rigStepPlate) rigStepPlate.classList.add('is-pressed');
+
+      setTimeout(() => {
+        if (rigStepPlate) rigStepPlate.classList.remove('is-pressed');
+        rigModel.classList.remove('is-pulsing');
+        if (cs3dHeroVolt) cs3dHeroVolt.textContent = '18.4 V AC';
+      }, 950);
+    };
+
+    if (rigStepPlate) {
+      rigStepPlate.addEventListener('click', (e) => {
+        if (rigMoved > 10) return;
+        e.stopPropagation();
+        fireRigImpulse();
+      });
+    }
+
+    if (cs3dPulseBtn) {
+      cs3dPulseBtn.addEventListener('click', fireRigImpulse);
+    }
+
+    if (cs3dResetRigBtn) {
+      cs3dResetRigBtn.addEventListener('click', () => {
+        rigVelX = 0;
+        rigVelZ = 0;
+        rigTargetReset = true;
+      });
+    }
+
+    rigViewport.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      draggingRig = true;
+      rigTargetReset = false;
+      rigStartX = e.clientX;
+      rigStartY = e.clientY;
+      rigLastX = e.clientX;
+      rigLastY = e.clientY;
+      rigMoved = 0;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!draggingRig) return;
+      const dx = e.clientX - rigLastX;
+      const dy = e.clientY - rigLastY;
+      rigMoved = Math.max(rigMoved, Math.hypot(e.clientX - rigStartX, e.clientY - rigStartY));
+      rigLastX = e.clientX;
+      rigLastY = e.clientY;
+      rigRotZ += dx * 0.48;
+      rigRotX = Math.max(18, Math.min(82, rigRotX - dy * 0.42));
+      rigVelZ = dx * 0.28;
+      rigVelX = -dy * 0.22;
+    });
+
+    const endRigDrag = () => {
+      if (!draggingRig) return;
+      draggingRig = false;
+      setTimeout(() => { rigMoved = 0; }, 60);
+    };
+    window.addEventListener('pointerup', endRigDrag);
+    window.addEventListener('pointercancel', endRigDrag);
+
+    const animateRig = (ts) => {
+      if (!isRigVisible || document.hidden) {
+        rigRaf = null;
+        return;
+      }
+
+      if (rigTargetReset) {
+        rigRotX += (56 - rigRotX) * 0.12;
+        rigRotZ += (-28 - rigRotZ) * 0.12;
+        if (Math.abs(56 - rigRotX) < 0.2 && Math.abs(-28 - rigRotZ) < 0.2) {
+          rigRotX = 56;
+          rigRotZ = -28;
+          rigTargetReset = false;
+        }
+      } else if (!draggingRig) {
+        rigRotZ += rigVelZ;
+        rigRotX = Math.max(18, Math.min(82, rigRotX + rigVelX));
+        rigVelZ *= 0.92;
+        rigVelX *= 0.92;
+        if (!prefersReduced && Math.abs(rigVelZ) < 0.08) {
+          rigRotZ += 0.18;
+        }
+      }
+
+      const scaleStr = window.innerWidth <= 540 ? ' scale(0.76)' : '';
+      const floatY = prefersReduced ? 0 : Math.sin(ts * 0.0018) * 5;
+      rigModel.style.transform = `translateY(${floatY.toFixed(1)}px) rotateX(${rigRotX.toFixed(2)}deg) rotateZ(${rigRotZ.toFixed(2)}deg)${scaleStr}`;
+
+      if (!prefersReduced && ts - lastRigAutoPulse > 3900) {
+        lastRigAutoPulse = ts;
+        fireRigImpulse();
+      }
+
+      if (rigOscCtx && cs3dRigOsc) {
+        const w = cs3dRigOsc.width;
+        const h = cs3dRigOsc.height;
+        const midY = h * 0.52;
+        rigOscPhase += 0.18;
+        rigOscAmp += (0.28 - rigOscAmp) * 0.04;
+
+        rigOscCtx.clearRect(0, 0, w, h);
+        rigOscCtx.strokeStyle = rigOscAmp > 0.55 ? '#FFF6D6' : '#D4AF37';
+        rigOscCtx.lineWidth = 1.6;
+        rigOscCtx.beginPath();
+        for (let x = 0; x <= w; x += 3) {
+          const norm = x / w;
+          const env = Math.sin(norm * Math.PI);
+          const wave = Math.sin(x * 0.12 - rigOscPhase) * Math.exp(-Math.abs(norm - 0.42) * 3.5);
+          const y = midY - wave * rigOscAmp * env * (h * 0.44);
+          if (x === 0) rigOscCtx.moveTo(x, y);
+          else rigOscCtx.lineTo(x, y);
+        }
+        rigOscCtx.stroke();
+      }
+
+      rigRaf = requestAnimationFrame(animateRig);
+    };
+
+    const startRig = () => {
+      if (!rigRaf && isRigVisible && !document.hidden) {
+        rigRaf = requestAnimationFrame(animateRig);
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        isRigVisible = entries.some((entry) => entry.isIntersecting);
+        if (isRigVisible) startRig();
+      }, { threshold: 0.05 });
+      obs.observe(rigViewport);
+    }
+    document.addEventListener('visibilitychange', startRig);
+    startRig();
+  }
+
+  /* ---------------------------------------------------------
+     16D. STAGE 02 PROTOTYPE FLIP / TILT / ZOOM
+     --------------------------------------------------------- */
+  const cs3dProtoCard = document.getElementById('cs3dProtoCard');
+  const cs3dProtoFlipBtn = document.getElementById('cs3dProtoFlipBtn');
+  const cs3dProtoFlipText = document.getElementById('cs3dProtoFlipText');
+  const cs3dProtoZoomBtn = document.getElementById('cs3dProtoZoomBtn');
+
+  if (cs3dProtoCard && cs3dProtoFlipBtn) {
+    cs3dProtoFlipBtn.addEventListener('click', () => {
+      const flipped = cs3dProtoCard.classList.toggle('is-flipped');
+      if (cs3dProtoFlipText) {
+        cs3dProtoFlipText.textContent = flipped ? '3D FLIP TO PROTOTYPE' : '3D FLIP TO SCHEMATIC';
+      }
+    });
+  }
+
+  if (cs3dProtoZoomBtn && cs3dProtoCard) {
+    cs3dProtoZoomBtn.addEventListener('click', () => {
+      const flipped = cs3dProtoCard.classList.contains('is-flipped');
+      if (typeof window.openImage === 'function') {
+        window.openImage(flipped ? 'assets/Piezo Circuit Diagram.png' : 'assets/Footstep.jpeg');
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------
+     16E. STAGE 03: 3D ORBITAL COMPONENTS CAROUSEL & MODE SWITCH
+     --------------------------------------------------------- */
+  const compOrbitArena = document.getElementById('cs3dCompOrbitArena');
+  const compViewport = document.getElementById('cs3dCompViewport');
+  const compCarousel = document.getElementById('cs3dCompCarousel');
+  const compGrid = document.getElementById('cs3dCompGrid');
+  const orbitModeBtn = document.getElementById('cs3dOrbitModeBtn');
+  const gridModeBtn = document.getElementById('cs3dGridModeBtn');
+  const compNumEl = document.getElementById('cs3dCompNum');
+  const compTitleEl = document.getElementById('cs3dCompTitle');
+  const compDescEl = document.getElementById('cs3dCompDesc');
+
+  if (compOrbitArena && compCarousel && compGrid) {
+    const glyphList = ['⚡', '⏚', '⏦', '⊞', '🔋', '◈', '✦', '⑂'];
+    const rawCards = Array.from(compGrid.querySelectorAll('.cs-comp-card'));
+    const compData = rawCards.map((c, idx) => ({
+      num: c.querySelector('span')?.textContent?.trim() || String(idx + 1).padStart(2, '0'),
+      title: c.querySelector('h4')?.textContent?.trim() || '',
+      desc: c.querySelector('p')?.textContent?.trim() || '',
+      glyph: glyphList[idx % glyphList.length]
+    }));
+
+    const totalMods = compData.length;
+    const stepAngle = (Math.PI * 2) / totalMods;
+    let orbAngle = 0;
+    let targetOrbAngle = null;
+    let orbVel = 0;
+    let activeModIdx = 0;
+    let isDraggingOrb = false;
+    let orbStartX = 0;
+    let orbLastX = 0;
+    let orbMoved = 0;
+    let pressedModIdx = -1;
+    let hoverOrb = false;
+    let isArenaVisible = false;
+    let orbRaf = null;
+    let lastTs = 0;
+
+    const orbNodes = compData.map((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cs3d-orb-mod';
+      btn.dataset.modIdx = String(idx);
+      btn.innerHTML = `
+        <div class="cs3d-orb-head">
+          <span class="cs3d-orb-num">MODULE ${item.num}</span>
+          <span class="cs3d-orb-glyph">${item.glyph}</span>
+        </div>
+        <h4>${item.title}</h4>
+        <p>${item.desc}</p>
+      `;
+      btn.addEventListener('click', (e) => {
+        if (orbMoved > 12) return;
+        e.stopPropagation();
+        focusModule(idx);
+      });
+      compCarousel.appendChild(btn);
+      return btn;
+    });
+
+    function updateCompTelemetry(idx) {
+      const item = compData[idx];
+      if (!item) return;
+      if (compNumEl) compNumEl.textContent = `MODULE ${item.num}`;
+      if (compTitleEl) compTitleEl.textContent = item.title;
+      if (compDescEl) compDescEl.textContent = item.desc;
+    }
+
+    function focusModule(idx) {
+      const desired = -idx * stepAngle;
+      const diff = Math.atan2(Math.sin(desired - orbAngle), Math.cos(desired - orbAngle));
+      targetOrbAngle = orbAngle + diff;
+      orbVel = 0;
+    }
+
+    const animateCompOrbit = (ts) => {
+      if (!isArenaVisible || document.hidden || compOrbitArena.classList.contains('is-hidden')) {
+        orbRaf = null;
+        lastTs = 0;
+        return;
+      }
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (targetOrbAngle !== null) {
+        const d = targetOrbAngle - orbAngle;
+        orbAngle += d * Math.min(1, dt * 8.5);
+        if (Math.abs(d) < 0.002) {
+          orbAngle = targetOrbAngle;
+          targetOrbAngle = null;
+        }
+      } else if (!isDraggingOrb) {
+        orbAngle += orbVel * dt;
+        orbVel *= Math.pow(0.05, dt);
+        if (Math.abs(orbVel) < 0.015 && !hoverOrb && !prefersReduced) {
+          orbAngle -= 0.16 * dt;
+        }
+      }
+
+      const stageW = compOrbitArena.clientWidth || 960;
+      const isCompact = window.innerWidth <= 900;
+      const radiusX = isCompact ? Math.min(200, stageW * 0.37) : Math.min(395, stageW * 0.4);
+
+      let bestFront = 0;
+      let bestCos = -Infinity;
+
+      for (let i = 0; i < totalMods; i++) {
+        const theta = orbAngle + i * stepAngle;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+
+        const x = sinT * radiusX;
+        const yArc = -cosT * (isCompact ? 16 : 26) + Math.sin(ts * 0.0017 + i * 0.8) * (isCompact ? 6 : 10);
+        const rotY = sinT * -32;
+        const scale = 0.64 + ((cosT + 1) * 0.5) * 0.4;
+
+        const card = orbNodes[i];
+        card.style.transform = `perspective(1300px) translate3d(${x.toFixed(1)}px, ${yArc.toFixed(1)}px, 0px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        card.style.opacity = Math.max(0.32, Math.min(1, (cosT + 1.2) / 1.85)).toFixed(2);
+        card.style.zIndex = String(Math.round((cosT + 1) * 80) + 10);
+        card.style.pointerEvents = cosT > -0.3 ? 'auto' : 'none';
+
+        if (cosT > bestCos) {
+          bestCos = cosT;
+          bestFront = i;
+        }
+      }
+
+      if (bestFront !== activeModIdx) {
+        activeModIdx = bestFront;
+        updateCompTelemetry(activeModIdx);
+        orbNodes.forEach((n, idx) => n.classList.toggle('is-front', idx === activeModIdx));
+      }
+
+      orbRaf = requestAnimationFrame(animateCompOrbit);
+    };
+
+    const startCompOrbit = () => {
+      if (!orbRaf && isArenaVisible && !document.hidden && !compOrbitArena.classList.contains('is-hidden')) {
+        lastTs = 0;
+        orbRaf = requestAnimationFrame(animateCompOrbit);
+      }
+    };
+
+    if (compViewport) {
+      compViewport.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        isDraggingOrb = true;
+        hoverOrb = true;
+        targetOrbAngle = null;
+        orbStartX = e.clientX;
+        orbLastX = e.clientX;
+        orbMoved = 0;
+        const hit = e.target.closest ? e.target.closest('.cs3d-orb-mod') : null;
+        pressedModIdx = hit && hit.dataset.modIdx !== undefined ? Number(hit.dataset.modIdx) : -1;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDraggingOrb) return;
+        orbMoved = Math.max(orbMoved, Math.abs(e.clientX - orbStartX));
+        const dx = e.clientX - orbLastX;
+        orbLastX = e.clientX;
+        if (orbMoved > 6) {
+          const sens = window.innerWidth <= 900 ? 0.0075 : 0.0052;
+          orbAngle += dx * sens;
+          orbVel = dx * sens * 15;
+        }
+      });
+
+      const endOrbDrag = (e) => {
+        if (!isDraggingOrb) return;
+        isDraggingOrb = false;
+        if (e && e.pointerType === 'touch') hoverOrb = false;
+        if (orbMoved <= 12 && pressedModIdx >= 0) {
+          focusModule(pressedModIdx);
+        }
+        pressedModIdx = -1;
+        setTimeout(() => { orbMoved = 0; }, 70);
+      };
+
+      window.addEventListener('pointerup', endOrbDrag);
+      window.addEventListener('pointercancel', endOrbDrag);
+    }
+
+    compOrbitArena.addEventListener('mouseenter', () => { hoverOrb = true; });
+    compOrbitArena.addEventListener('mouseleave', () => { hoverOrb = false; });
+
+    if (orbitModeBtn && gridModeBtn) {
+      orbitModeBtn.addEventListener('click', () => {
+        orbitModeBtn.classList.add('active');
+        gridModeBtn.classList.remove('active');
+        compOrbitArena.classList.remove('is-hidden');
+        compGrid.classList.add('is-hidden');
+        startCompOrbit();
+      });
+
+      gridModeBtn.addEventListener('click', () => {
+        gridModeBtn.classList.add('active');
+        orbitModeBtn.classList.remove('active');
+        compOrbitArena.classList.add('is-hidden');
+        compGrid.classList.remove('is-hidden');
+      });
+    }
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        isArenaVisible = entries.some((e) => e.isIntersecting);
+        if (isArenaVisible) startCompOrbit();
+      }, { threshold: 0.05 });
+      obs.observe(compOrbitArena);
+    } else {
+      isArenaVisible = true;
+      startCompOrbit();
+    }
+    document.addEventListener('visibilitychange', startCompOrbit);
+    updateCompTelemetry(0);
+    if (orbNodes[0]) orbNodes[0].classList.add('is-front');
+  }
+
+  /* ---------------------------------------------------------
+     16F. STAGE 04: INTERACTIVE 3D ENERGY PIPELINE CONDUIT
+     --------------------------------------------------------- */
+  const cs3dFlowDiagram = document.getElementById('cs3dFlowDiagram');
+  const cs3dPipelineStatus = document.getElementById('cs3dPipelineStatus');
+
+  if (cs3dFlowDiagram) {
+    const flowNodes = Array.from(cs3dFlowDiagram.querySelectorAll('.cs3d-flow-node'));
+    const stageLabels = [
+      'STAGE 01: FOOTSTEP KINETIC IMPACT',
+      'STAGE 02: 40x PIEZO AC GENERATION (18.4V)',
+      'STAGE 03: FULL-BRIDGE RECTIFICATION & FILTER',
+      'STAGE 04: BOOST CONVERTER REGULATED (5.0V)',
+      'STAGE 05: BATTERY RESERVOIR CHARGING',
+      'STAGE 06: LED OUTPUT ARRAY ILLUMINATED'
+    ];
+    let activePipeIdx = 0;
+    let surgeTimer = null;
+
+    const activatePipeStage = (idx) => {
+      activePipeIdx = idx;
+      flowNodes.forEach((n, i) => n.classList.toggle('is-lit', i === idx));
+      if (cs3dPipelineStatus) {
+        cs3dPipelineStatus.textContent = stageLabels[idx] || 'ACTIVE SURGE';
+      }
+    };
+
+    const runSurgeFrom = (startIdx) => {
+      clearInterval(surgeTimer);
+      let idx = startIdx;
+      activatePipeStage(idx);
+      surgeTimer = setInterval(() => {
+        idx += 1;
+        if (idx >= flowNodes.length) {
+          clearInterval(surgeTimer);
+          return;
+        }
+        activatePipeStage(idx);
+      }, 260);
+    };
+
+    flowNodes.forEach((node, i) => {
+      node.addEventListener('click', () => runSurgeFrom(i));
+    });
+
+    if (!prefersReduced) {
+      setInterval(() => {
+        if (!document.hidden) {
+          activePipeIdx = (activePipeIdx + 1) % flowNodes.length;
+          activatePipeStage(activePipeIdx);
+        }
+      }, 1500);
+    }
+  }
+});

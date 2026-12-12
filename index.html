@@ -1083,60 +1083,159 @@
         <div class="brass-rule"></div>
       </div>
 
-      <!-- PRIMARY CASE FILE: FOOTSTEP POWER HARVESTING -->
-      <article class="case-file-dossier">
-        <div class="case-header-strip">
-          <div class="case-index">CASE FILE N° 01 // ENERGY HARVESTING</div>
-          <div class="case-classification">STATUS: PROTOTYPE TESTED &amp; DEMONSTRATED</div>
+      <!-- 3D VOLUMETRIC CIRCUIT SPACE STAGE -->
+      <div class="eng-3d-space-shell" id="eng3dSpaceStage">
+        <canvas class="eng-space-canvas" id="engSpaceCanvas" aria-hidden="true"></canvas>
+
+        <!-- 3D Perspective Infinite Copper-Gold PCB Grids -->
+        <div class="eng-horizon-grid grid-floor" aria-hidden="true"></div>
+        <div class="eng-horizon-grid grid-ceiling" aria-hidden="true"></div>
+
+        <!-- 3D Ambient Gyroscope & Core Energy Halo -->
+        <div class="eng-gyro-halo" aria-hidden="true">
+          <div class="eng-gyro-ring ring-outer"></div>
+          <div class="eng-gyro-ring ring-inner"></div>
+          <div class="eng-core-orb"></div>
         </div>
 
-        <div class="case-grid">
-          <div class="case-media-frame">
-            <img src="assets/Footstep.jpeg" alt="Footstep Power Harvesting System Prototype" class="case-main-photo" loading="lazy" decoding="async" />
-            <div class="case-photo-overlay">
-              <span class="overlay-badge">PHYSICAL PIEZOELECTRIC HARVESTER</span>
+        <!-- TOP 3D HUD TELEMETRY -->
+        <div class="eng-space-hud">
+          <span class="eng-hud-badge"><i class="eng-live-dot"></i> 3D CIRCUIT BENCH // LIVE ENERGY BUS</span>
+          <span class="eng-hud-hint">MOVE POINTER TO TILT 3D STAGE &bull; CLICK PAD OR FLIP SCHEMATIC</span>
+        </div>
+
+        <!-- PRIMARY CASE FILE: 3D MULTI-PLANE HARDWARE CHASSIS -->
+        <article class="case-file-dossier eng-3d-chassis" id="eng3dChassis">
+          <div class="eng-chassis-glow" aria-hidden="true"></div>
+          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+
+          <div class="case-header-strip eng-3d-strip">
+            <div class="case-index">CASE FILE N° 01 // ENERGY HARVESTING</div>
+            <div class="case-classification eng-live-telemetry" id="engLiveStatusPill">
+              <span class="eng-pulse-led"></span>
+              <span id="engVoltageReadout">STATUS: HARVESTING · 18.4V PEAK</span>
             </div>
           </div>
 
-          <div class="case-details">
-            <p class="case-category-label">CLEAN TECH // PIEZOELECTRIC TRANSDUCERS</p>
-            <h3 class="case-heading">Footstep Power Harvesting System</h3>
-            <p class="case-summary">
-              Engineered and demonstrated a functional piezoelectric-based energy harvesting system capable of capturing ambient mechanical strain from human footsteps, rectifying high-impedance AC impulses, and storing power in regulated storage modules for off-grid sensory applications.
-            </p>
+          <div class="case-grid eng-3d-grid">
+            <!-- LEFT COLUMN: 3D MULTI-LAYER HARDWARE SPECIMEN + LIVE OSCILLOSCOPE -->
+            <div class="eng-3d-left-col">
+              <div class="eng-specimen-perspective">
+                <div class="eng-specimen-card-3d" id="engSpecimenCard3d">
+                  <!-- FRONT FACE: PHYSICAL PROTOTYPE IN 3D -->
+                  <div class="eng-specimen-face eng-face-front">
+                    <div class="case-media-frame eng-3d-media-frame">
+                      <img src="assets/Footstep.jpeg" alt="Footstep Power Harvesting System Prototype" class="case-main-photo" loading="lazy" decoding="async" />
+                      <div class="eng-scan-beam" aria-hidden="true"></div>
+                      <div class="eng-shockwave-layer" id="engShockwaveLayer" aria-hidden="true">
+                        <span class="eng-ring-wave"></span>
+                        <span class="eng-ring-wave delay-1"></span>
+                      </div>
+                      <div class="eng-corner-brackets" aria-hidden="true">
+                        <span class="eb-tl"></span><span class="eb-tr"></span>
+                        <span class="eb-bl"></span><span class="eb-br"></span>
+                      </div>
+                    </div>
+                    <div class="case-photo-overlay eng-3d-photo-badge">
+                      <span class="overlay-badge">PHYSICAL PIEZOELECTRIC HARVESTER</span>
+                    </div>
+                    <div class="eng-3d-array-chip" aria-hidden="true">40&times; PIEZO ARRAY</div>
+                  </div>
 
-            <div class="case-spec-list">
-              <div class="spec-row">
-                <span class="spec-title">PRIMARY DISCIPLINE:</span>
-                <span class="spec-desc">Transducer Interfacing &amp; Power Conditioning</span>
+                  <!-- BACK FACE: 3D CIRCUIT SCHEMATIC BLUEPRINT -->
+                  <div class="eng-specimen-face eng-face-back">
+                    <div class="case-media-frame eng-3d-media-frame eng-blueprint-frame">
+                      <img src="assets/Piezo Circuit Diagram.png" alt="Piezoelectric Conditioning Circuit Diagram" class="case-main-photo eng-schematic-photo" loading="lazy" decoding="async" />
+                    </div>
+                    <div class="case-photo-overlay eng-3d-photo-badge">
+                      <span class="overlay-badge">CIRCUIT SCHEMATIC // CONDITIONER</span>
+                    </div>
+                    <div class="eng-3d-array-chip">5.0V REGULATED DC</div>
+                  </div>
+                </div>
               </div>
-              <div class="spec-row">
-                <span class="spec-title">COORDINATION:</span>
-                <span class="spec-desc">End-to-end prototyping, system design &amp; testing</span>
+
+              <!-- 3D HARDWARE CONTROLS & LIVE PIEZO IMPULSE OSCILLOSCOPE -->
+              <div class="eng-telemetry-dock" id="engTelemetryDock">
+                <div class="eng-dock-actions">
+                  <button type="button" class="eng-3d-control-btn" id="engFlipSpecimenBtn" aria-pressed="false">
+                    <span>↻</span> <span id="engFlipBtnLabel">3D FLIP TO SCHEMATIC</span>
+                  </button>
+                  <button type="button" class="eng-3d-control-btn is-pulse-btn" id="engTriggerPulseBtn">
+                    <span>⚡</span> <span>SIMULATE STEP PULSE</span>
+                  </button>
+                  <button type="button" class="eng-3d-control-btn" id="engEnlargeSpecimenBtn" title="Open Fullscreen Image">
+                    <span>🔍</span> <span>ZOOM</span>
+                  </button>
+                </div>
+
+                <div class="eng-osc-box">
+                  <div class="eng-osc-header">
+                    <span>PIEZO TRANSDUCER WAVEFORM</span>
+                    <span class="eng-osc-freq" id="engOscPeakText">V<sub>PK</sub>: 18.4V &rarr; 5.0V DC</span>
+                  </div>
+                  <canvas id="engOscCanvas" class="eng-osc-canvas" width="420" height="48"></canvas>
+                </div>
+
+                <!-- MINI 3D ANIMATED ENERGY PIPELINE -->
+                <div class="eng-mini-bus" id="engMiniBus" aria-label="Energy conversion stages">
+                  <div class="eng-bus-node active" data-stage="0"><span>PIEZO 40&times;</span></div>
+                  <div class="eng-bus-wire"><i class="eng-bus-packet"></i></div>
+                  <div class="eng-bus-node" data-stage="1"><span>BRIDGE</span></div>
+                  <div class="eng-bus-wire"><i class="eng-bus-packet p2"></i></div>
+                  <div class="eng-bus-node" data-stage="2"><span>BOOST DC</span></div>
+                  <div class="eng-bus-wire"><i class="eng-bus-packet p3"></i></div>
+                  <div class="eng-bus-node" data-stage="3"><span>BATTERY</span></div>
+                  <div class="eng-bus-wire"><i class="eng-bus-packet p4"></i></div>
+                  <div class="eng-bus-node" data-stage="4"><span>LED LOAD</span></div>
+                </div>
               </div>
             </div>
 
-            <div class="case-evidence-links">
-              <a href="assets/Footstep Power harvesting System.pdf" target="_blank" class="evidence-pill" rel="noreferrer">
-                <span>📄 Presentation Slide (PDF)</span>
-              </a>
-              <a href="javascript:void(0)" onclick="openImage('assets/Piezo Circuit Diagram.png')" class="evidence-pill">
-                <span>⚡ Circuit Blueprint</span>
-              </a>
-              <a href="teammates.html" class="evidence-pill">
-                <span>👥 Engineering Team</span>
-              </a>
-            </div>
+            <!-- RIGHT COLUMN: 3D FLOATING DOSSIER CONSOLE -->
+            <div class="case-details eng-3d-details">
+              <p class="case-category-label eng-z-1">CLEAN TECH // PIEZOELECTRIC TRANSDUCERS</p>
+              <h3 class="case-heading eng-z-2">Footstep Power Harvesting System</h3>
+              <p class="case-summary eng-z-1">
+                Engineered and demonstrated a functional piezoelectric-based energy harvesting system capable of capturing ambient mechanical strain from human footsteps, rectifying high-impedance AC impulses, and storing power in regulated storage modules for off-grid sensory applications.
+              </p>
 
-            <div class="case-cta-wrap">
-              <a href="case-study.html" class="archive-btn primary-brass">
-                <span>INSPECT FULL PROJECT STORY</span>
-                <span>→</span>
-              </a>
+              <div class="case-spec-list eng-3d-specs">
+                <div class="spec-row eng-spec-card">
+                  <span class="spec-title">PRIMARY DISCIPLINE:</span>
+                  <span class="spec-desc">Transducer Interfacing &amp; Power Conditioning</span>
+                </div>
+                <div class="spec-row eng-spec-card">
+                  <span class="spec-title">COORDINATION:</span>
+                  <span class="spec-desc">End-to-end prototyping, system design &amp; testing</span>
+                </div>
+              </div>
+
+              <div class="case-evidence-links eng-3d-links">
+                <a href="assets/Footstep Power harvesting System.pdf" target="_blank" class="evidence-pill eng-3d-key" rel="noreferrer">
+                  <span>📄 Presentation Slide (PDF)</span>
+                </a>
+                <a href="javascript:void(0)" onclick="openImage('assets/Piezo Circuit Diagram.png')" class="evidence-pill eng-3d-key">
+                  <span>⚡ Circuit Blueprint</span>
+                </a>
+                <a href="teammates.html" class="evidence-pill eng-3d-key">
+                  <span>👥 Engineering Team</span>
+                </a>
+              </div>
+
+              <div class="case-cta-wrap eng-3d-cta-wrap">
+                <a href="case-study.html" class="archive-btn primary-brass eng-3d-portal-btn">
+                  <span>ENTER 3D PROJECT WORLD</span>
+                  <span>→</span>
+                </a>
+              </div>
             </div>
           </div>
-        </div>
-      </article>
+        </article>
+      </div>
     </section>
 
 <section class="archive-chapter bizcomp-chapter" id="bizcomp-slides">

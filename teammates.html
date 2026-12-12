@@ -4,69 +4,110 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
-  <title>Engineering Team — Footstep Power Harvesting — Soumic Paul</title>
+  <title>3D Engineering Team — Footstep Power Harvesting — Soumic Paul</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Manrope:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body class="shelby-archive teammates-page">
+<body class="shelby-archive teammates-page cs3d-world-body">
   <div class="film-grain" aria-hidden="true"></div>
   <canvas id="ambient-smoke" class="ambient-smoke" aria-hidden="true"></canvas>
+  <canvas id="cinematicSparksCanvas" class="cinematic-sparks-canvas" aria-hidden="true"></canvas>
 
-  <div class="cs-page-wrapper">
-    <div class="teammates-header">
-      <div class="chapter-badge">CASE FILE N° 01 // ENGINEERING COLLABORATORS</div>
+  <!-- 3D CIRCUIT SPACE BACKDROP -->
+  <div class="cs3d-universe-backdrop" aria-hidden="true">
+    <canvas id="cs3dWorldCanvas" class="cs3d-world-canvas"></canvas>
+    <div class="cs3d-infinite-grid grid-floor"></div>
+    <div class="cs3d-infinite-grid grid-ceiling"></div>
+    <div class="cs3d-ambient-core"></div>
+  </div>
+
+  <div class="cs-page-wrapper cs3d-world-stage">
+    <div class="teammates-header cs3d-tm-header">
+      <div class="chapter-badge">CASE FILE N° 01 // 3D ENGINEERING COLLABORATORS</div>
       <h1 class="section-title">The Engineering <em>Team</em></h1>
       <p class="section-subtitle">Collaborators on the Footstep Power Harvesting Prototype</p>
       <div class="brass-rule" style="margin-bottom: 32px;"></div>
-      <a href="index.html#engineering" class="archive-btn secondary-charcoal"><span>←</span> RETURN TO PORTFOLIO</a>
+      <div class="cs3d-tm-nav-row">
+        <a href="index.html#engineering" class="archive-btn secondary-charcoal"><span>←</span> RETURN TO PORTFOLIO</a>
+        <a href="case-study.html" class="archive-btn primary-brass eng-3d-portal-btn"><span>ENTER 3D PROJECT WORLD</span><span>→</span></a>
+      </div>
     </div>
 
-    <div class="teammates-grid">
+    <div class="teammates-grid cs3d-tm-grid">
       <!-- Shakir Farhan -->
-      <div class="teammate-card">
-        <div class="teammate-photo-wrap">
-          <img src="assets/Shakir.jpg" alt="Shakir Farhan" class="teammate-photo" loading="lazy" decoding="async" />
-        </div>
-        <h3 class="teammate-name">Shakir Farhan</h3>
-        <p class="teammate-role">Hardware Fabrication &amp; Wiring</p>
+      <div class="cs3d-tm-bob-slot">
+        <article class="teammate-card cs3d-tm-card" data-tilt-3d>
+          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+          <div class="tm-3d-index">UNIT // 01</div>
+          <div class="teammate-photo-wrap cs3d-tm-avatar">
+            <div class="tm-orbit-ring" aria-hidden="true"></div>
+            <img src="assets/Shakir.jpg" alt="Shakir Farhan" class="teammate-photo" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="teammate-name">Shakir Farhan</h3>
+          <p class="teammate-role">Hardware Fabrication &amp; Wiring</p>
+        </article>
       </div>
 
       <!-- Shafin Bin Mahbub -->
-      <div class="teammate-card">
-        <div class="teammate-photo-wrap">
-          <img src="assets/Shafin.jpeg" alt="Shafin Bin Mahbub" class="teammate-photo" loading="lazy" decoding="async" />
-        </div>
-        <h3 class="teammate-name">Shafin Bin Mahbub</h3>
-        <p class="teammate-role">Simulation &amp; Circuit Modeling</p>
+      <div class="cs3d-tm-bob-slot">
+        <article class="teammate-card cs3d-tm-card" data-tilt-3d>
+          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+          <div class="tm-3d-index">UNIT // 02</div>
+          <div class="teammate-photo-wrap cs3d-tm-avatar">
+            <div class="tm-orbit-ring" aria-hidden="true"></div>
+            <img src="assets/Shafin.jpeg" alt="Shafin Bin Mahbub" class="teammate-photo" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="teammate-name">Shafin Bin Mahbub</h3>
+          <p class="teammate-role">Simulation &amp; Circuit Modeling</p>
+        </article>
       </div>
 
       <!-- Rifat Habib -->
-      <div class="teammate-card">
-        <div class="teammate-photo-wrap">
-          <img src="assets/RIfat%20Habib.jpeg" alt="Rifat Habib" class="teammate-photo" loading="lazy" decoding="async" />
-        </div>
-        <h3 class="teammate-name">Rifat Habib</h3>
-        <p class="teammate-role">Logistics &amp; Demonstration Bench</p>
+      <div class="cs3d-tm-bob-slot">
+        <article class="teammate-card cs3d-tm-card" data-tilt-3d>
+          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+          <div class="tm-3d-index">UNIT // 03</div>
+          <div class="teammate-photo-wrap cs3d-tm-avatar">
+            <div class="tm-orbit-ring" aria-hidden="true"></div>
+            <img src="assets/RIfat%20Habib.jpeg" alt="Rifat Habib" class="teammate-photo" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="teammate-name">Rifat Habib</h3>
+          <p class="teammate-role">Logistics &amp; Demonstration Bench</p>
+        </article>
       </div>
 
       <!-- Tasmiah Jannat -->
-      <div class="teammate-card">
-        <div class="teammate-photo-wrap">
-          <img src="assets/Tasmiah.jpeg" alt="Tasmiah Jannat" class="teammate-photo" loading="lazy" decoding="async" />
-        </div>
-        <h3 class="teammate-name">Tasmiah Jannat</h3>
-        <p class="teammate-role">Presentation &amp; Technical Documentation</p>
+      <div class="cs3d-tm-bob-slot">
+        <article class="teammate-card cs3d-tm-card" data-tilt-3d>
+          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
+          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+          <div class="tm-3d-index">UNIT // 04</div>
+          <div class="teammate-photo-wrap cs3d-tm-avatar">
+            <div class="tm-orbit-ring" aria-hidden="true"></div>
+            <img src="assets/Tasmiah.jpeg" alt="Tasmiah Jannat" class="teammate-photo" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="teammate-name">Tasmiah Jannat</h3>
+          <p class="teammate-role">Presentation &amp; Technical Documentation</p>
+        </article>
       </div>
-    </div>
-
-    <div style="text-align: center; margin-top: 56px;">
-      <a href="case-study.html" class="archive-btn primary-brass">
-        <span>INSPECT PROJECT CASE STUDY</span>
-        <span>→</span>
-      </a>
     </div>
   </div>
 
