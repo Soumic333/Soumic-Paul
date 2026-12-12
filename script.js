@@ -2804,6 +2804,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let oscAmp = 0.28;
     let oscPhase = 0;
     let lastAutoPulse = 0;
+    let engScrollBoost = 0;
+    let engLastScrollY = window.scrollY;
+
+    window.addEventListener('scroll', () => {
+      const dy = Math.abs(window.scrollY - engLastScrollY);
+      engLastScrollY = window.scrollY;
+      engScrollBoost = Math.min(0.02, dy * 0.00045);
+    }, { passive: true });
 
     // 3D Star/Electron Circuit Backdrop Canvas
     const engCtx = engSpaceCanvas ? engSpaceCanvas.getContext('2d') : null;
@@ -2942,10 +2950,12 @@ document.addEventListener('DOMContentLoaded', () => {
         engCtx.clearRect(0, 0, w, h);
         const cx = w * 0.5 + pointerNormX * 28;
         const cy = h * 0.5 + pointerNormY * 20;
+        const speed = 0.0038 + engScrollBoost;
+        engScrollBoost *= 0.9;
 
         for (let i = 0; i < engParticles.length; i++) {
           const p = engParticles[i];
-          p.z -= 0.0038;
+          p.z -= speed;
           if (p.z <= 0.05) {
             p.z = 1;
             p.x = (Math.random() - 0.5) * 2;
@@ -3784,11 +3794,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const flowNodes = Array.from(cs3dFlowDiagram.querySelectorAll('.cs3d-flow-node'));
     const stageLabels = [
       'STAGE 01: FOOTSTEP KINETIC IMPACT',
-      'STAGE 02: 40x PIEZO AC GENERATION (18.4V)',
+      'STAGE 02: 40x PIEZO AC GENERATION (0.1 mV / STEP)',
       'STAGE 03: FULL-BRIDGE RECTIFICATION & FILTER',
       'STAGE 04: BOOST CONVERTER REGULATED (5.0V)',
       'STAGE 05: BATTERY RESERVOIR CHARGING',
-      'STAGE 06: LED OUTPUT ARRAY ILLUMINATED'
+      'STAGE 06: 5W BULB & LED ARRAY ILLUMINATED'
     ];
     let activePipeIdx = 0;
     let surgeTimer = null;
@@ -3827,5 +3837,81 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }, 1500);
     }
+  }
+
+  /* ---------------------------------------------------------
+     16G. MAIN PORTFOLIO 3D PERSPECTIVE SCROLL-REVEAL ANIMATION
+     --------------------------------------------------------- */
+  const homeChapter = document.getElementById('home');
+  const isInner3dPage = document.getElementById('cs3dWorldStage');
+
+  if (homeChapter && !isInner3dPage && !prefersReduced && 'IntersectionObserver' in window) {
+    const mainRevealSelectors = [
+      '.archive-chapter:not(#home) > .section-heading-centered',
+      '.about-3d-theater',
+      '.archival-stats',
+      '#gazetteWrapper',
+      '#projects .case-file-dossier',
+      '.reels-vault-stage',
+      '#eng3dSpaceStage',
+      '#bizcompSpaceStage',
+      '#bizcompActiveTelemetry',
+      '#parchmentScrollStage',
+      '.clapper-production-stage',
+      '.art-diary-stage',
+      '.cinema-theatre-environment',
+      '.contact-dossier-inner'
+    ];
+
+    const mainScrollTargets = [];
+    mainRevealSelectors.forEach((sel) => {
+      document.querySelectorAll(sel).forEach((el) => {
+        if (!mainScrollTargets.includes(el)) mainScrollTargets.push(el);
+      });
+    });
+
+    const settleNode = (el) => {
+      el.classList.remove('is-pending-3d');
+      el.classList.add('is-in-3d');
+      setTimeout(() => {
+        el.classList.add('is-settled-3d');
+      }, 800);
+    };
+
+    mainScrollTargets.forEach((el) => {
+      el.classList.add('main3d-scroll-node');
+      const rect = el.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.94) {
+        el.classList.add('is-pending-3d');
+      } else {
+        el.classList.add('is-settled-3d');
+      }
+    });
+
+    const mainObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          settleNode(entry.target);
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.04, rootMargin: '0px 0px -4% 0px' });
+
+    mainScrollTargets.forEach((el) => {
+      if (el.classList.contains('is-pending-3d')) {
+        mainObserver.observe(el);
+      }
+    });
+
+    // Immediately settle target section's nodes when user jumps via nav links
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', () => {
+        const href = anchor.getAttribute('href');
+        if (!href || href === '#') return;
+        const sec = document.querySelector(href);
+        if (!sec) return;
+        sec.querySelectorAll('.main3d-scroll-node.is-pending-3d').forEach(settleNode);
+      });
+    });
   }
 });

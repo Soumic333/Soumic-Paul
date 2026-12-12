@@ -154,13 +154,19 @@
                   <!-- ZONE 1 SILKSCREEN LABEL -->
                   <div class="pcb-zone-tag tag-piezo">40&times; PIEZOELECTRIC ARRAY</div>
 
-                  <!-- ZONE 2: D1-D4 SCHOTTKY DIODES (1N5819) BRIDGE -->
-                  <div class="pcb-comp-group comp-bridge" title="D1-D4: Schottky Diodes (1N5819) Bridge Rectifier">
-                    <div class="diode-3d d1"><span>1N5819</span></div>
-                    <div class="diode-3d d2"><span>1N5819</span></div>
-                    <div class="diode-3d d3"><span>1N5819</span></div>
-                    <div class="diode-3d d4"><span>1N5819</span></div>
-                    <span class="pcb-silkscreen">D1&ndash;D4 (1N5819)</span>
+                  <!-- ZONE 2: PHENOLIC VEROBOARD MULTI-CELL BRIDGE RECTIFIER (1N5819) -->
+                  <div class="pcb-comp-group comp-bridge" title="Bridge Rectification Veroboard: Dual-Row 1N5819 Schottky Diode Bridges">
+                    <div class="vero-bridge-board">
+                      <div class="bridge-cell"><i class="d-n"></i><i class="d-e"></i><i class="d-s"></i><i class="d-w"></i></div>
+                      <div class="bridge-cell"><i class="d-n"></i><i class="d-e"></i><i class="d-s"></i><i class="d-w"></i></div>
+                      <div class="bridge-cell"><i class="d-n"></i><i class="d-e"></i><i class="d-s"></i><i class="d-w"></i></div>
+                      <div class="bridge-cell"><i class="d-n"></i><i class="d-e"></i><i class="d-s"></i><i class="d-w"></i></div>
+                      <div class="bridge-cell"><i class="d-n"></i><i class="d-e"></i><i class="d-s"></i><i class="d-w"></i></div>
+                      <div class="bridge-cell"><i class="d-n"></i><i class="d-e"></i><i class="d-s"></i><i class="d-w"></i></div>
+                      <div class="bridge-cell"><i class="d-n"></i><i class="d-e"></i><i class="d-s"></i><i class="d-w"></i></div>
+                      <div class="bridge-cell"><i class="d-n"></i><i class="d-e"></i><i class="d-s"></i><i class="d-w"></i></div>
+                    </div>
+                    <span class="pcb-silkscreen">BRIDGE RECTIFIER (1N5819)</span>
                   </div>
 
                   <!-- C1: 4700 uF 25V ELECTROLYTIC CAPACITOR -->
@@ -431,12 +437,16 @@
                 <button type="button" class="vm-reset-btn" id="cs3dResetLogBtn" title="Clear lifetime step log">↺ CLEAR</button>
               </div>
 
-              <div class="lt-total-box">
-                <span class="lt-total-label">CUMULATIVE VOLTAGE GENERATED</span>
-                <div class="lt-total-num" id="lifetimeTotalMv">0.0 mV</div>
-                <div class="lt-sub-stats">
-                  <span>STEPS: <strong id="lifetimeStepCount">0</strong></span>
-                  <span>VOLTS: <strong id="lifetimeTotalVolts">0.0000 V</strong></span>
+              <div class="lt-dual-oled-row">
+                <div class="lt-oled-cell">
+                  <span class="lt-total-label">VOLTAGE GENERATED</span>
+                  <div class="lt-big-num" id="lifetimeTotalMv">0.0 mV</div>
+                  <span class="lt-sub-meta" id="lifetimeTotalVolts">0.0000 V</span>
+                </div>
+                <div class="lt-oled-cell">
+                  <span class="lt-total-label">TOTAL STEPS</span>
+                  <div class="lt-big-num is-steps" id="lifetimeStepCount">0</div>
+                  <span class="lt-sub-meta">+0.1 mV / STEP</span>
                 </div>
               </div>
 

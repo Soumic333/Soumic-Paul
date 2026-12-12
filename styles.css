@@ -8750,6 +8750,93 @@ body.shelby-archive {
   box-shadow: 0 9px 0 #6D4E1A, 0 22px 42px rgba(212, 175, 55, 0.28);
 }
 
+/* Eye-Catching 3D Footstep World Portal Invitation on Main Portfolio */
+.eng-footstep-portal-wrap {
+  width: 100%;
+}
+
+.eng-footstep-invite-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+  border-radius: 5px;
+  text-decoration: none;
+  background: linear-gradient(145deg, rgba(28, 22, 12, 0.96) 0%, rgba(12, 10, 8, 0.98) 100%);
+  border: 1px solid rgba(255, 215, 0, 0.55);
+  border-top: 2px solid #FFD700;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78), 0 0 24px rgba(212, 175, 55, 0.14);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.eng-footstep-invite-card:hover {
+  transform: translateY(-3px) translateZ(8px);
+  border-color: #FFF2C2;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.88), 0 0 34px rgba(255, 215, 0, 0.26);
+}
+
+.portal-invite-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.portal-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: #FFE89A;
+}
+
+.portal-sub-specs {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: rgba(235, 224, 198, 0.78);
+}
+
+.eng-footstep-cta {
+  flex-shrink: 0;
+}
+
+.cta-arrow-pulse {
+  display: inline-block;
+  animation: ctaArrowNudge 1.5s ease-in-out infinite;
+}
+
+@keyframes ctaArrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+/* Main Portfolio 3D Scroll Reveal (matching 3D World entrance) */
+.main3d-scroll-node {
+  transition: opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1), transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.main3d-scroll-node.is-pending-3d {
+  opacity: 0;
+  transform: perspective(1400px) translate3d(0, 44px, -95px) rotateX(10deg);
+}
+
+.main3d-scroll-node.is-in-3d {
+  opacity: 1;
+  transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0deg);
+}
+
+.main3d-scroll-node.is-settled-3d {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
 /* =========================================================
    INNER 3D ENGINEERING WORLD (case-study.html & teammates.html)
    ========================================================= */
@@ -9295,37 +9382,79 @@ body.shelby-archive {
   transform: translateZ(2px);
 }
 
-/* D1-D4 Schottky Bridge (1N5819) */
+/* Phenolic Veroboard Multi-Cell Bridge Rectifier (1N5819, matching hardware photo) */
 .comp-bridge {
-  left: 232px;
-  top: 56px;
-  width: 66px;
-  height: 98px;
+  left: 226px;
+  top: 44px;
+  width: 78px;
+  height: 112px;
 }
 
-.diode-3d {
-  position: absolute;
-  width: 28px;
-  height: 11px;
-  background: linear-gradient(90deg, #121212 0%, #121212 72%, #D4D4D8 72%, #D4D4D8 90%, #121212 90%);
-  border: 1px solid rgba(212, 175, 55, 0.55);
+.vero-bridge-board {
+  position: relative;
+  width: 100%;
+  height: 94px;
+  padding: 7px 6px;
+  background-color: #6B4423;
+  background-image: radial-gradient(rgba(235, 195, 130, 0.42) 0.9px, transparent 0.9px);
+  background-size: 6px 6px;
+  border: 1.5px solid #B88A4A;
+  border-radius: 3px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 5px 4px;
+  transform-style: preserve-3d;
+  transform: translateZ(9px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.75);
+}
+
+.bridge-cell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(255, 224, 130, 0.25);
   border-radius: 2px;
   transform-style: preserve-3d;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.diode-3d span {
-  font-family: var(--font-mono);
-  font-size: 5.5px;
-  color: #FFE89A;
+.bridge-cell i {
+  position: absolute;
+  background: #141414;
+  border: 0.5px solid rgba(212, 175, 55, 0.5);
 }
 
-.diode-3d.d1 { left: 4px; top: 18px; transform: translateZ(10px) rotateZ(-36deg); }
-.diode-3d.d2 { right: 4px; top: 18px; transform: translateZ(10px) rotateZ(36deg); }
-.diode-3d.d3 { left: 4px; bottom: 26px; transform: translateZ(10px) rotateZ(36deg); }
-.diode-3d.d4 { right: 4px; bottom: 26px; transform: translateZ(10px) rotateZ(-36deg); }
+.bridge-cell i.d-n {
+  top: 1px;
+  left: 3px;
+  right: 3px;
+  height: 3.5px;
+  background: linear-gradient(90deg, #141414 0%, #141414 70%, #E5E7EB 70%, #E5E7EB 88%, #141414 88%);
+}
+
+.bridge-cell i.d-s {
+  bottom: 1px;
+  left: 3px;
+  right: 3px;
+  height: 3.5px;
+  background: linear-gradient(90deg, #141414 0%, #141414 14%, #E5E7EB 14%, #E5E7EB 32%, #141414 32%);
+}
+
+.bridge-cell i.d-w {
+  left: 1px;
+  top: 5px;
+  bottom: 5px;
+  width: 3.5px;
+  background: linear-gradient(180deg, #141414 0%, #141414 68%, #E5E7EB 68%, #E5E7EB 88%, #141414 88%);
+}
+
+.bridge-cell i.d-e {
+  right: 1px;
+  top: 5px;
+  bottom: 5px;
+  width: 3.5px;
+  background: linear-gradient(180deg, #141414 0%, #141414 14%, #E5E7EB 14%, #E5E7EB 34%, #141414 34%);
+}
 
 .comp-bridge .pcb-silkscreen {
   position: absolute;
@@ -10363,43 +10492,48 @@ body.shelby-archive {
   color: #FFE89A;
 }
 
-.lt-total-box {
+.lt-dual-oled-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.lt-oled-cell {
   background: #060504;
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 3px;
-  padding: 8px 10px;
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-top: 1.5px solid rgba(255, 215, 0, 0.65);
+  border-radius: 4px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .lt-total-label {
   display: block;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 8px;
   letter-spacing: 0.14em;
   color: rgba(235, 224, 198, 0.68);
-  margin-bottom: 2px;
 }
 
-.lt-total-num {
+.lt-big-num {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: clamp(24px, 2.5vw, 31px);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.08;
   color: #FFD700;
 }
 
-.lt-sub-stats {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
-  color: rgba(235, 224, 198, 0.78);
+.lt-big-num.is-steps {
+  color: #FFF6D6;
 }
 
-.lt-sub-stats strong {
-  color: #FFE89A;
+.lt-sub-meta {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(212, 175, 55, 0.85);
 }
 
 .lt-log-wrap {
@@ -11290,7 +11424,8 @@ body.shelby-archive {
   .rig-step-plate.plate-landscape .plate-face-top,
   .cs3d-metric-chip,
   .cs3d-voltmeter-card,
-  .cs3d-lifetime-card {
+  .cs3d-lifetime-card,
+  .eng-footstep-invite-card {
     box-shadow: none !important;
   }
   .bulb-halo-aura {
@@ -11340,8 +11475,13 @@ body.shelby-archive {
   .plate-laser-sweep,
   .piezo-disc-3d,
   .rig-step-plate.plate-landscape,
-  .attract-ring {
+  .attract-ring,
+  .cta-arrow-pulse {
     animation: none !important;
+  }
+  .main3d-scroll-node.is-pending-3d {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
