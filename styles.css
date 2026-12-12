@@ -4857,14 +4857,52 @@ body.shelby-archive {
 }
 
 @media (max-width: 900px) {
-  /* GEMINI.md: Disable or simplify heavy blur, backdrop-filter, and box-shadow on mobile */
+  /* GEMINI.md: Keep heavy blur/backdrop-filter off on mobile while keeping warm top studio lighting bright */
   .film-grain,
   .ambient-smoke,
-  .ambient-glow,
-  .gaslight-lantern,
-  .portrait-halo-light,
   .void-cursor-aura {
     display: none !important;
+  }
+
+  .ambient-glow,
+  .gaslight-lantern,
+  .portrait-halo-light {
+    filter: none !important;
+    display: block !important;
+  }
+
+  .ambient-glow {
+    opacity: 0.24;
+  }
+
+  .gaslight-lantern {
+    opacity: 0.85;
+    top: 8%;
+    width: 170px;
+    height: 170px;
+  }
+
+  .cinema-vignette {
+    opacity: 0.24;
+  }
+
+  .nav-container {
+    padding: 9px 14px;
+    gap: 10px;
+  }
+
+  .brand-crest {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .brand-title {
+    font-size: 13px;
+  }
+
+  .brand-sub {
+    font-size: 8px;
   }
 
   .nav-wrap,
@@ -4951,73 +4989,150 @@ body.shelby-archive {
   }
 
   .archive-main {
-    padding: 76px 12px 38px;
+    padding: 52px 10px 30px;
   }
 
   .archive-chapter {
-    padding: 30px 14px;
-    margin-bottom: 40px;
+    padding: 26px 14px;
+    margin-bottom: 32px;
     overflow-x: clip;
   }
 
   .section-heading-centered {
-    margin: 0 auto 32px;
+    margin: 0 auto 28px;
   }
 
   .section-title {
-    font-size: clamp(24px, 6.8vw, 34px);
+    font-size: clamp(23px, 6.4vw, 33px);
   }
 
   .poster-hero {
-    padding: 28px 12px 34px;
+    padding: 6px 10px 18px;
+    margin-bottom: 18px;
     min-height: auto;
+    background: radial-gradient(ellipse at 50% 34%, #362814 0%, #1F180D 58%, #14100A 100%);
+  }
+
+  .hero-railway-svg {
+    opacity: 0.78;
+    filter: brightness(1.16) contrast(1.04);
+  }
+
+  .hero-marquee-wall {
+    top: 8%;
+    opacity: 0.30;
   }
 
   .marquee-text-chunk {
-    font-size: clamp(46px, 12.5vw, 96px);
-    padding-right: 26px;
+    font-size: clamp(42px, 11.8vw, 88px);
+    padding-right: 22px;
+  }
+
+  .film-logline-box {
+    margin-bottom: 12px;
   }
 
   .film-logline-quote {
-    font-size: clamp(20px, 5.4vw, 28px);
+    font-size: clamp(16.5px, 4.4vw, 24px);
+    line-height: 1.22;
+    margin-bottom: 6px;
+  }
+
+  .film-synopsis-text {
+    font-size: 12.5px;
+    line-height: 1.46;
   }
 
   .hero-poster-img {
-    max-width: min(290px, 62vw);
+    max-width: min(215px, 46vw);
     height: auto;
   }
 
   .poster-main-title {
-    font-size: clamp(36px, 8.5vw, 56px);
+    font-size: clamp(32px, 8vw, 52px);
   }
 
   .poster-motto-text {
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .filmography-slate-header {
     flex-direction: column;
-    gap: 8px;
+    gap: 5px;
     text-align: center;
-    padding: 10px 14px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
   }
 
   .slate-meta-left {
     flex-wrap: wrap;
     justify-content: center;
+    font-size: 9.5px;
+    gap: 6px;
   }
 
   .slate-meta-right {
     justify-content: center;
   }
 
+  .slate-format-pill,
+  .slate-fps-pill {
+    font-size: 8.5px;
+    padding: 2px 6px;
+  }
+
+  .filmography-actions {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+
+  .film-cta-primary,
+  .film-cta-secondary {
+    width: auto !important;
+    flex: 1 1 135px;
+    max-width: 196px;
+    padding: 9px 12px;
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    justify-content: center;
+  }
+
+  .theatrical-billing-block {
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+
   .billing-grid {
-    flex-direction: column;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 10px;
+    text-align: center;
   }
 
   .billing-divider {
     display: none;
+  }
+
+  .billing-role {
+    font-size: 7.5px;
+  }
+
+  .billing-name {
+    font-size: 10.5px;
+  }
+
+  .film-timecode-prompt {
+    margin-top: 6px;
+    font-size: 9.5px;
+  }
+
+  .vintage-ticker.golden-film-ticker {
+    padding: 10px 0;
+    margin-bottom: 24px;
   }
 
   .archival-stats {
@@ -5099,27 +5214,16 @@ body.shelby-archive {
 }
 
 @media (max-width: 480px) {
-  .filmography-actions {
-    flex-direction: column;
-    width: 100%;
-  }
-
-  .film-cta-primary,
-  .film-cta-secondary {
-    width: 100%;
-    justify-content: center;
-  }
-
   .theatrical-billing-block {
-    padding: 12px 14px;
+    padding: 8px;
   }
 
   .billing-role {
-    font-size: 8.5px;
+    font-size: 7.5px;
   }
 
   .billing-name {
-    font-size: 12px;
+    font-size: 10px;
   }
 
   .archive-btn {
@@ -5711,29 +5815,31 @@ body.shelby-archive {
 @media (max-width: 850px) {
   /* Keep full PC hero stage props (camera + spinning reels + waving tape + portrait) fitted neatly */
   .hero-cinema-theatre-stage {
-    min-height: clamp(235px, 56vw, 330px);
+    min-height: auto;
+    margin: 0 auto;
+    padding-top: 2px;
     overflow: hidden;
   }
   .hero-waving-film-tape {
-    bottom: 10px;
-    height: clamp(86px, 21vw, 130px);
+    bottom: 8px;
+    height: clamp(78px, 19vw, 118px);
   }
   .hero-moving-camera {
     display: block;
-    left: -6px;
-    bottom: 6px;
-    width: clamp(82px, 21vw, 138px);
-    height: clamp(114px, 29vw, 190px);
-    opacity: 0.92;
+    left: -4px;
+    bottom: 4px;
+    width: clamp(68px, 18.5vw, 120px);
+    height: clamp(94px, 25vw, 165px);
+    opacity: 0.94;
     z-index: 2;
   }
   .hero-moving-reels {
     display: block;
-    right: -6px;
-    bottom: 10px;
-    width: clamp(84px, 22vw, 142px);
-    height: clamp(110px, 28vw, 185px);
-    opacity: 0.92;
+    right: -4px;
+    bottom: 8px;
+    width: clamp(70px, 19vw, 124px);
+    height: clamp(92px, 24vw, 162px);
+    opacity: 0.94;
     z-index: 2;
   }
   .camera-light-beam {
@@ -5743,9 +5849,9 @@ body.shelby-archive {
     z-index: 3;
   }
   .hero-poster-img.grounded-hero-img {
-    max-width: min(260px, 54vw);
-    max-height: clamp(220px, 52vw, 340px);
-    filter: contrast(1.04);
+    max-width: min(210px, 45vw);
+    max-height: clamp(168px, 42vw, 240px);
+    filter: brightness(1.07) contrast(1.03);
   }
 }
 
@@ -8857,9 +8963,17 @@ body.shelby-archive {
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   transform: translateZ(24px);
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
+}
+
+.eng-telemetry-dock .case-spec-list.eng-3d-specs {
+  transform: none;
+  box-shadow: none;
+  background: rgba(20, 16, 11, 0.88);
+  border-color: rgba(212, 175, 55, 0.28);
+  margin: 0;
 }
 
 .eng-dock-actions {
@@ -9537,8 +9651,12 @@ body.shelby-archive {
 .cs3d-harvester-rig.cs3d-landscape-rig {
   position: relative;
   width: 780px;
+  min-width: 780px;
   height: 368px;
+  min-height: 368px;
+  flex-shrink: 0;
   margin-left: 0;
+  transform-origin: center center;
   transform-style: preserve-3d;
   transform: rotateX(48deg) rotateZ(-14deg);
   will-change: transform;
@@ -11742,7 +11860,7 @@ body.shelby-archive {
     height: clamp(210px, 56vw, 260px);
   }
   .cs3d-world-stage {
-    padding: 124px 12px 48px;
+    padding: 96px 12px 48px;
   }
   .cs3d-hero-monolith {
     padding: 20px 14px;
@@ -11751,7 +11869,7 @@ body.shelby-archive {
     padding: 14px 10px;
   }
   .cs3d-rig-viewport.cs3d-landscape-viewport {
-    height: clamp(220px, 60vw, 310px);
+    height: clamp(248px, 66vw, 330px);
   }
   .cs3d-hero-metrics {
     grid-template-columns: 1fr;
@@ -11820,13 +11938,13 @@ body.shelby-archive {
     display: none;
   }
   .cs3d-world-stage {
-    padding-top: 96px;
+    padding-top: 72px;
   }
   .cs3d-proto-card {
     height: 220px;
   }
   .cs3d-rig-viewport.cs3d-landscape-viewport {
-    height: clamp(210px, 58vw, 265px);
+    height: clamp(245px, 66vw, 295px);
   }
 }
 

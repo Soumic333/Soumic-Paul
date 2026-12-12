@@ -3025,9 +3025,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const engShockLayer = document.getElementById('engShockwaveLayer');
   const engVoltageReadout = document.getElementById('engVoltageReadout');
   const engLiveStatusPill = document.getElementById('engLiveStatusPill');
-  const engOscCanvas = document.getElementById('engOscCanvas');
-  const engOscPeakText = document.getElementById('engOscPeakText');
-  const engMiniBus = document.getElementById('engMiniBus');
 
   if (engStage && engChassis) {
     let engPointerActive = false;
@@ -3039,8 +3036,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let pointerNormY = 0;
     let isEngVisible = false;
     let engRafId = null;
-    let oscAmp = 0.28;
-    let oscPhase = 0;
     let lastAutoPulse = 0;
     let engScrollBoost = 0;
     let engLastScrollY = window.scrollY;
@@ -3082,12 +3077,7 @@ document.addEventListener('DOMContentLoaded', () => {
       engResizeTimer = setTimeout(resizeEngCanvas, 150);
     }, { passive: true });
 
-    const oscCtx = engOscCanvas ? engOscCanvas.getContext('2d') : null;
-    const busNodes = engMiniBus ? Array.from(engMiniBus.querySelectorAll('.eng-bus-node')) : [];
-    let busStepTimer = null;
-
     const triggerEngStepImpulse = () => {
-      oscAmp = 1.0;
       if (engShockLayer) {
         engShockLayer.classList.remove('pulse-active');
         void engShockLayer.offsetWidth;
@@ -3096,30 +3086,11 @@ document.addEventListener('DOMContentLoaded', () => {
       engChassis.classList.add('is-pulsing');
       if (engLiveStatusPill) engLiveStatusPill.classList.add('spike');
       if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: STEP IMPULSE · +0.1 mV';
-      if (engOscPeakText) engOscPeakText.textContent = 'STEP OUTPUT: +0.1 mV PEAK';
-
-      // Sequential 5-node current cascade
-      clearInterval(busStepTimer);
-      let step = 0;
-      const highlightStep = (idx) => {
-        busNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
-      };
-      highlightStep(0);
-      busStepTimer = setInterval(() => {
-        step += 1;
-        if (step >= busNodes.length) {
-          clearInterval(busStepTimer);
-          setTimeout(() => highlightStep(0), 320);
-          return;
-        }
-        highlightStep(step);
-      }, 170);
 
       setTimeout(() => {
         engChassis.classList.remove('is-pulsing');
         if (engLiveStatusPill) engLiveStatusPill.classList.remove('spike');
         if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: HARVESTING · 0.1 mV / STEP';
-        if (engOscPeakText) engOscPeakText.textContent = 'STEP OUTPUT: 0.1 mV';
       }, 1250);
     };
 
@@ -3215,37 +3186,6 @@ document.addEventListener('DOMContentLoaded', () => {
           engCtx.arc(px, py, r, 0, Math.PI * 2);
           engCtx.fill();
         }
-      }
-
-      // Draw Live Piezo Waveform
-      if (oscCtx && engOscCanvas) {
-        const ow = engOscCanvas.width;
-        const oh = engOscCanvas.height;
-        const midY = oh * 0.52;
-        oscPhase += 0.16;
-        oscAmp += (0.28 - oscAmp) * 0.032;
-
-        oscCtx.clearRect(0, 0, ow, oh);
-        oscCtx.strokeStyle = 'rgba(212, 175, 55, 0.2)';
-        oscCtx.lineWidth = 1;
-        oscCtx.beginPath();
-        oscCtx.moveTo(0, midY);
-        oscCtx.lineTo(ow, midY);
-        oscCtx.stroke();
-
-        oscCtx.strokeStyle = oscAmp > 0.55 ? '#FFF6D6' : '#D4AF37';
-        oscCtx.lineWidth = 1.8;
-        oscCtx.beginPath();
-        for (let x = 0; x <= ow; x += 3) {
-          const norm = x / ow;
-          const env = Math.sin(norm * Math.PI);
-          const ring = Math.sin(x * 0.095 - oscPhase) * Math.exp(-Math.abs(norm - 0.38) * 3.5);
-          const dcFloor = Math.sin(x * 0.03 + oscPhase * 0.5) * 0.14;
-          const y = midY - (ring * oscAmp * env + dcFloor * 0.35) * (oh * 0.44);
-          if (x === 0) oscCtx.moveTo(x, y);
-          else oscCtx.lineTo(x, y);
-        }
-        oscCtx.stroke();
       }
 
       engRafId = requestAnimationFrame(renderEngLoop);
@@ -3728,12 +3668,18 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('pointercancel', endRigDrag);
 
     let rigVpW = rigViewport.clientWidth || 1000;
+    let rigVpH = rigViewport.clientHeight || 415;
+    const syncRigViewportMetrics = () => {
+      rigVpW = rigViewport.clientWidth || rigVpW;
+      rigVpH = rigViewport.clientHeight || rigVpH;
+    };
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(syncRigViewportMetrics).observe(rigViewport);
+    }
     let rigResizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(rigResizeTimer);
-      rigResizeTimer = setTimeout(() => {
-        rigVpW = rigViewport.clientWidth || 1000;
-      }, 150);
+      rigResizeTimer = setTimeout(syncRigViewportMetrics, 150);
     }, { passive: true });
 
     const animateRig = (ts) => {
@@ -3763,7 +3709,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      const rigScale = Math.min(1.06, Math.max(0.28, (rigVpW - 22) / 810));
+      const widthDenom = rigVpW < 760 ? 940 : 820;
+      const rigScale = Math.min(1.06, Math.max(0.22, Math.min((rigVpW - 14) / widthDenom, (rigVpH - 12) / 375)));
       const floatY = prefersReduced ? 0 : Math.sin(ts * 0.0018) * 4;
       const s = rigScale.toFixed(3);
       rigModel.style.transform = `translateY(${floatY.toFixed(1)}px) scale3d(${s}, ${s}, ${s}) rotateX(${rigRotX.toFixed(2)}deg) rotateZ(${rigRotZ.toFixed(2)}deg)`;
