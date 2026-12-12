@@ -4085,18 +4085,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Arranged bottom-to-top so eating removes peak kernels naturally first
     const KERNEL_LAYOUTS = [
-      { kx: 2, ky: 12, kz: 6, kr: -18 },
-      { kx: 32, ky: 11, kz: 5, kr: 22 },
-      { kx: 17, ky: 13, kz: -4, kr: 8 },
-      { kx: 6, ky: 8, kz: 16, kr: -12 },
-      { kx: 27, ky: 8, kz: 15, kr: 16 },
-      { kx: 16, ky: 10, kz: 18, kr: -6 },
-      { kx: 10, ky: 3, kz: 2, kr: -24 },
-      { kx: 26, ky: 4, kz: 3, kr: 28 },
-      { kx: 18, ky: 2, kz: 12, kr: 10 },
-      { kx: 12, ky: -4, kz: 9, kr: -15 },
-      { kx: 24, ky: -3, kz: 11, kr: 20 },
-      { kx: 18, ky: -8, kz: 14, kr: -4 }
+      { kx: 8, ky: 11, kz: 16, kr: -18 },
+      { kx: 44, ky: 11, kz: 15, kr: 22 },
+      { kx: 26, ky: 12, kz: 8, kr: 8 },
+      { kx: 12, ky: 7, kz: 20, kr: -12 },
+      { kx: 40, ky: 7, kz: 19, kr: 16 },
+      { kx: 26, ky: 8, kz: 22, kr: -6 },
+      { kx: 16, ky: 2, kz: 14, kr: -24 },
+      { kx: 38, ky: 3, kz: 14, kr: 28 },
+      { kx: 26, ky: 1, kz: 18, kr: 10 },
+      { kx: 18, ky: -3, kz: 16, kr: -15 },
+      { kx: 34, ky: -2, kz: 17, kr: 20 },
+      { kx: 26, ky: -6, kz: 20, kr: -4 }
     ];
 
     const BITE_WORDS = ['CRUNCH!', 'BUTTERY!', '+1 POP!', 'DELICIOUS!', 'SHOWTIME!', 'YUM!'];
@@ -4124,21 +4124,18 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="pc3d-tub-wrap">
           <div class="pc3d-pivot">
             <div class="pc3d-floor-shadow"></div>
-            <div class="pc3d-tub">
-              <div class="pc3d-base-cap"></div>
-              <div class="pc3d-wall face-back"></div>
-              <div class="pc3d-wall face-left-b"></div>
-              <div class="pc3d-wall face-right-b"></div>
-              <div class="pc3d-wall face-left-a"></div>
-              <div class="pc3d-wall face-right-a"></div>
-              <div class="pc3d-wall face-front"></div>
-              <div class="pc3d-cavity"></div>
-              <div class="pc3d-crest">
-                <strong>SP</strong>
-                <span>CORN</span>
+            <div class="pc3d-photo-stack">
+              <div class="pc3d-depth-back">
+                <img src="assets/popcorn-bucket-empty.png" class="pc3d-img" alt="" draggable="false" />
               </div>
-              <div class="pc3d-mound"></div>
+              <div class="pc3d-layer-empty">
+                <img src="assets/popcorn-bucket-empty.png" class="pc3d-img pc3d-img-main" alt="" draggable="false" />
+              </div>
+              <div class="pc3d-layer-full">
+                <img src="assets/popcorn-bucket-full.png" class="pc3d-img pc3d-img-main" alt="Interactive 3D Cinema Popcorn Bucket" draggable="false" />
+              </div>
             </div>
+            <div class="pc3d-mound"></div>
           </div>
         </div>
       </div>
@@ -4152,6 +4149,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const scene = widget.querySelector('.pc3d-scene');
     const tubWrap = widget.querySelector('.pc3d-tub-wrap');
     const pivot = widget.querySelector('.pc3d-pivot');
+    const fullLayer = widget.querySelector('.pc3d-layer-full');
     const mound = widget.querySelector('.pc3d-mound');
     const hudPill = widget.querySelector('.pc3d-hud-pill');
     const countNumEl = widget.querySelector('.pc3d-count-num');
@@ -4179,6 +4177,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const syncHud = () => {
+      if (fullLayer) {
+        if (remaining <= 0) {
+          fullLayer.classList.add('is-empty-state');
+          fullLayer.style.clipPath = 'inset(35% 0 0 0)';
+        } else {
+          fullLayer.classList.remove('is-empty-state');
+          const topClip = ((MAX_KERNELS - remaining) / MAX_KERNELS) * 32;
+          fullLayer.style.clipPath = `inset(${topClip.toFixed(1)}% 0 0 0)`;
+        }
+      }
       if (remaining > 0) {
         hudPill.classList.remove('is-empty');
         countNumEl.textContent = String(remaining);
@@ -4194,8 +4202,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let posY = 0;
 
     const clampWidgetPos = (rawX, rawY) => {
-      const w = widget.offsetWidth || 96;
-      const h = widget.offsetHeight || 116;
+      const w = widget.offsetWidth || 112;
+      const h = widget.offsetHeight || 138;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const pad = vw <= 900 ? 10 : 18;
@@ -4213,8 +4221,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const initPlacement = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const w = widget.offsetWidth || 96;
-      const h = widget.offsetHeight || 116;
+      const w = widget.offsetWidth || 112;
+      const h = widget.offsetHeight || 138;
       const pad = vw <= 900 ? 14 : 26;
       const fallbackX = vw - w - pad;
       const fallbackY = vh - h - pad;
@@ -4334,17 +4342,40 @@ document.addEventListener('DOMContentLoaded', () => {
     let tiltVX = 0;
     let tiltVY = 0;
     let dragRafPending = false;
+    let hoverRafPending = false;
+    let hoverX = 0;
+    let hoverY = 0;
 
     const flushDragFrame = () => {
       dragRafPending = false;
       applyWidgetPosition();
       if (!prefersReduced && isDragging) {
-        const rotY = Math.max(-34, Math.min(2, -18 + tiltVX * 0.75));
-        const rotX = Math.max(-28, Math.min(4, -13 - tiltVY * 0.55));
+        const rotY = Math.max(-32, Math.min(8, -13 + tiltVX * 0.75));
+        const rotX = Math.max(-24, Math.min(8, -9 - tiltVY * 0.55));
         const rotZ = Math.max(-14, Math.min(14, tiltVX * 0.45));
         pivot.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale3d(1.06, 1.06, 1.06)`;
       }
     };
+
+    scene.addEventListener('mousemove', (e) => {
+      if (isDragging || prefersReduced || window.innerWidth <= 900) return;
+      hoverX = e.clientX;
+      hoverY = e.clientY;
+      if (hoverRafPending) return;
+      hoverRafPending = true;
+      requestAnimationFrame(() => {
+        hoverRafPending = false;
+        if (isDragging) return;
+        const rect = scene.getBoundingClientRect();
+        const nx = ((hoverX - rect.left) / (rect.width || 1) - 0.5) * 2;
+        const ny = ((hoverY - rect.top) / (rect.height || 1) - 0.5) * 2;
+        pivot.style.transform = `rotateX(${(-9 - ny * 11).toFixed(1)}deg) rotateY(${(-13 + nx * 16).toFixed(1)}deg) scale3d(1.04, 1.04, 1.04)`;
+      });
+    }, { passive: true });
+
+    scene.addEventListener('mouseleave', () => {
+      if (!isDragging) pivot.style.transform = '';
+    });
 
     widget.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;

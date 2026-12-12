@@ -539,11 +539,11 @@ body.shelby-archive {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  opacity: 0.92;
+  opacity: 0.22;
   user-select: none;
   contain: layout style paint;
-  -webkit-mask-image: radial-gradient(ellipse 28% 76% at 50% 50%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.56) 54%, rgba(0, 0, 0, 1) 100%);
-  mask-image: radial-gradient(ellipse 28% 76% at 50% 50%, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.56) 54%, rgba(0, 0, 0, 1) 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .marquee-row {
@@ -576,15 +576,15 @@ body.shelby-archive {
   text-transform: uppercase;
   letter-spacing: -0.025em;
   line-height: 0.88;
-  color: rgba(255, 255, 255, 0.045);
-  -webkit-text-stroke: 1.25px rgba(235, 235, 238, 0.22);
+  color: #D4AF37;
+  -webkit-text-stroke: 0;
   text-shadow: none;
   display: inline-block;
   padding-right: 48px;
 }
 
 .marquee-bullet {
-  color: rgba(235, 235, 238, 0.28);
+  color: #D4AF37;
   font-size: 0.5em;
   vertical-align: middle;
   margin: 0 16px;
@@ -3807,12 +3807,26 @@ body.shelby-archive {
   color: #555047;
 }
 
+/* Academic Qualification Typography: Cursive degrees + all text italic */
+.education-chapter,
+.education-chapter * {
+  font-style: italic !important;
+}
+
+.education-chapter .entry-seal,
+.education-chapter .parchment-flourish {
+  font-style: normal !important;
+}
+
 .entry-degree {
-  font-family: var(--font-display);
-  font-size: 22px;
+  font-family: 'Dancing Script', 'Brush Script MT', 'Cormorant Garamond', cursive;
+  font-style: italic !important;
+  font-size: clamp(25px, 2.5vw, 31px);
   font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.01em;
   color: #171511;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .entry-school {
@@ -5512,15 +5526,8 @@ body.shelby-archive {
 }
 
 .stage-spotlight-cone {
-  position: absolute;
-  top: -70px;
-  left: 50%;
-  transform: translate3d(-50%, 0, 0);
-  width: 540px;
-  height: 620px;
-  background: radial-gradient(ellipse at 50% 14%, rgba(238, 238, 242, 0.11) 0%, rgba(205, 205, 210, 0.03) 50%, transparent 74%);
+  display: none;
   pointer-events: none;
-  z-index: 1;
 }
 
 .portrait-stage-grounded {
@@ -11652,11 +11659,11 @@ body.shelby-archive {
   top: 0;
   left: 0;
   z-index: 950;
-  width: 96px;
+  width: 112px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -11677,28 +11684,27 @@ body.shelby-archive {
 
 .pc3d-fx-layer {
   position: absolute;
-  inset: -70px -45px 10px -45px;
+  inset: -74px -45px 14px -45px;
   pointer-events: none;
   overflow: visible;
-  z-index: 20;
+  z-index: 25;
 }
 
 .pc3d-scene {
   position: relative;
-  width: 88px;
-  height: 86px;
-  perspective: 540px;
+  width: 104px;
+  height: 112px;
+  perspective: 580px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding-bottom: 6px;
   pointer-events: auto;
 }
 
 .pc3d-tub-wrap {
   position: relative;
-  width: 64px;
-  height: 70px;
+  width: 98px;
+  height: 106px;
   transform-style: preserve-3d;
   transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
   animation: pc3dIdleFloat 3.8s ease-in-out infinite;
@@ -11723,19 +11729,19 @@ body.shelby-archive {
 
 @keyframes pc3dIdleFloat {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -4px, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
 }
 
 @keyframes pc3dEatBounce {
   0% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
-  35% { transform: translate3d(0, 4px, 0) scale3d(1.1, 0.88, 1.08); }
-  70% { transform: translate3d(0, -7px, 0) scale3d(0.95, 1.08, 0.96); }
+  35% { transform: translate3d(0, 5px, 0) scale3d(1.11, 0.88, 1.08); }
+  70% { transform: translate3d(0, -8px, 0) scale3d(0.95, 1.08, 0.96); }
   100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
 }
 
 @keyframes pc3dRefillPop {
-  0% { transform: scale3d(0.92, 0.86, 0.92); }
-  45% { transform: translate3d(0, -9px, 0) scale3d(1.09, 1.09, 1.09); }
+  0% { transform: scale3d(0.9, 0.85, 0.9); }
+  45% { transform: translate3d(0, -10px, 0) scale3d(1.1, 1.1, 1.1); }
   100% { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); }
 }
 
@@ -11744,7 +11750,7 @@ body.shelby-archive {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transform: rotateX(-13deg) rotateY(-18deg);
+  transform: rotateX(-9deg) rotateY(-13deg);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -11754,169 +11760,93 @@ body.shelby-archive {
 
 .pc3d-floor-shadow {
   position: absolute;
-  bottom: -8px;
+  bottom: -4px;
   left: 50%;
-  width: 62px;
+  width: 72px;
   height: 22px;
-  transform: translate3d(-50%, 8px, -16px) rotateX(78deg);
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.38) 55%, transparent 78%);
+  transform: translate3d(-50%, 6px, -22px) rotateX(78deg);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.34) 55%, transparent 78%);
   border-radius: 50%;
   pointer-events: none;
   transition: transform 0.24s ease, opacity 0.24s ease;
 }
 
 .pc3d-widget.is-dragging .pc3d-floor-shadow {
-  transform: translate3d(-50%, 16px, -22px) rotateX(78deg) scale(0.84);
-  opacity: 0.65;
+  transform: translate3d(-50%, 16px, -26px) rotateX(78deg) scale(0.82);
+  opacity: 0.62;
 }
 
-/* 3D Faceted Tapered Cinema Tub Geometry */
-.pc3d-tub {
+/* 3D Stacked Photographic Bucket Layers */
+.pc3d-photo-stack {
   position: relative;
-  width: 64px;
-  height: 56px;
-  margin-top: 14px;
+  width: 100%;
+  height: 100%;
   transform-style: preserve-3d;
 }
 
-.pc3d-wall {
+.pc3d-depth-back,
+.pc3d-layer-empty,
+.pc3d-layer-full {
   position: absolute;
-  top: 0;
-  left: 50%;
-  height: 54px;
-  transform-origin: center center;
-  backface-visibility: hidden;
-  border-bottom: 2px solid #9A7222;
-  box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.45);
-}
-
-/* Multi-facet cylinder wrap (5 visible faces + back seal) */
-.pc3d-wall.face-front {
-  width: 30px;
-  margin-left: -15px;
-  transform: rotateY(0deg) translateZ(24px);
-  background: repeating-linear-gradient(90deg, #74161B 0 7.5px, #EFE0BA 7.5px 15px);
-}
-
-.pc3d-wall.face-left-a {
-  width: 22px;
-  margin-left: -11px;
-  transform: rotateY(-46deg) translateZ(23px);
-  background: repeating-linear-gradient(90deg, #520D11 0 7.3px, #C7B285 7.3px 14.6px);
-}
-
-.pc3d-wall.face-left-b {
-  width: 22px;
-  margin-left: -11px;
-  transform: rotateY(-92deg) translateZ(22px);
-  background: repeating-linear-gradient(90deg, #34080A 0 7.3px, #9B855C 7.3px 14.6px);
-}
-
-.pc3d-wall.face-right-a {
-  width: 22px;
-  margin-left: -11px;
-  transform: rotateY(46deg) translateZ(23px);
-  background: repeating-linear-gradient(90deg, #891E24 0 7.3px, #FFF1CC 7.3px 14.6px);
-}
-
-.pc3d-wall.face-right-b {
-  width: 22px;
-  margin-left: -11px;
-  transform: rotateY(92deg) translateZ(22px);
-  background: repeating-linear-gradient(90deg, #5A1015 0 7.3px, #D2BE92 7.3px 14.6px);
-}
-
-.pc3d-wall.face-back {
-  width: 36px;
-  margin-left: -18px;
-  transform: rotateY(180deg) translateZ(21px);
-  background: #230608;
-}
-
-/* Top Gold Lip & Deep Cavity */
-.pc3d-cavity {
-  position: absolute;
-  top: -22px;
-  left: 50%;
-  width: 54px;
-  height: 44px;
-  margin-left: -27px;
-  border-radius: 50%;
-  transform: rotateX(78deg) translateZ(4px);
-  background: radial-gradient(circle at 50% 50%, #1F150B 0%, #0D0906 72%, #5A3F14 100%);
-  border: 3.5px solid #E5B94C;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.78), inset 0 0 12px rgba(212, 175, 55, 0.22);
-}
-
-.pc3d-base-cap {
-  position: absolute;
-  bottom: -16px;
-  left: 50%;
-  width: 48px;
-  height: 40px;
-  margin-left: -24px;
-  border-radius: 50%;
-  transform: rotateX(78deg) translateZ(-2px);
-  background: #17100A;
-  border: 2.5px solid #B68728;
-}
-
-/* Front Gold Crest Badge Floating at +Z */
-.pc3d-crest {
-  position: absolute;
-  top: 15px;
-  left: 50%;
-  width: 26px;
-  height: 22px;
-  margin-left: -13px;
-  transform: translate3d(0, 0, 27px);
-  background: linear-gradient(155deg, #24190E 0%, #0E0B08 100%);
-  border: 1.5px solid #F2C95A;
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.75);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.pc3d-crest strong {
-  font-family: var(--font-display);
-  font-size: 7.5px;
-  letter-spacing: 0.08em;
-  color: #FFD966;
+.pc3d-depth-back {
+  transform: translate3d(2px, 3px, -11px) scale(0.985);
+  opacity: 0.55;
+  filter: brightness(0.45);
 }
 
-.pc3d-crest span {
-  font-family: var(--font-mono);
-  font-size: 5px;
-  letter-spacing: 0.06em;
-  color: #E8D9BA;
-  margin-top: 1px;
+.pc3d-layer-empty {
+  transform: translate3d(0, 0, 2px);
 }
 
-/* 3D Popcorn Mound Inside Rim */
+.pc3d-layer-full {
+  transform: translate3d(0, 0, 10px);
+  transition: clip-path 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+.pc3d-layer-full.is-empty-state {
+  opacity: 0;
+}
+
+.pc3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.pc3d-img-main {
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+}
+
+/* 3D Interactive Floating Top Kernels Above Photo Rim */
 .pc3d-mound {
   position: absolute;
-  top: -8px;
+  top: 2px;
   left: 50%;
-  width: 56px;
-  height: 36px;
-  margin-left: -28px;
+  width: 72px;
+  height: 34px;
+  margin-left: -36px;
   transform-style: preserve-3d;
+  transform: translateZ(16px);
   pointer-events: none;
 }
 
 .pc3d-kernel {
   position: absolute;
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   transform: translate3d(var(--kx, 0px), var(--ky, 0px), var(--kz, 0px)) rotate(var(--kr, 0deg));
   transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1.4, 0.36, 1);
   will-change: transform, opacity;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
 }
 
 .pc3d-kernel.is-eaten {
@@ -11948,10 +11878,10 @@ body.shelby-archive {
 .pc3d-fly-pop {
   position: absolute;
   left: 50%;
-  top: 28px;
-  width: 22px;
-  height: 22px;
-  margin-left: -11px;
+  top: 22px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
   pointer-events: none;
   will-change: transform, opacity;
   animation: pc3dFlyEat 0.56s cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
@@ -11960,22 +11890,22 @@ body.shelby-archive {
 @keyframes pc3dFlyEat {
   0% {
     opacity: 1;
-    transform: translate3d(0, 12px, 0) scale(0.85) rotate(0deg);
+    transform: translate3d(0, 12px, 0) scale(0.9) rotate(0deg);
   }
   45% {
     opacity: 1;
-    transform: translate3d(calc(var(--dx, 14px) * 0.55), -52px, 0) scale(1.38) rotate(calc(var(--rot, 120deg) * 0.5));
+    transform: translate3d(calc(var(--dx, 14px) * 0.55), -56px, 0) scale(1.4) rotate(calc(var(--rot, 120deg) * 0.5));
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--dx, 24px), -74px, 0) scale(0.22) rotate(var(--rot, 200deg));
+    transform: translate3d(var(--dx, 24px), -78px, 0) scale(0.22) rotate(var(--rot, 200deg));
   }
 }
 
 .pc3d-crumb {
   position: absolute;
   left: 50%;
-  top: 42px;
+  top: 38px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
@@ -11999,7 +11929,7 @@ body.shelby-archive {
 .pc3d-eat-toast {
   position: absolute;
   left: 50%;
-  top: 22px;
+  top: 16px;
   transform: translate3d(-50%, 0, 0);
   white-space: nowrap;
   padding: 2px 7px;
@@ -12062,18 +11992,19 @@ body.shelby-archive {
 
 @media (max-width: 900px) {
   .pc3d-widget {
-    width: 82px;
+    width: 92px;
   }
   .pc3d-scene {
-    transform: scale(0.88);
+    transform: scale(0.85);
     transform-origin: bottom center;
   }
-  .pc3d-cavity,
-  .pc3d-crest,
-  .pc3d-hud-pill {
+  .pc3d-hud-pill,
+  .pc3d-img-main {
     box-shadow: none !important;
+    filter: none !important;
   }
-  .pc3d-kernel {
+  .pc3d-kernel,
+  .pc3d-depth-back {
     filter: none !important;
   }
 }
