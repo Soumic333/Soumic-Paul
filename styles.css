@@ -9035,6 +9035,7 @@ body.shelby-archive {
   position: relative;
   width: 316px;
   height: 220px;
+  margin-left: -48px;
   transform-style: preserve-3d;
   transform: rotateX(56deg) rotateZ(-28deg);
   will-change: transform;
@@ -9486,6 +9487,285 @@ body.shelby-archive {
   width: 10px;
   transform-origin: left center;
   transform: rotateY(90deg);
+}
+
+/* Layer 4: Wire-Connected 3D 5W Bulb Load Assembly */
+.rig-bulb-station {
+  position: absolute;
+  left: calc(100% + 22px);
+  top: 62px;
+  width: 78px;
+  height: 96px;
+  transform-style: preserve-3d;
+  transform: translateZ(0px);
+}
+
+.rig-bulb-wires {
+  position: absolute;
+  left: -24px;
+  top: 22px;
+  width: 28px;
+  height: 52px;
+  transform-style: preserve-3d;
+  transform: translateZ(6px);
+  pointer-events: none;
+}
+
+.bulb-wire {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 3.5px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.bulb-wire.wire-pos {
+  top: 4px;
+  background: linear-gradient(90deg, #D4AF37, #FFE89A);
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.55);
+}
+
+.bulb-wire.wire-neg {
+  bottom: 4px;
+  background: linear-gradient(90deg, #6E5225, #B88A4A);
+}
+
+.wire-surge {
+  position: absolute;
+  top: 0;
+  left: -50%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #FFFFFF, #FFD700);
+  opacity: 0;
+}
+
+.rig-bulb-station.is-blinking .wire-surge {
+  animation: wirePulseShoot 0.36s ease-out forwards;
+}
+
+.rig-bulb-station.is-blinking .wire-surge.delay {
+  animation-delay: 0.06s;
+}
+
+@keyframes wirePulseShoot {
+  0% { left: -55%; opacity: 1; }
+  100% { left: 110%; opacity: 0.2; }
+}
+
+.bulb-socket-base {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  background: linear-gradient(145deg, #211A10 0%, #0E0B07 100%);
+  border: 2px solid #B88A4A;
+  border-radius: 6px;
+  box-shadow: inset 0 0 14px rgba(212, 175, 55, 0.2);
+}
+
+.socket-term {
+  position: absolute;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFF6D6, #B88A4A);
+  border: 1px solid #FFE89A;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #0B0A08;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateZ(6px);
+}
+
+.socket-term.term-pos { top: 20px; }
+.socket-term.term-neg { bottom: 20px; }
+
+.socket-collar {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) translateZ(4px);
+  background: radial-gradient(circle, #382A16 0%, #151009 75%);
+  border: 2px solid #D4AF37;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.85);
+}
+
+.socket-watt-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%) translateZ(3px);
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #FFE89A;
+  white-space: nowrap;
+}
+
+/* Vertical 3D Volumetric Bulb Rising along +Z */
+.bulb-vertical-mount {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translateZ(5px) rotateX(-90deg);
+  pointer-events: none;
+}
+
+.bulb-halo-aura {
+  position: absolute;
+  left: -46px;
+  bottom: 10px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 150, 0.92) 0%, rgba(255, 200, 40, 0.45) 45%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(8px);
+}
+
+.rig-bulb-station.is-blinking .bulb-halo-aura {
+  animation: bulbHaloBlink 0.68s ease-out forwards;
+}
+
+.bulb-plane {
+  position: absolute;
+  left: -24px;
+  bottom: 0;
+  width: 48px;
+  height: 68px;
+  transform-style: preserve-3d;
+  transform-origin: center bottom;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bulb-plane.plane-0 { transform: rotateY(0deg); }
+.bulb-plane.plane-60 { transform: rotateY(60deg); }
+.bulb-plane.plane-120 { transform: rotateY(120deg); }
+
+.bulb-glass {
+  position: relative;
+  width: 44px;
+  height: 50px;
+  border-radius: 50% 50% 40% 40% / 55% 55% 42% 42%;
+  background: radial-gradient(circle at 38% 32%, rgba(255, 232, 160, 0.28) 0%, rgba(184, 138, 74, 0.14) 55%, rgba(28, 22, 14, 0.55) 100%);
+  border: 1.5px solid rgba(255, 224, 130, 0.45);
+  margin-bottom: -3px;
+  transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.bulb-filament {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  width: 14px;
+  height: 18px;
+  transform: translateX(-50%);
+  border-left: 2px solid rgba(212, 175, 55, 0.55);
+  border-right: 2px solid rgba(212, 175, 55, 0.55);
+  border-top: 2.5px dotted rgba(255, 215, 0, 0.7);
+  border-radius: 4px 4px 0 0;
+}
+
+.bulb-screw-cap {
+  width: 22px;
+  height: 15px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #D4AF37 0px,
+    #D4AF37 3px,
+    #6B4E1B 3px,
+    #6B4E1B 5px
+  );
+  border: 1px solid #FFE89A;
+  border-radius: 2px 2px 4px 4px;
+}
+
+.rig-bulb-station.is-blinking .bulb-glass {
+  animation: bulbGlassBlink 0.68s ease-out forwards;
+}
+
+.rig-bulb-station.is-blinking .bulb-filament {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 14px #FFF9D6;
+}
+
+@keyframes bulbGlassBlink {
+  0% {
+    background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFE880 45%, rgba(255, 195, 30, 0.85) 100%);
+    border-color: #FFFFFF;
+    box-shadow: 0 0 32px rgba(255, 225, 100, 0.95);
+  }
+  26% {
+    background: radial-gradient(circle at 42% 38%, rgba(255, 228, 120, 0.55) 0%, rgba(212, 175, 55, 0.25) 100%);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.45);
+  }
+  44% {
+    background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FFE880 42%, rgba(255, 195, 30, 0.9) 100%);
+    border-color: #FFFFFF;
+    box-shadow: 0 0 38px rgba(255, 235, 130, 1);
+  }
+  100% {
+    background: radial-gradient(circle at 38% 32%, rgba(255, 232, 160, 0.28) 0%, rgba(184, 138, 74, 0.14) 55%, rgba(28, 22, 14, 0.55) 100%);
+    border-color: rgba(255, 224, 130, 0.45);
+    box-shadow: none;
+  }
+}
+
+@keyframes bulbHaloBlink {
+  0% { opacity: 1; transform: scale(1.25); }
+  26% { opacity: 0.3; transform: scale(0.8); }
+  44% { opacity: 1; transform: scale(1.38); }
+  100% { opacity: 0; transform: scale(0.6); }
+}
+
+.bulb-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: rgba(235, 224, 198, 0.85);
+  padding: 5px 10px;
+  border-radius: 3px;
+  background: rgba(18, 14, 10, 0.94);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.bulb-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.55);
+  display: inline-block;
+}
+
+.bulb-status-pill.is-lit {
+  background: rgba(255, 215, 0, 0.25);
+  border-color: #FFD700;
+  color: #FFF6D6;
+}
+
+.bulb-status-pill.is-lit .bulb-status-dot {
+  background: #FFFFFF;
+  box-shadow: 0 0 10px #FFD700;
 }
 
 .cs3d-rig-controls {
@@ -10414,8 +10694,15 @@ body.shelby-archive {
   .cs3d-voltmeter-deck {
     grid-template-columns: 1fr;
   }
-  .rig-volt-float-badge {
-    box-shadow: none;
+  .rig-volt-float-badge,
+  .bulb-glass,
+  .bulb-filament,
+  .bulb-status-pill.is-lit .bulb-status-dot {
+    box-shadow: none !important;
+  }
+  .bulb-halo-aura {
+    filter: none !important;
+    display: none !important;
   }
 }
 
@@ -10442,7 +10729,8 @@ body.shelby-archive {
     height: 250px;
   }
   .cs3d-harvester-rig {
-    transform: rotateX(54deg) rotateZ(-28deg) scale(0.76);
+    margin-left: -32px;
+    transform: rotateX(54deg) rotateZ(-28deg) scale(0.68);
   }
   .eng-mini-bus {
     overflow-x: auto;

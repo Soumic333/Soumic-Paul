@@ -3168,6 +3168,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const rigBatteryFill = document.getElementById('rigBatteryFill');
   const rigBatteryPct = document.getElementById('rigBatteryPct');
   const rigVoltPopups = document.getElementById('rigVoltPopups');
+  const rigBulbStation = document.getElementById('rigBulbStation');
+  const bulb5wStatusPill = document.getElementById('bulb5wStatusPill');
+  const bulb5wStatusText = document.getElementById('bulb5wStatusText');
 
   const cs3dVoltmeter = document.getElementById('cs3dVoltmeter');
   const cs3dLifetimeRecorder = document.getElementById('cs3dLifetimeRecorder');
@@ -3319,10 +3322,21 @@ document.addEventListener('DOMContentLoaded', () => {
       rigModel.classList.add('is-pulsing');
       if (rigStepPlate) rigStepPlate.classList.add('is-pressed');
 
+      if (rigBulbStation) {
+        rigBulbStation.classList.remove('is-blinking');
+        void rigBulbStation.offsetWidth;
+        rigBulbStation.classList.add('is-blinking');
+      }
+      if (bulb5wStatusPill) bulb5wStatusPill.classList.add('is-lit');
+      if (bulb5wStatusText) bulb5wStatusText.textContent = '5W BULB: BLINK ⚡';
+
       clearTimeout(spikeTimer);
       spikeTimer = setTimeout(() => {
         if (rigStepPlate) rigStepPlate.classList.remove('is-pressed');
         rigModel.classList.remove('is-pulsing');
+        if (rigBulbStation) rigBulbStation.classList.remove('is-blinking');
+        if (bulb5wStatusPill) bulb5wStatusPill.classList.remove('is-lit');
+        if (bulb5wStatusText) bulb5wStatusText.textContent = '5W BULB: READY';
         if (cs3dHeroVolt) cs3dHeroVolt.textContent = '0.1 mV';
         if (cs3dVoltmeter) cs3dVoltmeter.classList.remove('is-spiking');
         if (cs3dLifetimeRecorder) cs3dLifetimeRecorder.classList.remove('is-spiking');
@@ -3416,7 +3430,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      const scaleStr = window.innerWidth <= 540 ? ' scale(0.76)' : '';
+      const scaleStr = window.innerWidth <= 540 ? ' scale(0.68)' : '';
       const floatY = prefersReduced ? 0 : Math.sin(ts * 0.0018) * 5;
       rigModel.style.transform = `translateY(${floatY.toFixed(1)}px) rotateX(${rigRotX.toFixed(2)}deg) rotateZ(${rigRotZ.toFixed(2)}deg)${scaleStr}`;
 

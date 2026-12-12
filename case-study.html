@@ -189,6 +189,47 @@
                 <span class="plate-edge edge-front"></span>
                 <span class="plate-edge edge-right"></span>
               </button>
+
+              <!-- LAYER 4: WIRE-CONNECTED 3D 5W BULB LOAD ASSEMBLY -->
+              <div class="rig-bulb-station" id="rigBulbStation">
+                <!-- Positive (+) & Negative (-) Connecting Wires from PCB Output -->
+                <div class="rig-bulb-wires" aria-hidden="true">
+                  <span class="bulb-wire wire-pos"><i class="wire-surge"></i></span>
+                  <span class="bulb-wire wire-neg"><i class="wire-surge delay"></i></span>
+                </div>
+
+                <!-- 3D Extruded Brass Bulb Socket Plinth -->
+                <div class="bulb-socket-base">
+                  <span class="rig-slab-edge edge-front"></span>
+                  <span class="rig-slab-edge edge-back"></span>
+                  <span class="rig-slab-edge edge-left"></span>
+                  <span class="rig-slab-edge edge-right"></span>
+                  <span class="socket-term term-pos" title="+ Output Terminal">+</span>
+                  <span class="socket-term term-neg" title="- Output Terminal">-</span>
+                  <span class="socket-collar"></span>
+                  <span class="socket-watt-badge">5W BULB</span>
+                </div>
+
+                <!-- True 3D Volumetric Bulb & Filament Rising along +Z -->
+                <div class="bulb-vertical-mount" aria-hidden="true">
+                  <div class="bulb-halo-aura"></div>
+                  <div class="bulb-plane plane-0">
+                    <span class="bulb-glass"></span>
+                    <span class="bulb-filament"></span>
+                    <span class="bulb-screw-cap"></span>
+                  </div>
+                  <div class="bulb-plane plane-60">
+                    <span class="bulb-glass"></span>
+                    <span class="bulb-filament"></span>
+                    <span class="bulb-screw-cap"></span>
+                  </div>
+                  <div class="bulb-plane plane-120">
+                    <span class="bulb-glass"></span>
+                    <span class="bulb-filament"></span>
+                    <span class="bulb-screw-cap"></span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -200,6 +241,10 @@
             <button type="button" class="eng-3d-control-btn" id="cs3dResetRigBtn">
               <span>⟲</span><span>RESET 3D ANGLE</span>
             </button>
+            <span class="bulb-status-pill" id="bulb5wStatusPill">
+              <i class="bulb-status-dot"></i>
+              <span id="bulb5wStatusText">5W BULB: READY</span>
+            </span>
             <div class="cs3d-rig-osc-wrap">
               <canvas id="cs3dRigOscCanvas" width="220" height="34"></canvas>
             </div>
@@ -467,7 +512,7 @@
             <button type="button" class="cs-flow-node cs3d-flow-node" data-pipe-idx="5">
               <span class="node-3d-idx">06</span>
               <span class="node-3d-title">Demonstration<br>Output Load</span>
-              <span class="node-3d-sub">LED ARRAY ILLUMINATED</span>
+              <span class="node-3d-sub">5W BULB &amp; LED ARRAY</span>
             </button>
           </div>
         </div>
