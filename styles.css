@@ -61,6 +61,7 @@ html {
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   scroll-behavior: auto; /* Zero-latency native browser scrolling */
+  overflow-x: clip;
 }
 
 body.shelby-archive {
@@ -4950,30 +4951,48 @@ body.shelby-archive {
   }
 
   .archive-main {
-    padding: 88px 18px 40px;
+    padding: 76px 12px 38px;
   }
 
   .archive-chapter {
-    padding: 40px 20px;
-    margin-bottom: 48px;
+    padding: 30px 14px;
+    margin-bottom: 40px;
+    overflow-x: clip;
+  }
+
+  .section-heading-centered {
+    margin: 0 auto 32px;
+  }
+
+  .section-title {
+    font-size: clamp(24px, 6.8vw, 34px);
   }
 
   .poster-hero {
-    padding: 40px 18px;
+    padding: 28px 12px 34px;
     min-height: auto;
   }
 
+  .marquee-text-chunk {
+    font-size: clamp(46px, 12.5vw, 96px);
+    padding-right: 26px;
+  }
+
+  .film-logline-quote {
+    font-size: clamp(20px, 5.4vw, 28px);
+  }
+
   .hero-poster-img {
-    max-width: 320px;
+    max-width: min(290px, 62vw);
     height: auto;
   }
 
   .poster-main-title {
-    font-size: clamp(44px, 8.5vw, 60px);
+    font-size: clamp(36px, 8.5vw, 56px);
   }
 
   .poster-motto-text {
-    font-size: 19px;
+    font-size: 17px;
   }
 
   .filmography-slate-header {
@@ -5007,7 +5026,23 @@ body.shelby-archive {
   }
 
   .parchment-sheet-inner {
-    padding: 28px 20px 24px;
+    padding: 24px 16px 20px;
+  }
+
+  .parchment-main-title {
+    font-size: clamp(23px, 6vw, 30px);
+  }
+
+  .parchment-subtitle {
+    font-size: 14.5px;
+  }
+
+  .entry-degree {
+    font-size: clamp(21px, 5.5vw, 27px);
+  }
+
+  .entry-school {
+    font-size: 15.5px;
   }
 
   .parchment-rolled-bundle {
@@ -5674,15 +5709,42 @@ body.shelby-archive {
 }
 
 @media (max-width: 850px) {
-  .hero-moving-camera, .hero-moving-reels {
+  /* Keep full PC hero stage props (camera + spinning reels + waving tape + portrait) fitted neatly */
+  .hero-cinema-theatre-stage {
+    min-height: clamp(235px, 56vw, 330px);
+    overflow: hidden;
+  }
+  .hero-waving-film-tape {
+    bottom: 10px;
+    height: clamp(86px, 21vw, 130px);
+  }
+  .hero-moving-camera {
+    display: block;
+    left: -6px;
+    bottom: 6px;
+    width: clamp(82px, 21vw, 138px);
+    height: clamp(114px, 29vw, 190px);
+    opacity: 0.92;
+    z-index: 2;
+  }
+  .hero-moving-reels {
+    display: block;
+    right: -6px;
+    bottom: 10px;
+    width: clamp(84px, 22vw, 142px);
+    height: clamp(110px, 28vw, 185px);
+    opacity: 0.92;
+    z-index: 2;
+  }
+  .camera-light-beam {
     display: none;
   }
-  .hero-cinema-theatre-stage {
-    min-height: 320px;
+  .hero-grounded-centerpiece {
+    z-index: 3;
   }
   .hero-poster-img.grounded-hero-img {
-    max-width: 320px;
-    max-height: 360px;
+    max-width: min(260px, 54vw);
+    max-height: clamp(220px, 52vw, 340px);
     filter: contrast(1.04);
   }
 }
@@ -7300,8 +7362,8 @@ body.shelby-archive {
 /* RESPONSIVE 3D DIARY (TABLET & MOBILE) */
 @media (max-width: 900px) {
   .diary-book-3d {
-    width: min(345px, 90vw);
-    height: 525px;
+    width: min(352px, calc(100vw - 44px));
+    height: clamp(475px, 128vw, 535px);
     transform: rotateX(4deg) rotateY(-6deg) translateX(0);
   }
 
@@ -7344,14 +7406,58 @@ body.shelby-archive {
 
   .cover-front {
     box-shadow: none;
+    padding: 18px 18px 18px 26px;
+  }
+
+  .cover-title {
+    font-size: clamp(20px, 5.8vw, 26px);
   }
 
   .diary-paper-surface {
-    padding: 18px 16px 14px 20px;
+    padding: 15px 14px 12px 18px;
   }
 
   .diary-page-title {
-    font-size: 20px;
+    font-size: 18px;
+  }
+
+  .diary-page-subtitle {
+    font-size: 11px;
+    line-height: 1.38;
+    margin-bottom: 10px;
+  }
+
+  .diary-skills-list {
+    gap: 6px;
+  }
+
+  .diary-skill-row {
+    padding: 5px 8px;
+    gap: 8px;
+  }
+
+  .diary-svg-badge {
+    width: 24px;
+    height: 24px;
+  }
+
+  .diary-skill-name {
+    font-size: 12px;
+  }
+
+  .diary-skill-tier {
+    font-size: 9.5px;
+  }
+
+  .diary-controls-dock {
+    gap: 6px;
+  }
+
+  .diary-nav-btn,
+  .diary-pill,
+  .diary-close-btn {
+    padding: 7px 10px;
+    font-size: 10px;
   }
 }
 
@@ -8280,7 +8386,7 @@ body.shelby-archive {
 
 @media (max-width: 900px) {
   .bizcomp-space-stage {
-    height: 440px;
+    height: 410px;
     box-shadow: none;
   }
   .bizcomp-orbital-halo {
@@ -8288,35 +8394,41 @@ body.shelby-archive {
     opacity: 0.45;
   }
   .bizcomp-orbital-ring-outer {
-    width: 480px;
-    height: 480px;
-    margin-left: -240px;
-    margin-top: -240px;
+    width: min(460px, 110vw);
+    height: min(460px, 110vw);
+    margin-left: calc(min(460px, 110vw) / -2);
+    margin-top: calc(min(460px, 110vw) / -2);
   }
   .bizcomp-orbital-ring-inner {
-    width: 340px;
-    height: 340px;
-    margin-left: -170px;
-    margin-top: -170px;
+    width: min(320px, 78vw);
+    height: min(320px, 78vw);
+    margin-left: calc(min(320px, 78vw) / -2);
+    margin-top: calc(min(320px, 78vw) / -2);
   }
   .bizcomp-orbit-carousel {
-    height: 290px;
+    height: 270px;
   }
   .bizcomp-deck-card {
-    width: 248px;
-    margin-left: -124px;
-    margin-top: -102px;
+    width: min(244px, 68vw);
+    margin-left: calc(min(244px, 68vw) / -2);
+    margin-top: -96px;
     box-shadow: none;
   }
   .bizcomp-deck-card.is-front {
     box-shadow: none;
+  }
+  .bizcomp-active-telemetry {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
   }
   .bizcomp-viewer-card {
     padding: 12px;
     max-height: 94vh;
   }
   .bizcomp-viewer-stage {
-    padding: 8px 36px;
+    padding: 8px 32px;
     min-height: 220px;
   }
   .viewer-nav-arrow {
@@ -11601,17 +11713,45 @@ body.shelby-archive {
     box-shadow: none !important;
   }
   .eng-3d-space-shell {
-    padding: 16px 12px 20px;
+    padding: 14px 10px 18px;
   }
   .case-grid.eng-3d-grid {
-    padding: 20px 14px 24px;
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px 12px 20px;
+    gap: 20px;
+  }
+  .eng-3d-left-col,
+  .case-details.eng-3d-details {
+    min-width: 0;
+  }
+  .eng-mini-bus {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .eng-footstep-invite-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+  }
+  .eng-footstep-invite-card .portal-enter-pill {
+    width: 100%;
+    text-align: center;
   }
   .eng-specimen-card-3d {
-    height: 240px;
+    height: clamp(210px, 56vw, 260px);
   }
   .cs3d-world-stage {
-    padding-top: 136px;
+    padding: 124px 12px 48px;
+  }
+  .cs3d-hero-monolith {
+    padding: 20px 14px;
+  }
+  .cs3d-rig-arena {
+    padding: 14px 10px;
+  }
+  .cs3d-rig-viewport.cs3d-landscape-viewport {
+    height: clamp(220px, 60vw, 310px);
   }
   .cs3d-hero-metrics {
     grid-template-columns: 1fr;
@@ -11623,23 +11763,29 @@ body.shelby-archive {
     height: 100%;
   }
   .cs3d-comp-orbit-arena {
-    height: 390px;
+    height: 365px;
   }
   .cs3d-orb-mod {
-    width: 215px;
-    margin-left: -107.5px;
-    padding: 14px;
+    width: min(215px, 64vw);
+    margin-left: calc(min(215px, 64vw) / -2);
+    padding: 13px;
   }
   .cs-visual-card.cs3d-slab {
     flex-direction: column;
     text-align: center;
-    padding: 24px 18px;
+    padding: 22px 14px;
   }
   .cs-components-grid.cs3d-comp-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .cs3d-voltmeter-deck {
     grid-template-columns: 1fr;
+  }
+  .lt-oled-cell {
+    padding: 8px;
+  }
+  .lt-big-num {
+    font-size: clamp(20px, 5.5vw, 26px);
   }
   .rig-volt-float-badge,
   .bulb-glass,
@@ -11667,7 +11813,8 @@ body.shelby-archive {
 
 @media (max-width: 540px) {
   .cs3d-hud-inner {
-    padding: 8px 12px;
+    padding: 8px 10px;
+    gap: 6px;
   }
   .cs3d-hud-nav {
     display: none;
@@ -11679,10 +11826,7 @@ body.shelby-archive {
     height: 220px;
   }
   .cs3d-rig-viewport.cs3d-landscape-viewport {
-    height: 270px;
-  }
-  .eng-mini-bus {
-    overflow-x: auto;
+    height: clamp(210px, 58vw, 265px);
   }
 }
 
@@ -12050,11 +12194,15 @@ body.shelby-archive {
 
 @media (max-width: 900px) {
   .pc3d-widget {
-    width: 92px;
+    width: 82px;
   }
   .pc3d-scene {
-    transform: scale(0.85);
+    transform: scale(0.78);
     transform-origin: bottom center;
+  }
+  .pc3d-hud-pill {
+    font-size: 8px;
+    padding: 3px 7px;
   }
   .pc3d-hud-pill,
   .pc3d-img-main {

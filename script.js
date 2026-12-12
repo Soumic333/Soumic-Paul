@@ -428,14 +428,15 @@ document.addEventListener('DOMContentLoaded', () => {
     let isVoidVisible = false;
     let voidRafId = null;
 
+    const computeMobileOrbitRadius = () => Math.max(145, Math.min(245, window.innerWidth * 0.44));
     let isMobileOrbit = window.innerWidth <= 900;
-    let orbitRadiusCached = isMobileOrbit ? 255 : 415;
+    let orbitRadiusCached = isMobileOrbit ? computeMobileOrbitRadius() : 415;
     let orbitResizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(orbitResizeTimer);
       orbitResizeTimer = setTimeout(() => {
         isMobileOrbit = window.innerWidth <= 900;
-        orbitRadiusCached = isMobileOrbit ? 255 : 415;
+        orbitRadiusCached = isMobileOrbit ? computeMobileOrbitRadius() : 415;
       }, 150);
     }, { passive: true });
 
@@ -2774,7 +2775,7 @@ document.addEventListener('keydown', event => {
 
     const stageW = cachedStageW;
     const isCompact = cachedIsCompact;
-    const radiusX = isCompact ? Math.min(250, stageW * 0.4) : Math.min(460, stageW * 0.42);
+    const radiusX = isCompact ? Math.min(230, stageW * 0.34) : Math.min(460, stageW * 0.42);
 
     let bestFrontIdx = 0;
     let bestDepth = -Infinity;
@@ -3762,7 +3763,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      const rigScale = Math.min(1.06, Math.max(0.41, (rigVpW - 44) / 830));
+      const rigScale = Math.min(1.06, Math.max(0.28, (rigVpW - 22) / 810));
       const floatY = prefersReduced ? 0 : Math.sin(ts * 0.0018) * 4;
       const s = rigScale.toFixed(3);
       rigModel.style.transform = `translateY(${floatY.toFixed(1)}px) scale3d(${s}, ${s}, ${s}) rotateX(${rigRotX.toFixed(2)}deg) rotateZ(${rigRotZ.toFixed(2)}deg)`;
@@ -3962,7 +3963,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const stageW = compStageW;
       const isCompact = compCompact;
-      const radiusX = isCompact ? Math.min(200, stageW * 0.37) : Math.min(395, stageW * 0.4);
+      const radiusX = isCompact ? Math.min(185, stageW * 0.34) : Math.min(395, stageW * 0.4);
 
       let bestFront = 0;
       let bestCos = -Infinity;
