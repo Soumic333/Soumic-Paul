@@ -428,11 +428,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let isVoidVisible = false;
     let voidRafId = null;
 
-    const getOrbitRadius = () => (window.innerWidth <= 900 ? 255 : 415);
+    let isMobileOrbit = window.innerWidth <= 900;
+    let orbitRadiusCached = isMobileOrbit ? 255 : 415;
+    let orbitResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(orbitResizeTimer);
+      orbitResizeTimer = setTimeout(() => {
+        isMobileOrbit = window.innerWidth <= 900;
+        orbitRadiusCached = isMobileOrbit ? 255 : 415;
+      }, 150);
+    }, { passive: true });
 
     const renderSurrealOrbit = (nowTime = 0) => {
-      const isMobileView = window.innerWidth <= 900;
-      const radius = isMobileView ? 255 : 415;
+      const radius = orbitRadiusCached;
       const totalPitch = orbitPitch + passivePitchTilt;
       surrealRing.style.transform = `rotateX(${totalPitch.toFixed(2)}deg)`;
 
@@ -461,12 +469,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
         card.style.opacity = cardOpacity.toFixed(2);
-        if (!isMobileView) {
-          const brightness = 0.48 + Math.max(0, (frontness + 1) / 2) * 0.62;
-          card.style.filter = `brightness(${brightness.toFixed(2)})`;
-        } else if (card.style.filter) {
-          card.style.filter = '';
-        }
         card.style.zIndex = String(Math.round((frontness + 1) * 50));
       });
 
@@ -1861,15 +1863,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const smokeCanvas = document.getElementById('ambient-smoke');
   if (smokeCanvas && window.innerWidth > 900 && !prefersReduced) {
     const ctx = smokeCanvas.getContext('2d');
-    let sWidth = (smokeCanvas.width = window.innerWidth);
-    let sHeight = (smokeCanvas.height = window.innerHeight);
+    const SMOKE_SCALE = 0.5;
+    let sWidth = (smokeCanvas.width = Math.max(320, Math.floor(window.innerWidth * SMOKE_SCALE)));
+    let sHeight = (smokeCanvas.height = Math.max(240, Math.floor(window.innerHeight * SMOKE_SCALE)));
 
     let smokeResizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(smokeResizeTimer);
       smokeResizeTimer = setTimeout(() => {
-        sWidth = smokeCanvas.width = window.innerWidth;
-        sHeight = smokeCanvas.height = window.innerHeight;
+        sWidth = smokeCanvas.width = Math.max(320, Math.floor(window.innerWidth * SMOKE_SCALE));
+        sHeight = smokeCanvas.height = Math.max(240, Math.floor(window.innerHeight * SMOKE_SCALE));
       }, 150);
     }, { passive: true });
 
@@ -1886,13 +1889,13 @@ document.addEventListener('DOMContentLoaded', () => {
     pCtx.fillRect(0, 0, 128, 128);
 
     const smokeParticles = [];
-    const maxSmoke = 10;
+    const maxSmoke = 9;
 
     for (let i = 0; i < maxSmoke; i++) {
       smokeParticles.push({
         x: Math.random() * sWidth,
         y: Math.random() * sHeight,
-        radius: Math.random() * 100 + 60,
+        radius: Math.random() * 50 + 30,
         vx: (Math.random() - 0.5) * 0.18,
         vy: -Math.random() * 0.24 - 0.06,
         alpha: Math.random() * 0.04 + 0.012
@@ -1900,12 +1903,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let smokeRafId = null;
+    let lastSmokeTs = 0;
 
-    function renderSmoke() {
+    function renderSmoke(ts = 0) {
       if (document.hidden) {
         smokeRafId = null;
         return;
       }
+      if (ts - lastSmokeTs < 32) {
+        smokeRafId = requestAnimationFrame(renderSmoke);
+        return;
+      }
+      lastSmokeTs = ts;
       ctx.clearRect(0, 0, sWidth, sHeight);
 
       for (let i = 0; i < smokeParticles.length; i++) {
@@ -2524,7 +2533,7 @@ document.addEventListener('keydown', event => {
 
   // Space canvas starfield & 3D constellation
   const ctx = spaceCanvas ? spaceCanvas.getContext('2d') : null;
-  const stars = Array.from({ length: 78 }, () => ({
+  const stars = Array.from({ length: 56 }, () => ({
     x: (Math.random() - 0.5) * 2,
     y: (Math.random() - 0.5) * 2,
     z: Math.random() * 0.95 + 0.05,
@@ -2532,12 +2541,19 @@ document.addEventListener('keydown', event => {
     alpha: Math.random() * 0.55 + 0.25
   }));
 
+  let cachedStageW = 1000;
+  let cachedStageH = 420;
+  let cachedIsCompact = window.innerWidth <= 900;
+
   function resizeSpaceCanvas() {
     if (!spaceCanvas || !stage) return;
     const rect = stage.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    spaceCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
-    spaceCanvas.height = Math.max(200, Math.floor(rect.height * dpr));
+    cachedStageW = rect.width || 1000;
+    cachedStageH = rect.height || 420;
+    cachedIsCompact = window.innerWidth <= 900;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    spaceCanvas.width = Math.max(300, Math.floor(cachedStageW * dpr));
+    spaceCanvas.height = Math.max(200, Math.floor(cachedStageH * dpr));
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resizeSpaceCanvas();
@@ -2549,8 +2565,8 @@ document.addEventListener('keydown', event => {
 
   function renderSpaceCanvas(dt) {
     if (!ctx || !stage) return;
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
+    const w = cachedStageW;
+    const h = cachedStageH;
     ctx.clearRect(0, 0, w, h);
 
     const cx = w * 0.5 + pointerTiltX * 26;
@@ -2570,7 +2586,7 @@ document.addEventListener('keydown', event => {
       if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
       const radius = Math.max(0.5, (1.15 - s.z) * s.size * 1.6);
       const opacity = Math.min(0.9, (1 - s.z) * s.alpha * 1.25);
-      ctx.fillStyle = `rgba(229, 192, 108, ${opacity.toFixed(3)})`;
+      ctx.fillStyle = `rgba(229, 192, 108, ${opacity.toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(px, py, radius, 0, Math.PI * 2);
       ctx.fill();
@@ -2603,8 +2619,8 @@ document.addEventListener('keydown', event => {
       }
     }
 
-    const stageW = stage.clientWidth || 1000;
-    const isCompact = window.innerWidth <= 900;
+    const stageW = cachedStageW;
+    const isCompact = cachedIsCompact;
     const radiusX = isCompact ? Math.min(250, stageW * 0.4) : Math.min(460, stageW * 0.42);
 
     let bestFrontIdx = 0;
@@ -2620,16 +2636,11 @@ document.addEventListener('keydown', event => {
       const rotY = (sinT * -34) + pointerTiltX * 7;
       const rotX = -sinT * sinT * 6 + pointerTiltY * -5;
       const scale = 0.62 + ((cosT + 1) * 0.5) * 0.44;
+      const depthAlpha = 0.34 + ((cosT + 1) * 0.5) * 0.66;
 
       const card = cardElements[i];
       card.style.transform = `perspective(1350px) translate3d(${x.toFixed(1)}px, ${yArc.toFixed(1)}px, 0px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-      card.style.opacity = '1';
-      if (!isCompact) {
-        const brightness = 0.52 + ((cosT + 1) * 0.5) * 0.48;
-        card.style.filter = brightness < 0.96 ? `brightness(${brightness.toFixed(2)})` : 'none';
-      } else if (card.style.filter && card.style.filter !== 'none') {
-        card.style.filter = 'none';
-      }
+      card.style.opacity = depthAlpha.toFixed(2);
       card.style.pointerEvents = cosT > -0.25 ? 'auto' : 'none';
       card.style.zIndex = String(Math.round((cosT + 1) * 100) + 10);
 
@@ -2881,6 +2892,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let engLastScrollY = window.scrollY;
 
     window.addEventListener('scroll', () => {
+      if (!isEngVisible) return;
       const dy = Math.abs(window.scrollY - engLastScrollY);
       engLastScrollY = window.scrollY;
       engScrollBoost = Math.min(0.02, dy * 0.00045);
@@ -2888,7 +2900,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 3D Star/Electron Circuit Backdrop Canvas
     const engCtx = engSpaceCanvas ? engSpaceCanvas.getContext('2d') : null;
-    const engParticles = Array.from({ length: 58 }, () => ({
+    const engParticles = Array.from({ length: 48 }, () => ({
       x: (Math.random() - 0.5) * 2,
       y: (Math.random() - 0.5) * 2,
       z: Math.random() * 0.9 + 0.1,
@@ -2896,12 +2908,17 @@ document.addEventListener('DOMContentLoaded', () => {
       alpha: Math.random() * 0.5 + 0.25
     }));
 
+    let engStageW = 900;
+    let engStageH = 520;
     const resizeEngCanvas = () => {
-      if (!engSpaceCanvas || !engStage) return;
+      if (!engStage) return;
       const rect = engStage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      engSpaceCanvas.width = Math.max(280, Math.floor(rect.width * dpr));
-      engSpaceCanvas.height = Math.max(200, Math.floor(rect.height * dpr));
+      engStageW = rect.width || engStageW;
+      engStageH = rect.height || engStageH;
+      if (!engSpaceCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      engSpaceCanvas.width = Math.max(280, Math.floor(engStageW * dpr));
+      engSpaceCanvas.height = Math.max(200, Math.floor(engStageH * dpr));
       if (engCtx) engCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resizeEngCanvas();
@@ -3018,8 +3035,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Draw 3D Space Electron Backdrop
       if (engCtx && engSpaceCanvas) {
-        const w = engStage.clientWidth;
-        const h = engStage.clientHeight;
+        const w = engStageW;
+        const h = engStageH;
         engCtx.clearRect(0, 0, w, h);
         const cx = w * 0.5 + pointerNormX * 28;
         const cy = h * 0.5 + pointerNormY * 20;
@@ -3103,9 +3120,10 @@ document.addEventListener('DOMContentLoaded', () => {
      16B. INNER 3D WORLD (case-study.html & teammates.html)
      --------------------------------------------------------- */
   const cs3dWorldCanvas = document.getElementById('cs3dWorldCanvas');
+  let cachedWorldWinW = window.innerWidth;
   if (cs3dWorldCanvas) {
     const wCtx = cs3dWorldCanvas.getContext('2d');
-    const nodes = Array.from({ length: 85 }, () => ({
+    const nodes = Array.from({ length: 60 }, () => ({
       x: (Math.random() - 0.5) * 2,
       y: (Math.random() - 0.5) * 2,
       z: Math.random() * 0.92 + 0.08,
@@ -3117,11 +3135,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let scrollBoost = 0;
     let lastScrollY = window.scrollY;
     let worldRaf = null;
+    let worldW = window.innerWidth;
+    let worldH = window.innerHeight;
 
     const resizeWorldCanvas = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      cs3dWorldCanvas.width = Math.max(300, Math.floor(window.innerWidth * dpr));
-      cs3dWorldCanvas.height = Math.max(300, Math.floor(window.innerHeight * dpr));
+      worldW = window.innerWidth;
+      worldH = window.innerHeight;
+      cachedWorldWinW = worldW;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      cs3dWorldCanvas.width = Math.max(300, Math.floor(worldW * dpr));
+      cs3dWorldCanvas.height = Math.max(300, Math.floor(worldH * dpr));
       if (wCtx) wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resizeWorldCanvas();
@@ -3132,11 +3155,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
 
     window.addEventListener('mousemove', (e) => {
-      ptrX = (e.clientX / window.innerWidth - 0.5) * 2;
-      ptrY = (e.clientY / window.innerHeight - 0.5) * 2;
+      ptrX = (e.clientX / (worldW || 1) - 0.5) * 2;
+      ptrY = (e.clientY / (worldH || 1) - 0.5) * 2;
     }, { passive: true });
 
     window.addEventListener('scroll', () => {
+      if (document.hidden) return;
       const dy = Math.abs(window.scrollY - lastScrollY);
       lastScrollY = window.scrollY;
       scrollBoost = Math.min(0.022, dy * 0.0005);
@@ -3147,8 +3171,8 @@ document.addEventListener('DOMContentLoaded', () => {
         worldRaf = null;
         return;
       }
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = worldW;
+      const h = worldH;
       wCtx.clearRect(0, 0, w, h);
 
       const cx = w * 0.5 + ptrX * 38;
@@ -3169,7 +3193,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
         const r = Math.max(0.55, (1.15 - s.z) * s.size * 1.55);
         const a = Math.min(0.9, (1 - s.z) * s.alpha * 1.3);
-        wCtx.fillStyle = `rgba(229, 192, 108, ${a.toFixed(3)})`;
+        wCtx.fillStyle = `rgba(229, 192, 108, ${a.toFixed(2)})`;
         wCtx.beginPath();
         wCtx.arc(px, py, r, 0, Math.PI * 2);
         wCtx.fill();
@@ -3183,29 +3207,46 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!document.hidden && !worldRaf) worldRaf = requestAnimationFrame(renderWorldSpace);
       });
     }
+  } else {
+    let winResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(winResizeTimer);
+      winResizeTimer = setTimeout(() => { cachedWorldWinW = window.innerWidth; }, 160);
+    }, { passive: true });
   }
 
-  // Universal 3D Card Pointer Tilt & Dynamic Specular Light Tracking
+  // Universal 3D Card Pointer Tilt & Dynamic Specular Light Tracking (rAF-batched)
   const tiltNodes = document.querySelectorAll('[data-tilt-3d]');
   if (tiltNodes.length > 0 && !prefersReduced) {
     tiltNodes.forEach((el) => {
       const isTeamCard = el.classList.contains('cs3d-tm-card');
-      el.addEventListener('mousemove', (e) => {
-        if (window.innerWidth <= 900) return;
-        const rect = el.getBoundingClientRect();
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
-        el.style.setProperty('--mx', `${px.toFixed(1)}px`);
-        el.style.setProperty('--my', `${py.toFixed(1)}px`);
+      let tiltPending = false;
+      let lastClientX = 0;
+      let lastClientY = 0;
 
-        const nx = (px / rect.width - 0.5) * 2;
-        const ny = (py / rect.height - 0.5) * 2;
-        if (isTeamCard) {
-          el.style.transform = `translateZ(40px) scale(1.03) rotateX(${(-ny * 6.5).toFixed(2)}deg) rotateY(${(nx * 8.5).toFixed(2)}deg)`;
-        } else {
-          el.style.transform = `perspective(1400px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg) translateZ(10px)`;
-        }
-      });
+      el.addEventListener('mousemove', (e) => {
+        if (cachedWorldWinW <= 900) return;
+        lastClientX = e.clientX;
+        lastClientY = e.clientY;
+        if (tiltPending) return;
+        tiltPending = true;
+        requestAnimationFrame(() => {
+          tiltPending = false;
+          const rect = el.getBoundingClientRect();
+          const px = lastClientX - rect.left;
+          const py = lastClientY - rect.top;
+          el.style.setProperty('--mx', `${px.toFixed(1)}px`);
+          el.style.setProperty('--my', `${py.toFixed(1)}px`);
+
+          const nx = (px / (rect.width || 1) - 0.5) * 2;
+          const ny = (py / (rect.height || 1) - 0.5) * 2;
+          if (isTeamCard) {
+            el.style.transform = `translateZ(40px) scale(1.03) rotateX(${(-ny * 6.5).toFixed(2)}deg) rotateY(${(nx * 8.5).toFixed(2)}deg)`;
+          } else {
+            el.style.transform = `perspective(1400px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg) translateZ(10px)`;
+          }
+        });
+      }, { passive: true });
       el.addEventListener('mouseleave', () => {
         el.style.transform = '';
       });
@@ -3214,12 +3255,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Dynamic Cursor Specular Glare for Instrument Cards (Voltmeter & Lifetime Recorder)
   document.querySelectorAll('.cs3d-voltmeter-card, .cs3d-lifetime-card').forEach((card) => {
+    let glarePending = false;
+    let gx = 0;
+    let gy = 0;
     card.addEventListener('mousemove', (e) => {
-      if (window.innerWidth <= 900) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-      card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
-    });
+      if (cachedWorldWinW <= 900) return;
+      gx = e.clientX;
+      gy = e.clientY;
+      if (glarePending) return;
+      glarePending = true;
+      requestAnimationFrame(() => {
+        glarePending = false;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(gx - rect.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(gy - rect.top).toFixed(1)}px`);
+      });
+    }, { passive: true });
   });
 
   // 3D Scroll Entrance Reveal & Active HUD Nav Tracking
@@ -3522,6 +3573,15 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('pointerup', endRigDrag);
     window.addEventListener('pointercancel', endRigDrag);
 
+    let rigVpW = rigViewport.clientWidth || 1000;
+    let rigResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(rigResizeTimer);
+      rigResizeTimer = setTimeout(() => {
+        rigVpW = rigViewport.clientWidth || 1000;
+      }, 150);
+    }, { passive: true });
+
     const animateRig = (ts) => {
       if (!isRigVisible || document.hidden) {
         rigRaf = null;
@@ -3549,8 +3609,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      const vpWidth = rigViewport.clientWidth || 1000;
-      const rigScale = Math.min(1.06, Math.max(0.41, (vpWidth - 44) / 830));
+      const rigScale = Math.min(1.06, Math.max(0.41, (rigVpW - 44) / 830));
       const floatY = prefersReduced ? 0 : Math.sin(ts * 0.0018) * 4;
       const s = rigScale.toFixed(3);
       rigModel.style.transform = `translateY(${floatY.toFixed(1)}px) scale3d(${s}, ${s}, ${s}) rotateX(${rigRotX.toFixed(2)}deg) rotateZ(${rigRotZ.toFixed(2)}deg)`;
@@ -3712,6 +3771,17 @@ document.addEventListener('DOMContentLoaded', () => {
       orbVel = 0;
     }
 
+    let compStageW = compOrbitArena.clientWidth || 960;
+    let compCompact = window.innerWidth <= 900;
+    let compResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(compResizeTimer);
+      compResizeTimer = setTimeout(() => {
+        compStageW = compOrbitArena.clientWidth || 960;
+        compCompact = window.innerWidth <= 900;
+      }, 150);
+    }, { passive: true });
+
     const animateCompOrbit = (ts) => {
       if (!isArenaVisible || document.hidden || compOrbitArena.classList.contains('is-hidden')) {
         orbRaf = null;
@@ -3737,8 +3807,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      const stageW = compOrbitArena.clientWidth || 960;
-      const isCompact = window.innerWidth <= 900;
+      const stageW = compStageW;
+      const isCompact = compCompact;
       const radiusX = isCompact ? Math.min(200, stageW * 0.37) : Math.min(395, stageW * 0.4);
 
       let bestFront = 0;
