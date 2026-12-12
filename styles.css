@@ -9032,7 +9032,7 @@ body.shelby-archive {
 
 .cs3d-rig-viewport.cs3d-landscape-viewport {
   position: relative;
-  height: 465px;
+  height: 415px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9878,25 +9878,6 @@ body.shelby-archive {
   height: 96px;
   transform-style: preserve-3d;
   transform: translateZ(2px);
-}
-
-.cs3d-schematic-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: center;
-  padding: 4px 0 2px;
-}
-
-.cs3d-schematic-legend span {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.1em;
-  color: rgba(255, 232, 154, 0.88);
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  padding: 3px 8px;
-  border-radius: 2px;
 }
 
 .bulb-socket-base {
@@ -10960,7 +10941,7 @@ body.shelby-archive {
     grid-template-columns: 1fr;
   }
   .cs3d-rig-viewport.cs3d-landscape-viewport {
-    height: 390px;
+    height: 350px;
   }
   .cs-flow-diagram.cs3d-flow-3d {
     flex-wrap: wrap;
@@ -11074,10 +11055,7 @@ body.shelby-archive {
     height: 220px;
   }
   .cs3d-rig-viewport.cs3d-landscape-viewport {
-    height: 280px;
-  }
-  .cs3d-schematic-legend {
-    display: none;
+    height: 270px;
   }
   .eng-mini-bus {
     overflow-x: auto;
