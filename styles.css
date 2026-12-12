@@ -3542,8 +3542,35 @@ body.shelby-archive {
 }
 
 /* =========================================================
-   14. EDUCATION SECTION — THE ROLLING PARCHMENT
+   14. EDUCATION SECTION — THE ROLLING PARCHMENT (DEEP GOLDEN)
    ========================================================= */
+
+.education-chapter {
+  background: linear-gradient(180deg, #171107 0%, #100C05 55%, #161006 100%);
+  border: 1px solid #B88622;
+}
+
+.education-chapter .chapter-badge {
+  color: #FFD15C;
+  border-color: #C9962B;
+  background: #1F1609;
+  opacity: 1;
+}
+
+.education-chapter .section-kicker {
+  color: #E5B443;
+  opacity: 1;
+}
+
+.education-chapter .section-title,
+.education-chapter .section-title em {
+  color: #F4C44E;
+  opacity: 1;
+}
+
+.education-chapter .brass-rule {
+  background: linear-gradient(90deg, transparent, #E6B33E, transparent);
+}
 
 .parchment-scroll-stage {
   max-width: 940px;
@@ -3561,8 +3588,8 @@ body.shelby-archive {
 
 .parchment-roller-bar {
   height: 22px;
-  background: linear-gradient(180deg, #9A7954 0%, #5A4430 34%, #2A1F16 78%, #15100B 100%);
-  border: 1px solid var(--color-antique-gold);
+  background: linear-gradient(180deg, #D4A135 0%, #8F6116 38%, #4F3308 82%, #291A04 100%);
+  border: 1px solid #E5B94C;
   border-radius: 12px;
   position: relative;
   display: flex;
@@ -3582,10 +3609,10 @@ body.shelby-archive {
 .roller-finial {
   width: 28px;
   height: 28px;
-  background: radial-gradient(circle at 35% 30%, #FFF2C2 0%, #D4AF37 55%, #6B4E1B 100%);
+  background: radial-gradient(circle at 35% 30%, #FFE68A 0%, #D4AF37 55%, #734E12 100%);
   border-radius: 50%;
-  border: 1px solid #13120E;
-  box-shadow: 0 0 12px rgba(184, 138, 74, 0.55);
+  border: 1px solid #1C1306;
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.55);
 }
 
 .finial-left { transform: translateX(-8px); }
@@ -3627,10 +3654,10 @@ body.shelby-archive {
   width: 100%;
   height: 100%;
   border-radius: 6px;
-  background: linear-gradient(180deg, #B89D70 0%, #EFE2C6 28%, #D8C29B 64%, #8B7149 100%);
-  border-left: 3px solid #6E4F27;
-  border-right: 3px solid #6E4F27;
-  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.78), inset 0 2px 6px rgba(255, 250, 235, 0.45);
+  background: linear-gradient(180deg, #8B6015 0%, #DFB243 28%, #C08C23 64%, #6D490D 100%);
+  border-left: 3px solid #D4AF37;
+  border-right: 3px solid #D4AF37;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.78), inset 0 2px 6px rgba(255, 232, 150, 0.45);
 }
 
 .rolled-coil-end {
@@ -3639,8 +3666,8 @@ body.shelby-archive {
   bottom: 6px;
   width: 14px;
   border-radius: 50%;
-  background: repeating-radial-gradient(circle at center, #705532 0px, #705532 2px, #E8D5B0 2px, #E8D5B0 4px);
-  border: 1px solid #594225;
+  background: repeating-radial-gradient(circle at center, #5E3F0B 0px, #5E3F0B 2px, #E2B446 2px, #E2B446 4px);
+  border: 1px solid #8A6118;
 }
 
 .rolled-coil-end.left { left: -7px; }
@@ -3653,9 +3680,9 @@ body.shelby-archive {
   left: 50%;
   width: 34px;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, #52120C 0%, #9E2A20 45%, #52120C 100%);
-  border-left: 1px solid rgba(255, 215, 0, 0.55);
-  border-right: 1px solid rgba(255, 215, 0, 0.55);
+  background: linear-gradient(90deg, #3A2506 0%, #6D490E 45%, #3A2506 100%);
+  border-left: 1px solid #FFD700;
+  border-right: 1px solid #FFD700;
 }
 
 .rolled-wax-clasp {
@@ -3666,9 +3693,9 @@ body.shelby-archive {
   gap: 12px;
   padding: 9px 22px;
   border-radius: 999px;
-  background: radial-gradient(circle at 35% 30%, #A12D23 0%, #6D1912 65%, #440D08 100%);
+  background: linear-gradient(145deg, #2D1E07 0%, #170F04 100%);
   border: 1.5px solid #FFD700;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), 0 0 18px rgba(212, 175, 55, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.72), 0 0 18px rgba(212, 175, 55, 0.35);
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -3682,36 +3709,38 @@ body.shelby-archive {
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #FFF4D2;
+  color: #FFD75E;
+  opacity: 1;
 }
 
 .clasp-action {
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.14em;
-  color: #0B0A08;
-  background: linear-gradient(135deg, #FFF2C2, #D4AF37);
+  color: #160F04;
+  background: linear-gradient(135deg, #FFE175, #C89323);
   padding: 4px 10px;
   border-radius: 999px;
   font-weight: 700;
+  opacity: 1;
 }
 
-/* UNROLLING 3D PARCHMENT SHEET (0px HEIGHT WHEN WRAPPED -> ZERO DEAD SPACE) */
+/* UNROLLING 3D PARCHMENT SHEET (DEEP GOLDEN COLOR GRADING, 100% OPACITY TEXT) */
 .parchment-sheet {
   width: calc(100% - 28px);
   margin: 0 auto;
   height: 0px;
   overflow: hidden;
   opacity: 0;
-  background: linear-gradient(180deg, #DEC9A4 0%, #D8C29B 50%, #CBB389 100%);
-  color: #171511;
+  background: linear-gradient(180deg, #221707 0%, #171005 50%, #1F1507 100%);
+  color: #ECC04B;
   position: relative;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
-  border-left: 2px solid #8E6837;
-  border-right: 2px solid #8E6837;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72), inset 0 0 36px rgba(212, 175, 55, 0.16);
+  border-left: 2px solid #D4AF37;
+  border-right: 2px solid #D4AF37;
   transform-origin: top center;
   transform: rotateX(-16deg) translateZ(-10px);
-  transition: height 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: height 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: height, opacity, transform;
 }
 
@@ -3726,7 +3755,7 @@ body.shelby-archive {
 
 .parchment-header-crest {
   text-align: center;
-  border-bottom: 2px solid rgba(23, 21, 17, 0.35);
+  border-bottom: 1.5px solid #B88622;
   padding-bottom: 20px;
   margin-bottom: 32px;
 }
@@ -3735,28 +3764,32 @@ body.shelby-archive {
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.22em;
-  color: #6A5538;
+  color: #E2B340;
+  opacity: 1;
 }
 
 .parchment-main-title {
   font-family: var(--font-display);
   font-size: 34px;
   letter-spacing: 0.1em;
-  color: #171511;
+  color: #FFD35C;
   margin: 6px 0 4px;
+  opacity: 1;
 }
 
 .parchment-subtitle {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 17px;
-  color: #4A453C;
+  font-size: 17.5px;
+  color: #E8BA4A;
+  opacity: 1;
 }
 
 .parchment-flourish {
   font-size: 18px;
-  color: var(--color-antique-gold);
+  color: #F2C349;
   margin-top: 6px;
+  opacity: 1;
 }
 
 .parchment-entries-list {
@@ -3769,9 +3802,9 @@ body.shelby-archive {
 .parchment-entry {
   display: flex;
   gap: 22px;
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  transform: translate3d(0, 10px, 0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .parchment-scroll-stage.is-open .parchment-entry {
@@ -3779,14 +3812,11 @@ body.shelby-archive {
   transform: translate3d(0, 0, 0);
 }
 
-.parchment-scroll-stage.is-open .parchment-entry:nth-child(1) { transition-delay: 0.18s; }
-.parchment-scroll-stage.is-open .parchment-entry:nth-child(2) { transition-delay: 0.28s; }
-.parchment-scroll-stage.is-open .parchment-entry:nth-child(3) { transition-delay: 0.38s; }
-
 .entry-seal {
   font-size: 20px;
-  color: var(--color-antique-gold);
+  color: #F4C44E;
   line-height: 1;
+  opacity: 1;
 }
 
 .entry-meta {
@@ -3799,15 +3829,18 @@ body.shelby-archive {
 }
 
 .entry-years {
-  color: #7A6242;
-  font-weight: 600;
+  color: #F0C048;
+  font-weight: 700;
+  opacity: 1;
 }
 
 .entry-tag {
-  color: #555047;
+  color: #DDA934;
+  font-weight: 600;
+  opacity: 1;
 }
 
-/* Academic Qualification Typography: Cursive degrees + all text italic */
+/* Academic Qualification Typography: Cursive degrees + all text italic + Deep Golden */
 .education-chapter,
 .education-chapter * {
   font-style: italic !important;
@@ -3825,28 +3858,31 @@ body.shelby-archive {
   font-weight: 700;
   line-height: 1.24;
   letter-spacing: 0.01em;
-  color: #171511;
+  color: #FFD96B;
   margin-bottom: 4px;
+  opacity: 1;
 }
 
 .entry-school {
   font-family: var(--font-serif);
   font-weight: 600;
-  font-size: 17px;
-  color: #38342D;
+  font-size: 17.5px;
+  color: #E6B543;
   margin-bottom: 6px;
+  opacity: 1;
 }
 
 .entry-details {
   font-size: 14.5px;
-  color: #4A453C;
+  color: #E2B142;
   line-height: 1.65;
+  opacity: 1;
 }
 
 .parchment-close-bar {
   display: flex;
   justify-content: center;
-  border-top: 1px solid rgba(23, 21, 17, 0.22);
+  border-top: 1.5px solid #B88622;
   padding-top: 20px;
 }
 
@@ -3856,20 +3892,22 @@ body.shelby-archive {
   gap: 8px;
   padding: 8px 18px;
   border-radius: 999px;
-  border: 1px solid #6A5538;
-  background: rgba(23, 21, 17, 0.9);
-  color: #FFE89A;
+  border: 1px solid #D4AF37;
+  background: #241807;
+  color: #FFD562;
   font-family: var(--font-mono);
   font-size: 10.5px;
   letter-spacing: 0.14em;
+  font-weight: 700;
+  opacity: 1;
   cursor: pointer;
   transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
 .parchment-roll-btn:hover {
   transform: translateY(-2px);
-  background: #171511;
-  border-color: #D4AF37;
+  background: #332209;
+  border-color: #FFD700;
 }
 
 /* =========================================================
