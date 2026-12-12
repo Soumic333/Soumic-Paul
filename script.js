@@ -1460,8 +1460,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentCertIndex = 0;
   const totalCerts = CERTIFICATE_DATA.length;
-  const AUTOPLAY_CYCLE_MS = 6000; // 6 seconds display duration per certificate
-  const TRANSITION_DURATION_MS = 900; // 900ms cinematic film dissolve
+  const AUTOPLAY_CYCLE_MS = 2600; // 2.6 seconds display duration per certificate
+  const TRANSITION_DURATION_MS = 480; // 480ms cinematic film dissolve
 
   const projectorMat = document.getElementById('projectorMatBoard');
   const screeningActiveImg = document.getElementById('screeningActiveImg');
@@ -1545,24 +1545,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     isTransitioning = true;
 
-    // 1. FILM PROJECTOR FLICKER (150-250ms subtle brightness variation)
+    // 1. FILM PROJECTOR FLICKER (160ms subtle brightness variation)
     if (projectorMat) {
       projectorMat.classList.remove('film-flicker');
       void projectorMat.offsetWidth;
       projectorMat.classList.add('film-flicker');
       setTimeout(() => {
         projectorMat.classList.remove('film-flicker');
-      }, 230);
+      }, 180);
     }
 
-    // 2. WARM GOLD LIGHT SWEEP ACROSS SCREEN (700-900ms)
+    // 2. WARM GOLD LIGHT SWEEP ACROSS SCREEN (520ms)
     if (theatreSpotlightSweep) {
       theatreSpotlightSweep.classList.remove('sweep-active');
       void theatreSpotlightSweep.offsetWidth;
       theatreSpotlightSweep.classList.add('sweep-active');
       setTimeout(() => {
         theatreSpotlightSweep.classList.remove('sweep-active');
-      }, 880);
+      }, 540);
     }
 
     // 3. SYNCHRONIZED METADATA TRANSITION (Fade out, update content, enter with upward movement)
@@ -1580,7 +1580,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (certDescText) certDescText.textContent = nextCert.desc;
 
         theatreMetaWrap.classList.remove('meta-transitioning');
-      }, 280);
+      }, 160);
     }
 
     // 4. TWO-LAYER CINEMATIC DISSOLVE & GENTLE SCALE (1.025 -> 1.0)
@@ -1628,7 +1628,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         isTransitioning = false;
         preloadCertificateImage(currentCertIndex);
-      }, prefersReduced ? 130 : 920);
+      }, prefersReduced ? 130 : 500);
     } else {
       isTransitioning = false;
     }
