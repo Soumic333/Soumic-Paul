@@ -1101,7 +1101,7 @@
         <!-- TOP 3D HUD TELEMETRY -->
         <div class="eng-space-hud">
           <span class="eng-hud-badge"><i class="eng-live-dot"></i> 3D CIRCUIT BENCH // LIVE ENERGY BUS</span>
-          <span class="eng-hud-hint">MOVE POINTER TO TILT 3D STAGE &bull; FLIP SCHEMATIC OR ENTER 3D PROJECT WORLD</span>
+          <span class="eng-hud-hint">MOVE POINTER TO TILT 3D STAGE &bull; TAP SPECIMEN TO FLIP OR OPEN FULLSCREEN</span>
         </div>
 
         <!-- PRIMARY CASE FILE: 3D MULTI-PLANE HARDWARE CHASSIS -->
@@ -1124,7 +1124,7 @@
             <!-- LEFT COLUMN: 3D MULTI-LAYER HARDWARE SPECIMEN + LIVE OSCILLOSCOPE -->
             <div class="eng-3d-left-col">
               <div class="eng-specimen-perspective">
-                <div class="eng-specimen-card-3d" id="engSpecimenCard3d">
+                <div class="eng-specimen-card-3d" id="engSpecimenCard3d" role="button" tabindex="0" aria-label="Tap to flip between hardware prototype and circuit schematic">
                   <!-- FRONT FACE: PHYSICAL PROTOTYPE IN 3D -->
                   <div class="eng-specimen-face eng-face-front">
                     <div class="case-media-frame eng-3d-media-frame">
@@ -1140,7 +1140,7 @@
                       </div>
                     </div>
                     <div class="case-photo-overlay eng-3d-photo-badge">
-                      <span class="overlay-badge">PHYSICAL PIEZOELECTRIC HARVESTER</span>
+                      <span class="overlay-badge">PHYSICAL HARDWARE &bull; TAP TO FLIP ↻</span>
                     </div>
                     <div class="eng-3d-array-chip" aria-hidden="true">40&times; PIEZO ARRAY</div>
                   </div>
@@ -1151,7 +1151,7 @@
                       <img src="assets/Piezo Circuit Diagram.png" alt="Piezoelectric Conditioning Circuit Diagram" class="case-main-photo eng-schematic-photo" loading="lazy" decoding="async" />
                     </div>
                     <div class="case-photo-overlay eng-3d-photo-badge">
-                      <span class="overlay-badge">CIRCUIT SCHEMATIC // CONDITIONER</span>
+                      <span class="overlay-badge">CIRCUIT SCHEMATIC &bull; TAP TO FLIP ↻</span>
                     </div>
                     <div class="eng-3d-array-chip">5.0V REGULATED DC</div>
                   </div>
@@ -1164,8 +1164,11 @@
                   <button type="button" class="eng-3d-control-btn" id="engFlipSpecimenBtn" aria-pressed="false">
                     <span>↻</span> <span id="engFlipBtnLabel">3D FLIP TO SCHEMATIC</span>
                   </button>
-                  <button type="button" class="eng-3d-control-btn" id="engEnlargeSpecimenBtn" title="Open Fullscreen Image">
-                    <span>🔍</span> <span>ZOOM</span>
+                  <button type="button" class="eng-3d-control-btn" onclick="openImage('assets/Footstep.jpeg')" title="Fullscreen Hardware Circuit Photo">
+                    <span>⛶</span> <span>FULLSCREEN HARDWARE</span>
+                  </button>
+                  <button type="button" class="eng-3d-control-btn" onclick="openImage('assets/Piezo Circuit Diagram.png')" title="Fullscreen Circuit Schematic">
+                    <span>⚡</span> <span>FULLSCREEN SCHEMATIC</span>
                   </button>
                 </div>
 

@@ -347,6 +347,14 @@
 
               <!-- LAYER 3: TRANSLUCENT 3D STEPPING PRESSURE PLATE OVER 40x DISCS (Z = +48px) -->
               <button type="button" class="rig-step-plate plate-landscape" id="rigStepPlate" aria-label="Step on 40x Piezo Array Pad to generate 0.1 mV">
+                <span class="plate-attract-rings" aria-hidden="true">
+                  <i class="attract-ring"></i>
+                  <i class="attract-ring delay"></i>
+                </span>
+                <span class="plate-attract-beacon" aria-hidden="true">
+                  <span class="beacon-arrow">👇</span>
+                  <span class="beacon-text">STEP ON PIEZO!</span>
+                </span>
                 <span class="plate-face-top">
                   <span class="plate-reticle">
                     <svg class="plate-foot-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -357,7 +365,7 @@
                     </svg>
                   </span>
                   <span class="plate-label-main">STEP HERE &bull; +0.1 mV</span>
-                  <span class="plate-label-sub">40&times; PIEZO MATRIX</span>
+                  <span class="plate-label-sub">TAP TO STEP ON 40&times; PIEZO</span>
                 </span>
                 <span class="plate-edge edge-front"></span>
                 <span class="plate-edge edge-right"></span>
@@ -506,19 +514,22 @@
         <!-- 3D FLIPPABLE & TILTABLE PROTOTYPE / SCHEMATIC CHAMBER -->
         <div class="cs3d-proto-chamber">
           <div class="cs3d-proto-toolbar">
-            <span class="cs3d-proto-label">3D HOLOGRAPHIC SPECIMEN CHAMBER // DRAG POINTER TO TILT</span>
+            <span class="cs3d-proto-label">3D HOLOGRAPHIC SPECIMEN // TAP CIRCUIT TO FLIP HARDWARE &harr; SCHEMATIC</span>
             <div class="cs3d-proto-actions">
               <button type="button" class="eng-3d-control-btn" id="cs3dProtoFlipBtn">
                 <span>↻</span><span id="cs3dProtoFlipText">3D FLIP TO SCHEMATIC</span>
               </button>
-              <button type="button" class="eng-3d-control-btn" id="cs3dProtoZoomBtn">
-                <span>🔍</span><span>FULLSCREEN INSPECT</span>
+              <button type="button" class="eng-3d-control-btn" onclick="openImage('assets/Footstep.jpeg')" title="Fullscreen Hardware Photo">
+                <span>⛶</span><span>FULLSCREEN HARDWARE</span>
+              </button>
+              <button type="button" class="eng-3d-control-btn" onclick="openImage('assets/Piezo Circuit Diagram.png')" title="Fullscreen Circuit Schematic">
+                <span>⚡</span><span>FULLSCREEN SCHEMATIC</span>
               </button>
             </div>
           </div>
 
           <div class="cs3d-proto-perspective">
-            <div class="cs3d-proto-card" id="cs3dProtoCard">
+            <div class="cs3d-proto-card" id="cs3dProtoCard" role="button" tabindex="0" aria-label="Tap to flip between hardware prototype and circuit schematic">
               <!-- FRONT: HARDWARE PROTOTYPE -->
               <div class="cs3d-proto-face face-front">
                 <div class="cs-image-frame cs3d-image-frame">
@@ -526,7 +537,7 @@
                   <div class="eng-scan-beam" aria-hidden="true"></div>
                   <div class="cs3d-callout-pin pin-1">40&times; PIEZO ARRAY MATRIX</div>
                   <div class="cs3d-callout-pin pin-2">BRIDGE RECTIFICATION BUS</div>
-                  <div class="cs3d-callout-pin pin-3">REGULATED STORAGE CELL</div>
+                  <div class="cs3d-callout-pin pin-3">TAP HARDWARE TO FLIP ↻</div>
                 </div>
               </div>
               <!-- BACK: CIRCUIT BLUEPRINT -->
@@ -535,7 +546,7 @@
                   <img src="assets/Piezo Circuit Diagram.png" alt="Piezoelectric Power Conditioning Circuit Blueprint" class="cs-prototype-img" loading="lazy" decoding="async" />
                   <div class="cs3d-callout-pin pin-1">BRIDGE DIODE STAGE</div>
                   <div class="cs3d-callout-pin pin-2">CAPACITIVE SMOOTHING</div>
-                  <div class="cs3d-callout-pin pin-3">DC-DC BOOST + LOAD</div>
+                  <div class="cs3d-callout-pin pin-3">TAP SCHEMATIC TO FLIP ↻</div>
                 </div>
               </div>
             </div>

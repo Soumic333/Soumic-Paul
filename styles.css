@@ -8404,7 +8404,12 @@ body.shelby-archive {
   width: 100%;
   height: 315px;
   transform-style: preserve-3d;
+  cursor: pointer;
   transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eng-specimen-card-3d:hover .eng-3d-media-frame {
+  border-color: #FFD700;
 }
 
 .eng-specimen-card-3d.is-flipped {
@@ -9723,6 +9728,12 @@ body.shelby-archive {
   border: 1px solid #FFE89A;
   box-shadow: 0 3px 7px rgba(0, 0, 0, 0.75);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: piezoIdleGlow 2.8s ease-in-out infinite;
+}
+
+@keyframes piezoIdleGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.25); }
 }
 
 .cs3d-harvester-rig.is-pulsing .piezo-disc-3d {
@@ -9742,21 +9753,88 @@ body.shelby-archive {
   background: transparent;
   cursor: pointer;
   transform-style: preserve-3d;
-  transform: translateZ(50px);
+  transform: translateZ(52px);
+  animation: plateInviteFloat 2.4s ease-in-out infinite;
   transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes plateInviteFloat {
+  0%, 100% { transform: translateZ(50px); }
+  50% { transform: translateZ(60px); }
+}
+
 .rig-step-plate.plate-landscape:hover {
-  transform: translateZ(58px);
+  animation: none;
+  transform: translateZ(64px);
 }
 
 .rig-step-plate.plate-landscape.is-pressed,
 .cs3d-harvester-rig.is-pulsing .rig-step-plate.plate-landscape {
-  transform: translateZ(30px);
+  animation: none;
+  transform: translateZ(28px);
 }
 
 .rig-step-plate.plate-landscape .plate-face-top {
-  background: linear-gradient(145deg, rgba(46, 36, 22, 0.56), rgba(20, 16, 11, 0.62));
+  background: linear-gradient(145deg, rgba(56, 42, 22, 0.62), rgba(24, 18, 10, 0.68));
+  border: 2px solid #FFD700;
+  box-shadow: inset 0 0 28px rgba(255, 215, 0, 0.28), 0 0 24px rgba(255, 215, 0, 0.32);
+}
+
+.plate-attract-rings {
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+  transform: translateZ(2px);
+}
+
+.attract-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 215, 0, 0.72);
+  animation: plateAttractPulse 2.1s cubic-bezier(0.16, 0.85, 0.35, 1) infinite;
+}
+
+.attract-ring.delay {
+  animation-delay: 1.05s;
+}
+
+@keyframes plateAttractPulse {
+  0% { transform: scale(0.96); opacity: 0.9; }
+  100% { transform: scale(1.16); opacity: 0; }
+}
+
+.plate-attract-beacon {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(18px);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FFF6D6 0%, #FFD700 100%);
+  color: #0B0A08;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  border: 1px solid #FFFFFF;
+  box-shadow: 0 8px 20px rgba(255, 215, 0, 0.52);
+  animation: beaconBob 1.35s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.beacon-arrow {
+  font-size: 12px;
+  line-height: 1;
+}
+
+@keyframes beaconBob {
+  0%, 100% { transform: translateX(-50%) translateZ(18px) translateY(0); }
+  50% { transform: translateX(-50%) translateZ(24px) translateY(-5px); }
 }
 
 .plate-face-top {
@@ -10465,7 +10543,12 @@ body.shelby-archive {
   width: 100%;
   height: 440px;
   transform-style: preserve-3d;
+  cursor: pointer;
   transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cs3d-proto-card:hover .cs3d-image-frame {
+  border-color: #FFD700;
 }
 
 .cs3d-proto-card.is-flipped {
@@ -11026,7 +11109,9 @@ body.shelby-archive {
   .rig-volt-float-badge,
   .bulb-glass,
   .bulb-filament,
-  .bulb-status-pill.is-lit .bulb-status-dot {
+  .bulb-status-pill.is-lit .bulb-status-dot,
+  .plate-attract-beacon,
+  .rig-step-plate.plate-landscape .plate-face-top {
     box-shadow: none !important;
   }
   .bulb-halo-aura {
@@ -11073,7 +11158,11 @@ body.shelby-archive {
   .cs3d-icon-prism,
   .prism-orbit-ring,
   .tm-orbit-ring,
-  .cs3d-tm-bob-slot {
+  .cs3d-tm-bob-slot,
+  .piezo-disc-3d,
+  .rig-step-plate.plate-landscape,
+  .attract-ring,
+  .plate-attract-beacon {
     animation: none !important;
   }
 }

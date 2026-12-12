@@ -2784,7 +2784,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const engSpecimenCard = document.getElementById('engSpecimenCard3d');
   const engFlipBtn = document.getElementById('engFlipSpecimenBtn');
   const engFlipLabel = document.getElementById('engFlipBtnLabel');
-  const engZoomBtn = document.getElementById('engEnlargeSpecimenBtn');
   const engShockLayer = document.getElementById('engShockwaveLayer');
   const engVoltageReadout = document.getElementById('engVoltageReadout');
   const engLiveStatusPill = document.getElementById('engLiveStatusPill');
@@ -2872,23 +2871,26 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 1250);
     };
 
-    if (engFlipBtn && engSpecimenCard) {
-      engFlipBtn.addEventListener('click', () => {
+    if (engSpecimenCard) {
+      const toggleEngSpecimenFlip = () => {
         const flipped = engSpecimenCard.classList.toggle('is-flipped');
-        engFlipBtn.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+        if (engFlipBtn) engFlipBtn.setAttribute('aria-pressed', flipped ? 'true' : 'false');
         if (engFlipLabel) {
           engFlipLabel.textContent = flipped ? '3D FLIP TO PROTOTYPE' : '3D FLIP TO SCHEMATIC';
         }
-      });
-    }
+      };
 
-    if (engZoomBtn) {
-      engZoomBtn.addEventListener('click', () => {
-        const isFlipped = engSpecimenCard && engSpecimenCard.classList.contains('is-flipped');
-        if (typeof window.openImage === 'function') {
-          window.openImage(isFlipped ? 'assets/Piezo Circuit Diagram.png' : 'assets/Footstep.jpeg');
+      engSpecimenCard.addEventListener('click', toggleEngSpecimenFlip);
+      engSpecimenCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleEngSpecimenFlip();
         }
       });
+
+      if (engFlipBtn) {
+        engFlipBtn.addEventListener('click', toggleEngSpecimenFlip);
+      }
     }
 
     engStage.addEventListener('mousemove', (e) => {
@@ -3503,29 +3505,32 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------------------------------------------------------
-     16D. STAGE 02 PROTOTYPE FLIP / TILT / ZOOM
+     16D. STAGE 02 PROTOTYPE TAP-TO-FLIP & FULLSCREEN
      --------------------------------------------------------- */
   const cs3dProtoCard = document.getElementById('cs3dProtoCard');
   const cs3dProtoFlipBtn = document.getElementById('cs3dProtoFlipBtn');
   const cs3dProtoFlipText = document.getElementById('cs3dProtoFlipText');
-  const cs3dProtoZoomBtn = document.getElementById('cs3dProtoZoomBtn');
 
-  if (cs3dProtoCard && cs3dProtoFlipBtn) {
-    cs3dProtoFlipBtn.addEventListener('click', () => {
+  if (cs3dProtoCard) {
+    const toggleProtoFlip = () => {
       const flipped = cs3dProtoCard.classList.toggle('is-flipped');
+      if (cs3dProtoFlipBtn) cs3dProtoFlipBtn.setAttribute('aria-pressed', flipped ? 'true' : 'false');
       if (cs3dProtoFlipText) {
         cs3dProtoFlipText.textContent = flipped ? '3D FLIP TO PROTOTYPE' : '3D FLIP TO SCHEMATIC';
       }
-    });
-  }
+    };
 
-  if (cs3dProtoZoomBtn && cs3dProtoCard) {
-    cs3dProtoZoomBtn.addEventListener('click', () => {
-      const flipped = cs3dProtoCard.classList.contains('is-flipped');
-      if (typeof window.openImage === 'function') {
-        window.openImage(flipped ? 'assets/Piezo Circuit Diagram.png' : 'assets/Footstep.jpeg');
+    cs3dProtoCard.addEventListener('click', toggleProtoFlip);
+    cs3dProtoCard.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleProtoFlip();
       }
     });
+
+    if (cs3dProtoFlipBtn) {
+      cs3dProtoFlipBtn.addEventListener('click', toggleProtoFlip);
+    }
   }
 
   /* ---------------------------------------------------------
