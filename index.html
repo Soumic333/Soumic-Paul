@@ -1295,81 +1295,93 @@
         <div class="brass-rule"></div>
       </div>
 
-      <div class="parchment-scroll-stage" id="parchmentScrollStage">
-        <!-- TOP ROLLER BAR -->
-        <div class="parchment-roller-bar roller-top">
-          <div class="roller-finial finial-left"></div>
-          <div class="roller-core"></div>
-          <div class="roller-finial finial-right"></div>
-        </div>
-
-        <!-- UNROLLING PARCHMENT SHEET -->
-        <div class="parchment-sheet" id="parchmentSheet">
-          <div class="parchment-header-crest">
-            <span class="crest-code">ACADEMIA • CURRICULUM • EST. 2020</span>
-            <h3 class="parchment-main-title">Academic Qualification</h3>
-            <p class="parchment-subtitle">Authentic academic qualifications and foundational training</p>
-            <div class="parchment-flourish">❦</div>
+      <div class="parchment-scroll-stage is-wrapped" id="parchmentScrollStage">
+        <div class="parchment-3d-rig" id="parchment3dRig">
+          <!-- TOP 3D WOOD & BRASS ROLLER BAR -->
+          <div class="parchment-roller-bar roller-top" id="parchmentRollerTop">
+            <div class="roller-finial finial-left"></div>
+            <div class="roller-core"></div>
+            <div class="roller-finial finial-right"></div>
           </div>
 
-          <div class="parchment-entries-list">
-            <!-- 1. AUST -->
-            <div class="parchment-entry">
-              <div class="entry-seal">✦</div>
-              <div class="entry-body">
-                <div class="entry-meta">
-                  <span class="entry-years">2023 – PRESENT</span>
-                  <span class="entry-tag">BACHELOR OF SCIENCE</span>
-                </div>
-                <h4 class="entry-degree">B.Sc. in Electrical &amp; Electronic Engineering</h4>
-                <p class="entry-school">Ahsanullah University of Science &amp; Technology (AUST)</p>
-              </div>
-            </div>
+          <!-- WRAPPED STATE: 3D ROLLED PARCHMENT CYLINDER + INTERACTIVE SEAL CLASP -->
+          <button type="button" class="parchment-rolled-bundle" id="parchmentOpenTrigger" aria-expanded="false" aria-controls="parchmentSheet">
+            <span class="rolled-paper-cylinder">
+              <span class="rolled-coil-end left"></span>
+              <span class="rolled-coil-end right"></span>
+              <span class="rolled-ribbon-band"></span>
+              <span class="rolled-wax-clasp">
+                <span class="clasp-title">ACADEMIC RECORD</span>
+                <span class="clasp-action">CLICK TO UNROLL ✦</span>
+              </span>
+            </span>
+          </button>
 
-            <!-- 2. AKMCC -->
-            <div class="parchment-entry">
-              <div class="entry-seal">✦</div>
-              <div class="entry-body">
-                <div class="entry-meta">
-                  <span class="entry-years">2020 – 2022</span>
-                  <span class="entry-tag">HIGHER SECONDARY CERTIFICATE</span>
-                </div>
-                <h4 class="entry-degree">Higher Secondary Certificate (HSC) — Science</h4>
-                <p class="entry-school">Abdul Kadir Mollah City College (AKMCC)</p>
+          <!-- UNROLLING 3D PARCHMENT SHEET -->
+          <div class="parchment-sheet" id="parchmentSheet" aria-hidden="true">
+            <div class="parchment-sheet-inner" id="parchmentSheetInner">
+              <div class="parchment-header-crest">
+                <span class="crest-code">ACADEMIA &bull; CURRICULUM &bull; EST. 2020</span>
+                <h3 class="parchment-main-title">Academic Qualification</h3>
+                <p class="parchment-subtitle">Authentic academic qualifications and foundational training</p>
+                <div class="parchment-flourish">❦</div>
               </div>
-            </div>
 
-            <!-- 3. GSCA -->
-            <div class="parchment-entry">
-              <div class="entry-seal">✦</div>
-              <div class="entry-body">
-                <div class="entry-meta">
-                  <span class="entry-years">UNTIL 2020</span>
-                  <span class="entry-tag">SECONDARY SCHOOL CERTIFICATE</span>
+              <div class="parchment-entries-list">
+                <!-- 1. AUST -->
+                <div class="parchment-entry">
+                  <div class="entry-seal">✦</div>
+                  <div class="entry-body">
+                    <div class="entry-meta">
+                      <span class="entry-years">2023 – PRESENT</span>
+                      <span class="entry-tag">BACHELOR OF SCIENCE</span>
+                    </div>
+                    <h4 class="entry-degree">B.Sc. in Electrical &amp; Electronic Engineering</h4>
+                    <p class="entry-school">Ahsanullah University of Science &amp; Technology (AUST)</p>
+                  </div>
                 </div>
-                <h4 class="entry-degree">Secondary School Certificate (SSC) — Science</h4>
-                <p class="entry-school">Gazipur Shaheen Cadet Academy (GSCA)</p>
+
+                <!-- 2. AKMCC -->
+                <div class="parchment-entry">
+                  <div class="entry-seal">✦</div>
+                  <div class="entry-body">
+                    <div class="entry-meta">
+                      <span class="entry-years">2020 – 2022</span>
+                      <span class="entry-tag">HIGHER SECONDARY CERTIFICATE</span>
+                    </div>
+                    <h4 class="entry-degree">Higher Secondary Certificate (HSC) — Science</h4>
+                    <p class="entry-school">Abdul Kadir Mollah City College (AKMCC)</p>
+                  </div>
+                </div>
+
+                <!-- 3. GSCA -->
+                <div class="parchment-entry">
+                  <div class="entry-seal">✦</div>
+                  <div class="entry-body">
+                    <div class="entry-meta">
+                      <span class="entry-years">UNTIL 2020</span>
+                      <span class="entry-tag">SECONDARY SCHOOL CERTIFICATE</span>
+                    </div>
+                    <h4 class="entry-degree">Secondary School Certificate (SSC) — Science</h4>
+                    <p class="entry-school">Gazipur Shaheen Cadet Academy (GSCA)</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="parchment-close-bar">
+                <button type="button" class="parchment-roll-btn" id="parchmentCloseBtn">
+                  <span>↺</span><span>ROLL UP PARCHMENT</span>
+                </button>
               </div>
             </div>
           </div>
 
-          <div class="parchment-footer-stamp">
-            <div class="wax-seal-emblem">
-              <span>VERIFIED</span>
-              <strong>AUST EEE</strong>
-            </div>
-            <div class="stamp-citation">
-              <span>ACADEMIC CREDENTIAL // REF: EDU-SP-2026</span>
-              <span>VERIFIED INSTITUTIONAL RECORD</span>
-            </div>
+          <!-- BOTTOM 3D WOOD & BRASS ROLLER BAR -->
+          <div class="parchment-roller-bar roller-bottom" id="parchmentRollerBottom">
+            <div class="roller-finial finial-left"></div>
+            <div class="roller-core"></div>
+            <div class="roller-finial finial-right"></div>
           </div>
-        </div>
-
-        <!-- BOTTOM ROLLER BAR -->
-        <div class="parchment-roller-bar roller-bottom">
-          <div class="roller-finial finial-left"></div>
-          <div class="roller-core"></div>
-          <div class="roller-finial finial-right"></div>
         </div>
       </div>
     </section>

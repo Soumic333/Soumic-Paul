@@ -3538,50 +3538,189 @@ body.shelby-archive {
    ========================================================= */
 
 .parchment-scroll-stage {
-  max-width: 960px;
+  max-width: 940px;
   margin: 0 auto;
   position: relative;
+  perspective: 1600px;
+}
+
+.parchment-3d-rig {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .parchment-roller-bar {
   height: 22px;
-  background: linear-gradient(180deg, #5A4430 0%, #2A1F16 100%);
+  background: linear-gradient(180deg, #9A7954 0%, #5A4430 34%, #2A1F16 78%, #15100B 100%);
   border: 1px solid var(--color-antique-gold);
+  border-radius: 12px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-  z-index: 2;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.72);
+  transform-style: preserve-3d;
+  transform: translateZ(14px);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 4;
+}
+
+.parchment-scroll-stage.is-open .roller-bottom {
+  transform: translateZ(14px) rotateX(360deg);
 }
 
 .roller-finial {
-  width: 26px;
-  height: 26px;
-  background: var(--color-antique-gold);
+  width: 28px;
+  height: 28px;
+  background: radial-gradient(circle at 35% 30%, #FFF2C2 0%, #D4AF37 55%, #6B4E1B 100%);
   border-radius: 50%;
   border: 1px solid #13120E;
-  box-shadow: 0 0 10px rgba(184, 138, 74, 0.5);
+  box-shadow: 0 0 12px rgba(184, 138, 74, 0.55);
 }
 
 .finial-left { transform: translateX(-8px); }
 .finial-right { transform: translateX(8px); }
 
-.parchment-sheet {
-  background: #D8C29B;
-  color: #171511;
-  padding: 52px 64px;
+/* WRAPPED 3D ROLLED PARCHMENT CYLINDER */
+.parchment-rolled-bundle {
+  display: block;
+  width: calc(100% - 28px);
+  height: 76px;
+  margin: -4px auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
   position: relative;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  z-index: 3;
+  transform-style: preserve-3d;
+  transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease, margin 0.55s ease, transform 0.28s ease;
+}
+
+.parchment-rolled-bundle:hover {
+  transform: translateZ(14px) scale(1.015);
+}
+
+.parchment-scroll-stage.is-open .parchment-rolled-bundle {
+  height: 0px;
+  margin: 0 auto;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rolled-paper-cylinder {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #B89D70 0%, #EFE2C6 28%, #D8C29B 64%, #8B7149 100%);
+  border-left: 3px solid #6E4F27;
+  border-right: 3px solid #6E4F27;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.78), inset 0 2px 6px rgba(255, 250, 235, 0.45);
+}
+
+.rolled-coil-end {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 14px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center, #705532 0px, #705532 2px, #E8D5B0 2px, #E8D5B0 4px);
+  border: 1px solid #594225;
+}
+
+.rolled-coil-end.left { left: -7px; }
+.rolled-coil-end.right { right: -7px; }
+
+.rolled-ribbon-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 34px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #52120C 0%, #9E2A20 45%, #52120C 100%);
+  border-left: 1px solid rgba(255, 215, 0, 0.55);
+  border-right: 1px solid rgba(255, 215, 0, 0.55);
+}
+
+.rolled-wax-clasp {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 22px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #A12D23 0%, #6D1912 65%, #440D08 100%);
+  border: 1.5px solid #FFD700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), 0 0 18px rgba(212, 175, 55, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.parchment-rolled-bundle:hover .rolled-wax-clasp {
+  transform: scale(1.05);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85), 0 0 26px rgba(255, 215, 0, 0.55);
+}
+
+.clasp-title {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #FFF4D2;
+}
+
+.clasp-action {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #0B0A08;
+  background: linear-gradient(135deg, #FFF2C2, #D4AF37);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+/* UNROLLING 3D PARCHMENT SHEET (0px HEIGHT WHEN WRAPPED -> ZERO DEAD SPACE) */
+.parchment-sheet {
+  width: calc(100% - 28px);
+  margin: 0 auto;
+  height: 0px;
+  overflow: hidden;
+  opacity: 0;
+  background: linear-gradient(180deg, #DEC9A4 0%, #D8C29B 50%, #CBB389 100%);
+  color: #171511;
+  position: relative;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
   border-left: 2px solid #8E6837;
   border-right: 2px solid #8E6837;
+  transform-origin: top center;
+  transform: rotateX(-16deg) translateZ(-10px);
+  transition: height 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: height, opacity, transform;
+}
+
+.parchment-scroll-stage.is-open .parchment-sheet {
+  opacity: 1;
+  transform: rotateX(0deg) translateZ(0px);
+}
+
+.parchment-sheet-inner {
+  padding: 46px 58px 34px;
 }
 
 .parchment-header-crest {
   text-align: center;
   border-bottom: 2px solid rgba(23, 21, 17, 0.35);
   padding-bottom: 20px;
-  margin-bottom: 36px;
+  margin-bottom: 32px;
 }
 
 .crest-code {
@@ -3615,14 +3754,26 @@ body.shelby-archive {
 .parchment-entries-list {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  margin-bottom: 40px;
+  gap: 28px;
+  margin-bottom: 30px;
 }
 
 .parchment-entry {
   display: flex;
   gap: 22px;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.parchment-scroll-stage.is-open .parchment-entry {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.parchment-scroll-stage.is-open .parchment-entry:nth-child(1) { transition-delay: 0.18s; }
+.parchment-scroll-stage.is-open .parchment-entry:nth-child(2) { transition-delay: 0.28s; }
+.parchment-scroll-stage.is-open .parchment-entry:nth-child(3) { transition-delay: 0.38s; }
 
 .entry-seal {
   font-size: 20px;
@@ -3670,37 +3821,33 @@ body.shelby-archive {
   line-height: 1.65;
 }
 
-.parchment-footer-stamp {
+.parchment-close-bar {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid rgba(23, 21, 17, 0.25);
-  padding-top: 22px;
-}
-
-.wax-seal-emblem {
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #8C241B 0%, #56140E 100%);
-  color: var(--color-vintage-ivory);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-size: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  border-top: 1px solid rgba(23, 21, 17, 0.22);
+  padding-top: 20px;
 }
 
-.stamp-citation {
-  display: flex;
-  flex-direction: column;
+.parchment-roll-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid #6A5538;
+  background: rgba(23, 21, 17, 0.9);
+  color: #FFE89A;
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  color: #6A5538;
-  text-align: right;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.parchment-roll-btn:hover {
+  transform: translateY(-2px);
+  background: #171511;
+  border-color: #D4AF37;
 }
 
 /* =========================================================
@@ -4787,8 +4934,21 @@ body.shelby-archive {
     text-align: center;
   }
 
-  .parchment-sheet {
-    padding: 32px 22px;
+  .parchment-sheet-inner {
+    padding: 28px 20px 24px;
+  }
+
+  .parchment-rolled-bundle {
+    height: 68px;
+  }
+
+  .rolled-wax-clasp {
+    padding: 7px 14px;
+    gap: 8px;
+  }
+
+  .clasp-title {
+    font-size: 11px;
   }
 
   .parchment-entry {
@@ -4796,14 +4956,11 @@ body.shelby-archive {
     gap: 8px;
   }
 
-  .parchment-footer-stamp {
-    flex-direction: column;
-    gap: 18px;
-    text-align: center;
-  }
-
-  .stamp-citation {
-    text-align: center;
+  .parchment-roller-bar,
+  .rolled-paper-cylinder,
+  .rolled-wax-clasp,
+  .parchment-sheet {
+    box-shadow: none !important;
   }
 
   .theatre-projection-screen-wrap {

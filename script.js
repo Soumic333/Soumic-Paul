@@ -1300,20 +1300,93 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
-     11. CHAPTER 03: THE ROLLING PARCHMENT (EDUCATION)
+     11. CHAPTER 03: INTERACTIVE 3D ROLLING PARCHMENT (EDUCATION)
+     Starts wrapped with zero dead space; click unrolls in 3D smoothly
      ========================================================= */
+  const parchmentStage = document.getElementById('parchmentScrollStage');
+  const parchmentRig = document.getElementById('parchment3dRig');
   const parchmentSheet = document.getElementById('parchmentSheet');
-  if (parchmentSheet) {
-    const parchmentObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          parchmentSheet.classList.add('parchment-unrolled');
-          parchmentObserver.unobserve(parchmentSheet);
-        }
-      });
-    }, { threshold: 0.16 });
+  const parchmentSheetInner = document.getElementById('parchmentSheetInner');
+  const parchmentOpenTrigger = document.getElementById('parchmentOpenTrigger');
+  const parchmentCloseBtn = document.getElementById('parchmentCloseBtn');
+  const parchmentRollerTop = document.getElementById('parchmentRollerTop');
+  const parchmentRollerBottom = document.getElementById('parchmentRollerBottom');
 
-    parchmentObserver.observe(parchmentSheet);
+  if (parchmentStage && parchmentSheet && parchmentSheetInner) {
+    let isParchmentOpen = false;
+    let parchmentTimer = null;
+
+    const openParchment = () => {
+      if (isParchmentOpen) return;
+      isParchmentOpen = true;
+      clearTimeout(parchmentTimer);
+
+      const targetH = parchmentSheetInner.scrollHeight;
+      parchmentStage.classList.remove('is-wrapped');
+      parchmentStage.classList.add('is-open');
+      parchmentSheet.style.height = '0px';
+      void parchmentSheet.offsetHeight;
+      parchmentSheet.style.height = `${targetH}px`;
+
+      if (parchmentOpenTrigger) parchmentOpenTrigger.setAttribute('aria-expanded', 'true');
+      parchmentSheet.setAttribute('aria-hidden', 'false');
+
+      if (typeof window.triggerCinematicSpark === 'function' && parchmentOpenTrigger) {
+        const rect = parchmentOpenTrigger.getBoundingClientRect();
+        window.triggerCinematicSpark(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
+      }
+
+      parchmentTimer = setTimeout(() => {
+        if (isParchmentOpen) parchmentSheet.style.height = 'auto';
+      }, 880);
+    };
+
+    const closeParchment = () => {
+      if (!isParchmentOpen) return;
+      isParchmentOpen = false;
+      clearTimeout(parchmentTimer);
+
+      const currentH = parchmentSheetInner.scrollHeight || parchmentSheet.scrollHeight;
+      parchmentSheet.style.height = `${currentH}px`;
+      void parchmentSheet.offsetHeight;
+      parchmentStage.classList.remove('is-open');
+      parchmentStage.classList.add('is-wrapped');
+      parchmentSheet.style.height = '0px';
+
+      if (parchmentOpenTrigger) parchmentOpenTrigger.setAttribute('aria-expanded', 'false');
+      parchmentSheet.setAttribute('aria-hidden', 'true');
+    };
+
+    if (parchmentOpenTrigger) {
+      parchmentOpenTrigger.addEventListener('click', openParchment);
+    }
+    if (parchmentCloseBtn) {
+      parchmentCloseBtn.addEventListener('click', closeParchment);
+    }
+    [parchmentRollerTop, parchmentRollerBottom].forEach((roller) => {
+      if (!roller) return;
+      roller.style.cursor = 'pointer';
+      roller.addEventListener('click', () => {
+        if (isParchmentOpen) closeParchment();
+        else openParchment();
+      });
+    });
+
+    // Interactive 3D perspective tilt on hover
+    if (parchmentRig && !prefersReduced) {
+      parchmentStage.addEventListener('mousemove', (e) => {
+        if (window.innerWidth <= 900) return;
+        const rect = parchmentStage.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+        const maxRotX = isParchmentOpen ? 2.5 : 7.5;
+        const maxRotY = isParchmentOpen ? 3.2 : 6.0;
+        parchmentRig.style.transform = `rotateX(${(-ny * maxRotX).toFixed(2)}deg) rotateY(${(nx * maxRotY).toFixed(2)}deg)`;
+      });
+      parchmentStage.addEventListener('mouseleave', () => {
+        parchmentRig.style.transform = '';
+      });
+    }
   }
 
   /* =========================================================
@@ -1367,13 +1440,13 @@ document.addEventListener('DOMContentLoaded', () => {
       ref: "AUST-CASE-2024"
     },
     {
-      title: "OSCILLON 1.0 — Line Follower Robot",
+      title: "Oscillon 1.0 Idea & Pitch",
       issuer: "IEEE AUST STUDENT BRANCH",
-      category: "ROBOTICS & AUTONOMY",
-      year: "2024",
-      desc: "National robotics competition merit for designing, programming, and racing high-speed autonomous PID-controlled Line Follower Robots.",
+      category: "IDEA & PITCH COMPETITION",
+      year: "2025",
+      desc: "Certificate of Participation in the Idea & Pitch segment of IEEE AUST Student Branch presents OSCILLON (6–7 September, 2025).",
       img: "assets/Certificates/OSCILLON.png",
-      ref: "OSC-LFR-2024"
+      ref: "OSC-PITCH-2025"
     },
     {
       title: "PRISM AI Creative Awards 2026",
