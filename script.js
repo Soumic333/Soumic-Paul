@@ -3102,22 +3102,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Universal 3D Card Pointer Tilt ([data-tilt-3d])
+  // Universal 3D Card Pointer Tilt & Dynamic Specular Light Tracking
   const tiltNodes = document.querySelectorAll('[data-tilt-3d]');
   if (tiltNodes.length > 0 && !prefersReduced) {
     tiltNodes.forEach((el) => {
+      const isTeamCard = el.classList.contains('cs3d-tm-card');
       el.addEventListener('mousemove', (e) => {
         if (window.innerWidth <= 900) return;
         const rect = el.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        el.style.transform = `perspective(1200px) rotateX(${(-ny * 6).toFixed(2)}deg) rotateY(${(nx * 7).toFixed(2)}deg) translateZ(6px)`;
+        const px = e.clientX - rect.left;
+        const py = e.clientY - rect.top;
+        el.style.setProperty('--mx', `${px.toFixed(1)}px`);
+        el.style.setProperty('--my', `${py.toFixed(1)}px`);
+
+        const nx = (px / rect.width - 0.5) * 2;
+        const ny = (py / rect.height - 0.5) * 2;
+        if (isTeamCard) {
+          el.style.transform = `translateZ(40px) scale(1.03) rotateX(${(-ny * 6.5).toFixed(2)}deg) rotateY(${(nx * 8.5).toFixed(2)}deg)`;
+        } else {
+          el.style.transform = `perspective(1400px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg) translateZ(10px)`;
+        }
       });
       el.addEventListener('mouseleave', () => {
         el.style.transform = '';
       });
     });
   }
+
+  // Dynamic Cursor Specular Glare for Instrument Cards (Voltmeter & Lifetime Recorder)
+  document.querySelectorAll('.cs3d-voltmeter-card, .cs3d-lifetime-card').forEach((card) => {
+    card.addEventListener('mousemove', (e) => {
+      if (window.innerWidth <= 900) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+      card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+    });
+  });
 
   // 3D Scroll Entrance Reveal & Active HUD Nav Tracking
   const revealNodes = document.querySelectorAll('.cs3d-reveal-node');

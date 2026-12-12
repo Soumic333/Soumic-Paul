@@ -60,11 +60,11 @@
       <!-- 1. HERO + FULL-WIDTH LANDSCAPE 3D HARDWARE RIG SIMULATOR -->
       <section class="cs-hero cs3d-hero-landscape cs3d-reveal-node" id="cs3dRigSection">
         <div class="cs3d-hero-monolith cs3d-hero-banner" data-tilt-3d>
-          <div class="cs3d-slab-glow" aria-hidden="true"></div>
-          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+          <span class="arch-corner tl" aria-hidden="true"></span>
+          <span class="arch-corner tr" aria-hidden="true"></span>
+          <span class="arch-corner bl" aria-hidden="true"></span>
+          <span class="arch-corner br" aria-hidden="true"></span>
+          <div class="monolith-top-rail" aria-hidden="true"></div>
 
           <div class="cs3d-banner-top">
             <div class="cs3d-banner-copy">
@@ -352,11 +352,8 @@
                   <i class="attract-ring"></i>
                   <i class="attract-ring delay"></i>
                 </span>
-                <span class="plate-attract-beacon" aria-hidden="true">
-                  <span class="beacon-arrow">👇</span>
-                  <span class="beacon-text">STEP ON PIEZO!</span>
-                </span>
                 <span class="plate-face-top">
+                  <span class="plate-laser-sweep" aria-hidden="true"></span>
                   <span class="plate-reticle">
                     <svg class="plate-foot-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M8 14c0-3 1.5-7 3.8-7 2 0 3.2 2.2 3.2 5 0 2-1.1 3.6-1.4 5.2-.3 1.5.2 3.3-1.6 3.8-2 .5-4-1.5-4-7z"/>
@@ -366,7 +363,7 @@
                     </svg>
                   </span>
                   <span class="plate-label-main">STEP HERE &bull; +0.1 mV</span>
-                  <span class="plate-label-sub">TAP TO STEP ON 40&times; PIEZO</span>
+                  <span class="plate-label-sub">TAP TO ACTUATE 40&times; PIEZO</span>
                 </span>
                 <span class="plate-edge edge-front"></span>
                 <span class="plate-edge edge-right"></span>
@@ -462,15 +459,17 @@
         </div>
 
         <div class="cs-visual-card cs3d-slab" data-tilt-3d>
-          <div class="cs3d-slab-glow" aria-hidden="true"></div>
-          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+          <span class="arch-corner tl" aria-hidden="true"></span>
+          <span class="arch-corner tr" aria-hidden="true"></span>
+          <span class="arch-corner bl" aria-hidden="true"></span>
+          <span class="arch-corner br" aria-hidden="true"></span>
+          <div class="slab-conduit-spine" aria-hidden="true"><i class="conduit-packet"></i></div>
 
           <div class="cs-icon-wrapper cs3d-icon-prism">
-            <div class="prism-orbit-ring" aria-hidden="true"></div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="aperture-arc" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="36" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1.2" stroke-dasharray="42 18 16 18"/>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="12" y1="8" x2="12" y2="12"></line>
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -497,10 +496,17 @@
         </div>
 
         <div class="cs-visual-card cs3d-slab" data-tilt-3d>
-          <div class="cs3d-slab-glow" aria-hidden="true"></div>
+          <span class="arch-corner tl" aria-hidden="true"></span>
+          <span class="arch-corner tr" aria-hidden="true"></span>
+          <span class="arch-corner bl" aria-hidden="true"></span>
+          <span class="arch-corner br" aria-hidden="true"></span>
+          <div class="slab-conduit-spine" aria-hidden="true"><i class="conduit-packet"></i></div>
+
           <div class="cs-icon-wrapper cs3d-icon-prism">
-            <div class="prism-orbit-ring" aria-hidden="true"></div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="aperture-arc" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="36" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1.2" stroke-dasharray="42 18 16 18"/>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
               <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
             </svg>
@@ -670,15 +676,17 @@
         </div>
 
         <div class="cs-visual-card cs3d-slab" data-tilt-3d>
-          <div class="cs3d-slab-glow" aria-hidden="true"></div>
-          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+          <span class="arch-corner tl" aria-hidden="true"></span>
+          <span class="arch-corner tr" aria-hidden="true"></span>
+          <span class="arch-corner bl" aria-hidden="true"></span>
+          <span class="arch-corner br" aria-hidden="true"></span>
+          <div class="slab-conduit-spine" aria-hidden="true"><i class="conduit-packet"></i></div>
 
           <div class="cs-icon-wrapper cs3d-icon-prism">
-            <div class="prism-orbit-ring" aria-hidden="true"></div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="aperture-arc" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="36" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1.2" stroke-dasharray="42 18 16 18"/>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
             </svg>
           </div>
@@ -703,15 +711,17 @@
         </div>
 
         <div class="cs-visual-card cs3d-slab" data-tilt-3d>
-          <div class="cs3d-slab-glow" aria-hidden="true"></div>
-          <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
-          <span class="eng-standoff standoff-br" aria-hidden="true"></span>
+          <span class="arch-corner tl" aria-hidden="true"></span>
+          <span class="arch-corner tr" aria-hidden="true"></span>
+          <span class="arch-corner bl" aria-hidden="true"></span>
+          <span class="arch-corner br" aria-hidden="true"></span>
+          <div class="slab-conduit-spine" aria-hidden="true"><i class="conduit-packet"></i></div>
 
           <div class="cs-icon-wrapper cs3d-icon-prism">
-            <div class="prism-orbit-ring" aria-hidden="true"></div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="aperture-arc" viewBox="0 0 80 80" aria-hidden="true">
+              <circle cx="40" cy="40" r="36" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1.2" stroke-dasharray="42 18 16 18"/>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
               <circle cx="12" cy="7" r="4"></circle>
             </svg>
@@ -729,89 +739,109 @@
         </div>
       </section>
 
-      <!-- 8. 07 // MY TEAM (3D HOLOGRAPHIC ENGINEERING COLLABORATORS) -->
+      <!-- 8. 07 // MY TEAM (3D PANORAMIC ARCHITECTURAL SHOWCASE) -->
       <section class="cs-section cs3d-reveal-node" id="cs3dMyTeam">
         <div class="cs3d-section-head">
           <span class="cs3d-stage-chip">STAGE 07 // ENGINEERING COLLABORATORS</span>
           <h2 class="cs-section-title">My Team</h2>
         </div>
 
-        <div class="teammates-grid cs3d-tm-grid">
+        <div class="teammates-grid cs3d-tm-grid cs3d-tm-panoramic">
           <!-- Shakir Farhan -->
-          <div class="cs3d-tm-bob-slot">
-            <article class="teammate-card cs3d-tm-card" data-tilt-3d>
-              <div class="cs3d-slab-glow" aria-hidden="true"></div>
-              <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-br" aria-hidden="true"></span>
-              <div class="tm-3d-index">UNIT // 01</div>
+          <article class="teammate-card cs3d-tm-card pan-outer-left" data-tilt-3d>
+            <span class="arch-corner tl" aria-hidden="true"></span>
+            <span class="arch-corner tr" aria-hidden="true"></span>
+            <span class="arch-corner bl" aria-hidden="true"></span>
+            <span class="arch-corner br" aria-hidden="true"></span>
+            <div class="tm-card-top-bar">
+              <span class="tm-3d-index">UNIT // 01</span>
+              <span class="tm-discipline-dot"></span>
+            </div>
+            <div class="tm-portrait-stage">
+              <div class="tm-reticle-frame" aria-hidden="true">
+                <span class="rt-c tl"></span><span class="rt-c tr"></span>
+                <span class="rt-c bl"></span><span class="rt-c br"></span>
+              </div>
               <div class="teammate-photo-wrap cs3d-tm-avatar">
-                <div class="tm-orbit-ring" aria-hidden="true"></div>
-                <div class="tm-orbit-ring inner" aria-hidden="true"></div>
                 <img src="assets/Shakir.jpg" alt="Shakir Farhan" class="teammate-photo" loading="lazy" decoding="async" />
               </div>
-              <h3 class="teammate-name">Shakir Farhan</h3>
-              <p class="teammate-role">Hardware Fabrication &amp; Wiring</p>
-            </article>
-          </div>
+            </div>
+            <h3 class="teammate-name">Shakir Farhan</h3>
+            <div class="tm-role-divider" aria-hidden="true"></div>
+            <p class="teammate-role">Hardware Fabrication &amp; Wiring</p>
+          </article>
 
           <!-- Shafin Bin Mahbub -->
-          <div class="cs3d-tm-bob-slot">
-            <article class="teammate-card cs3d-tm-card" data-tilt-3d>
-              <div class="cs3d-slab-glow" aria-hidden="true"></div>
-              <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-br" aria-hidden="true"></span>
-              <div class="tm-3d-index">UNIT // 02</div>
+          <article class="teammate-card cs3d-tm-card pan-inner-left" data-tilt-3d>
+            <span class="arch-corner tl" aria-hidden="true"></span>
+            <span class="arch-corner tr" aria-hidden="true"></span>
+            <span class="arch-corner bl" aria-hidden="true"></span>
+            <span class="arch-corner br" aria-hidden="true"></span>
+            <div class="tm-card-top-bar">
+              <span class="tm-3d-index">UNIT // 02</span>
+              <span class="tm-discipline-dot"></span>
+            </div>
+            <div class="tm-portrait-stage">
+              <div class="tm-reticle-frame" aria-hidden="true">
+                <span class="rt-c tl"></span><span class="rt-c tr"></span>
+                <span class="rt-c bl"></span><span class="rt-c br"></span>
+              </div>
               <div class="teammate-photo-wrap cs3d-tm-avatar">
-                <div class="tm-orbit-ring" aria-hidden="true"></div>
-                <div class="tm-orbit-ring inner" aria-hidden="true"></div>
                 <img src="assets/Shafin.jpeg" alt="Shafin Bin Mahbub" class="teammate-photo" loading="lazy" decoding="async" />
               </div>
-              <h3 class="teammate-name">Shafin Bin Mahbub</h3>
-              <p class="teammate-role">Simulation &amp; Circuit Modeling</p>
-            </article>
-          </div>
+            </div>
+            <h3 class="teammate-name">Shafin Bin Mahbub</h3>
+            <div class="tm-role-divider" aria-hidden="true"></div>
+            <p class="teammate-role">Simulation &amp; Circuit Modeling</p>
+          </article>
 
           <!-- Rifat Habib -->
-          <div class="cs3d-tm-bob-slot">
-            <article class="teammate-card cs3d-tm-card" data-tilt-3d>
-              <div class="cs3d-slab-glow" aria-hidden="true"></div>
-              <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-br" aria-hidden="true"></span>
-              <div class="tm-3d-index">UNIT // 03</div>
+          <article class="teammate-card cs3d-tm-card pan-inner-right" data-tilt-3d>
+            <span class="arch-corner tl" aria-hidden="true"></span>
+            <span class="arch-corner tr" aria-hidden="true"></span>
+            <span class="arch-corner bl" aria-hidden="true"></span>
+            <span class="arch-corner br" aria-hidden="true"></span>
+            <div class="tm-card-top-bar">
+              <span class="tm-3d-index">UNIT // 03</span>
+              <span class="tm-discipline-dot"></span>
+            </div>
+            <div class="tm-portrait-stage">
+              <div class="tm-reticle-frame" aria-hidden="true">
+                <span class="rt-c tl"></span><span class="rt-c tr"></span>
+                <span class="rt-c bl"></span><span class="rt-c br"></span>
+              </div>
               <div class="teammate-photo-wrap cs3d-tm-avatar">
-                <div class="tm-orbit-ring" aria-hidden="true"></div>
-                <div class="tm-orbit-ring inner" aria-hidden="true"></div>
                 <img src="assets/RIfat%20Habib.jpeg" alt="Rifat Habib" class="teammate-photo" loading="lazy" decoding="async" />
               </div>
-              <h3 class="teammate-name">Rifat Habib</h3>
-              <p class="teammate-role">Logistics &amp; Demonstration Bench</p>
-            </article>
-          </div>
+            </div>
+            <h3 class="teammate-name">Rifat Habib</h3>
+            <div class="tm-role-divider" aria-hidden="true"></div>
+            <p class="teammate-role">Logistics &amp; Demonstration Bench</p>
+          </article>
 
           <!-- Tasmiah Jannat -->
-          <div class="cs3d-tm-bob-slot">
-            <article class="teammate-card cs3d-tm-card" data-tilt-3d>
-              <div class="cs3d-slab-glow" aria-hidden="true"></div>
-              <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
-              <span class="eng-standoff standoff-br" aria-hidden="true"></span>
-              <div class="tm-3d-index">UNIT // 04</div>
+          <article class="teammate-card cs3d-tm-card pan-outer-right" data-tilt-3d>
+            <span class="arch-corner tl" aria-hidden="true"></span>
+            <span class="arch-corner tr" aria-hidden="true"></span>
+            <span class="arch-corner bl" aria-hidden="true"></span>
+            <span class="arch-corner br" aria-hidden="true"></span>
+            <div class="tm-card-top-bar">
+              <span class="tm-3d-index">UNIT // 04</span>
+              <span class="tm-discipline-dot"></span>
+            </div>
+            <div class="tm-portrait-stage">
+              <div class="tm-reticle-frame" aria-hidden="true">
+                <span class="rt-c tl"></span><span class="rt-c tr"></span>
+                <span class="rt-c bl"></span><span class="rt-c br"></span>
+              </div>
               <div class="teammate-photo-wrap cs3d-tm-avatar">
-                <div class="tm-orbit-ring" aria-hidden="true"></div>
-                <div class="tm-orbit-ring inner" aria-hidden="true"></div>
                 <img src="assets/Tasmiah.jpeg" alt="Tasmiah Jannat" class="teammate-photo" loading="lazy" decoding="async" />
               </div>
-              <h3 class="teammate-name">Tasmiah Jannat</h3>
-              <p class="teammate-role">Presentation &amp; Technical Documentation</p>
-            </article>
-          </div>
+            </div>
+            <h3 class="teammate-name">Tasmiah Jannat</h3>
+            <div class="tm-role-divider" aria-hidden="true"></div>
+            <p class="teammate-role">Presentation &amp; Technical Documentation</p>
+          </article>
         </div>
       </section>
 
