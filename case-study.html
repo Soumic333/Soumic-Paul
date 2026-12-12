@@ -56,124 +56,297 @@
   <main class="cs-page-wrapper cs3d-world-stage" id="cs3dWorldStage">
     <div class="cs-container">
 
-      <!-- 1. HERO + INTERACTIVE 3D HARDWARE RIG SIMULATOR -->
-      <section class="cs-hero cs3d-hero-grid cs3d-reveal-node" id="cs3dRigSection">
-        <div class="cs3d-hero-monolith" data-tilt-3d>
+      <!-- 1. HERO + FULL-WIDTH LANDSCAPE 3D HARDWARE RIG SIMULATOR -->
+      <section class="cs-hero cs3d-hero-landscape cs3d-reveal-node" id="cs3dRigSection">
+        <div class="cs3d-hero-monolith cs3d-hero-banner" data-tilt-3d>
           <div class="cs3d-slab-glow" aria-hidden="true"></div>
           <span class="eng-standoff standoff-tl" aria-hidden="true"></span>
           <span class="eng-standoff standoff-tr" aria-hidden="true"></span>
           <span class="eng-standoff standoff-bl" aria-hidden="true"></span>
           <span class="eng-standoff standoff-br" aria-hidden="true"></span>
 
-          <p class="cs-subtitle cs3d-z-1">ARCHIVE FILE N° 01 &bull; 3D ENGINEERING WORLD</p>
-          <h1 class="cs3d-z-2">Footstep Power<br><em>Harvesting System</em></h1>
-          <p class="cs-outcome cs3d-z-1">
-            A fully realized hardware prototype validating the conversion of mechanical energy from ambient human footsteps into stable, conditioned electrical energy for practical low-power applications.
-          </p>
+          <div class="cs3d-banner-top">
+            <div class="cs3d-banner-copy">
+              <p class="cs-subtitle cs3d-z-1">ARCHIVE FILE N° 01 &bull; 3D ENGINEERING WORLD</p>
+              <h1 class="cs3d-z-2">Footstep Power <em>Harvesting System</em></h1>
+              <p class="cs-outcome cs3d-z-1">
+                A fully realized hardware prototype validating the conversion of mechanical energy from ambient human footsteps into stable, conditioned electrical energy for practical low-power applications.
+              </p>
+            </div>
 
-          <div class="cs3d-hero-metrics cs3d-z-2">
-            <div class="cs3d-metric-chip">
-              <span class="metric-k">TRANSDUCERS</span>
-              <span class="metric-v">40&times; PIEZO DISCS</span>
-            </div>
-            <div class="cs3d-metric-chip">
-              <span class="metric-k">OUTPUT PER STEP</span>
-              <span class="metric-v" id="cs3dHeroVolt">0.1 mV</span>
-            </div>
-            <div class="cs3d-metric-chip">
-              <span class="metric-k">LIFETIME RECORDED</span>
-              <span class="metric-v" id="cs3dHeroLifetime">0.0 mV</span>
+            <div class="cs3d-hero-metrics cs3d-z-2">
+              <div class="cs3d-metric-chip">
+                <span class="metric-k">TRANSDUCERS</span>
+                <span class="metric-v">40&times; PIEZO DISCS</span>
+              </div>
+              <div class="cs3d-metric-chip">
+                <span class="metric-k">OUTPUT PER STEP</span>
+                <span class="metric-v" id="cs3dHeroVolt">0.1 mV</span>
+              </div>
+              <div class="cs3d-metric-chip">
+                <span class="metric-k">LIFETIME RECORDED</span>
+                <span class="metric-v" id="cs3dHeroLifetime">0.0 mV</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- TRUE 3D CSS MULTI-LAYER PIEZOELECTRIC HARDWARE RIG -->
-        <div class="cs3d-rig-arena" id="cs3dRigArena">
+        <!-- FULL-LANDSCAPE 3D VEROBOARD SCHEMATIC MODEL (EVERY COMPONENT EXCEPT ARDUINO) -->
+        <div class="cs3d-rig-arena cs3d-rig-landscape" id="cs3dRigArena">
           <div class="cs3d-rig-hud-top">
-            <span class="cs3d-rig-tag"><i class="eng-live-dot"></i> INTERACTIVE 3D FOOTSTEP HARVESTER</span>
-            <span class="cs3d-rig-hint">DRAG 360° TO INSPECT &bull; STEP ON PAD TO GENERATE 0.1 mV</span>
+            <span class="cs3d-rig-tag"><i class="eng-live-dot"></i> 3D VEROBOARD HARDWARE MODEL // FULL SCHEMATIC TOPOLOGY</span>
+            <span class="cs3d-rig-hint">DRAG 360° TO INSPECT ALL COMPONENTS &bull; STEP ON 40&times; PIEZO PAD TO GENERATE +0.1 mV &amp; BLINK 5W BULB</span>
           </div>
 
-          <div class="cs3d-rig-viewport" id="cs3dRigViewport">
+          <div class="cs3d-rig-viewport cs3d-landscape-viewport" id="cs3dRigViewport">
             <div class="rig-volt-popups" id="rigVoltPopups" aria-hidden="true"></div>
-            <div class="cs3d-harvester-rig" id="cs3dHarvesterRig">
 
-              <!-- LAYER 0: SUB-FLOOR ENERGY HALO & SHOCKWAVE -->
+            <div class="cs3d-harvester-rig cs3d-landscape-rig" id="cs3dHarvesterRig">
+
+              <!-- LAYER 0: SUB-FLOOR SHADOW & KINETIC SHOCKWAVE -->
               <div class="rig-floor-shadow">
                 <div class="rig-shockwave-ring" id="rigShockwave1"></div>
                 <div class="rig-shockwave-ring delay" id="rigShockwave2"></div>
               </div>
 
-              <!-- LAYER 1: 3D PCB COPPER BASEBOARD (Z = 0) -->
-              <div class="rig-pcb-slab">
+              <!-- LAYER 1: 3D VEROBOARD / PROTOTYPING BASEBOARD (780 x 368) -->
+              <div class="rig-pcb-slab rig-veroboard-slab">
                 <div class="rig-slab-edge edge-front"></div>
                 <div class="rig-slab-edge edge-back"></div>
                 <div class="rig-slab-edge edge-left"></div>
                 <div class="rig-slab-edge edge-right"></div>
 
-                <!-- ANIMATED COPPER CIRCUIT BUS TRACES -->
-                <div class="rig-pcb-traces" aria-hidden="true">
-                  <span class="pcb-trace trace-1"><i class="trace-pulse"></i></span>
-                  <span class="pcb-trace trace-2"><i class="trace-pulse delay"></i></span>
-                  <span class="pcb-trace trace-3"><i class="trace-pulse"></i></span>
-                </div>
-
-                <!-- 3D HARDWARE MODULES MOUNTED ON PCB -->
+                <!-- 3D HARDWARE MODULES + CONNECTING WIRES -->
                 <div class="rig-pcb-modules">
-                  <!-- BRIDGE RECTIFIER 3D IC -->
-                  <div class="rig-mod-block mod-rectifier" title="Bridge Rectifier">
-                    <div class="mod-top"><span>BRIDGE IC</span></div>
-                    <div class="mod-front"></div>
-                    <div class="mod-side"></div>
+
+                  <!-- SCHEMATIC CONNECTING WIRES & ANIMATED CURRENT PULSES -->
+                  <svg class="rig-wires-svg" viewBox="0 0 752 340" aria-hidden="true">
+                    <!-- Piezo Array to D1-D4 Bridge -->
+                    <path class="wire-path gold" d="M 208 88 H 236" />
+                    <path class="wire-path dark" d="M 208 142 H 236" />
+                    <!-- D1-D4 to C1, C2, U1 7805, C3 -->
+                    <path class="wire-path gold" d="M 294 94 H 394 V 88 H 460" />
+                    <path class="wire-path dark" d="M 272 152 H 442" />
+                    <!-- U1 Output via S1 to TP4056 & 18650 Battery -->
+                    <path class="wire-path gold" d="M 444 88 V 32 H 498" />
+                    <path class="wire-path gold" d="M 556 32 V 56" />
+                    <path class="wire-path red" d="M 488 94 V 74 H 512" />
+                    <path class="wire-path gold" d="M 512 126 V 144" />
+                    <!-- Boost Converter MT3608 to Right Load Bus -->
+                    <path class="wire-path gold" d="M 596 156 H 628 V 36 H 644" />
+                    <path class="wire-path gold" d="M 628 106 H 644" />
+                    <path class="wire-path gold" d="M 628 168 H 644" />
+                    <!-- Lower Branch: S2 -> 60W Inverter -> AC Socket (220V) -->
+                    <path class="wire-path red" d="M 272 152 V 236 H 288" />
+                    <path class="wire-path red" d="M 328 236 H 352" />
+                    <path class="wire-path gold" d="M 454 236 H 474" />
+                    <!-- AC Socket (220V) Wires directly to 5W Bulb Station -->
+                    <path class="wire-path ac-hot" d="M 526 226 H 642" />
+                    <path class="wire-path ac-neu" d="M 526 248 H 642" />
+                    <!-- S3 -> R2-R5 (10k Ohm Bank) -->
+                    <path class="wire-path gold" d="M 476 156 V 284 H 494" />
+                    <!-- Animated Current Pulse Overlay on Step -->
+                    <path class="wire-surge-line" d="M 208 88 H 236 M 294 94 H 444 V 32 H 498 M 512 126 V 156 H 628 V 36 H 644 M 628 106 H 644 M 628 168 H 644" />
+                    <path class="wire-surge-line ac" d="M 272 152 V 236 H 474 M 526 226 H 642 M 526 248 H 642" />
+                  </svg>
+
+                  <!-- ZONE 1 SILKSCREEN LABEL -->
+                  <div class="pcb-zone-tag tag-piezo">40&times; PIEZOELECTRIC ARRAY</div>
+
+                  <!-- ZONE 2: D1-D4 SCHOTTKY DIODES (1N5819) BRIDGE -->
+                  <div class="pcb-comp-group comp-bridge" title="D1-D4: Schottky Diodes (1N5819) Bridge Rectifier">
+                    <div class="diode-3d d1"><span>1N5819</span></div>
+                    <div class="diode-3d d2"><span>1N5819</span></div>
+                    <div class="diode-3d d3"><span>1N5819</span></div>
+                    <div class="diode-3d d4"><span>1N5819</span></div>
+                    <span class="pcb-silkscreen">D1&ndash;D4 (1N5819)</span>
                   </div>
 
-                  <!-- DUAL 3D ELECTROLYTIC CAPACITORS -->
-                  <div class="rig-mod-caps" title="Smoothing Capacitors">
-                    <div class="rig-cap-cyl">
-                      <span class="cap-top"></span>
-                      <span class="cap-label">470&mu;F</span>
+                  <!-- C1: 4700 uF 25V ELECTROLYTIC CAPACITOR -->
+                  <div class="pcb-comp-group comp-c1" title="C1: 4700 uF 25V Electrolytic Capacitor">
+                    <div class="cap-elec-3d">
+                      <span class="elec-top">4700&mu;F</span>
+                      <span class="elec-wall"></span>
                     </div>
-                    <div class="rig-cap-cyl small">
-                      <span class="cap-top"></span>
-                      <span class="cap-label">100&mu;F</span>
+                    <span class="pcb-silkscreen">C1 4700&mu;F</span>
+                  </div>
+
+                  <!-- C2: 100 nF CERAMIC CAPACITOR -->
+                  <div class="pcb-comp-group comp-c2" title="C2: 100 nF Ceramic Capacitor">
+                    <div class="cap-ceramic-3d"><span>104</span></div>
+                    <span class="pcb-silkscreen">C2 100nF</span>
+                  </div>
+
+                  <!-- U1: 7805 VOLTAGE REGULATOR (TO-220) -->
+                  <div class="pcb-comp-group comp-u1" title="U1: 7805 5V Voltage Regulator">
+                    <div class="reg-7805-3d">
+                      <span class="reg-heatsink">7805</span>
+                      <span class="reg-body">U1</span>
+                      <span class="reg-pins"><i></i><i></i><i></i></span>
+                    </div>
+                    <span class="pcb-silkscreen">U1 7805</span>
+                  </div>
+
+                  <!-- C3: 100 nF CERAMIC CAPACITOR -->
+                  <div class="pcb-comp-group comp-c3" title="C3: 100 nF Ceramic Capacitor">
+                    <div class="cap-ceramic-3d"><span>104</span></div>
+                    <span class="pcb-silkscreen">C3 100nF</span>
+                  </div>
+
+                  <!-- ZONE 3: S1, 18650 BATTERY + HOLDER, TP4056, BOOST MT3608 -->
+                  <div class="pcb-comp-group comp-s1" title="S1: Charging Isolator Switch">
+                    <div class="switch-3d active">
+                      <span class="sw-knob"></span>
+                    </div>
+                    <span class="pcb-silkscreen">S1</span>
+                  </div>
+
+                  <div class="pcb-comp-group comp-battery" title="18650 Li-ion Battery (3.7V) + Holder">
+                    <div class="battery-holder-3d">
+                      <div class="battery-cell-18650">
+                        <div class="batt-charge-fill" id="rigBatteryFill"></div>
+                        <span class="batt-cell-label">18650 3.7V &bull; <strong id="rigBatteryPct">0%</strong></span>
+                      </div>
+                    </div>
+                    <span class="pcb-silkscreen">18650 + HOLDER</span>
+                  </div>
+
+                  <div class="pcb-comp-group comp-tp4056" title="TP4056 Li-Ion Charging Module">
+                    <div class="module-pcb-3d mod-tp4056">
+                      <span class="mod-top">TP4056 CHG</span>
+                      <span class="mod-front"></span>
+                      <span class="mod-side"></span>
+                      <i class="mod-led"></i>
                     </div>
                   </div>
 
-                  <!-- 3D BOOST CONVERTER COIL -->
-                  <div class="rig-mod-block mod-boost" title="DC-DC Boost Converter">
-                    <div class="mod-top"><span>BOOST DC</span></div>
-                    <div class="mod-front"></div>
-                    <div class="mod-side"></div>
-                  </div>
-
-                  <!-- 3D RECHARGEABLE BATTERY CELL -->
-                  <div class="rig-mod-battery" title="Storage Battery Cell">
-                    <div class="batt-body">
-                      <div class="batt-charge-fill" id="rigBatteryFill"></div>
-                      <span class="batt-txt" id="rigBatteryPct">0%</span>
+                  <div class="pcb-comp-group comp-mt3608" title="Boost Converter (MT3608)">
+                    <div class="module-pcb-3d mod-mt3608">
+                      <span class="mod-top">MT3608 BOOST</span>
+                      <span class="mod-front"></span>
+                      <span class="mod-side"></span>
+                      <span class="mt-inductor"></span>
+                      <span class="mt-pot"></span>
                     </div>
                   </div>
 
-                  <!-- 3D LED LOAD BAR -->
-                  <div class="rig-mod-leds" id="rigLedArray" title="Demonstration LED Array">
-                    <span class="rig-led"></span>
-                    <span class="rig-led"></span>
-                    <span class="rig-led"></span>
-                    <span class="rig-led"></span>
+                  <!-- ZONE 4: S2, 60W INVERTER (DC TO AC), AC SOCKET (220V), S3, R2-R5 (10k Ohm) -->
+                  <div class="pcb-comp-group comp-s2" title="S2: Inverter Power Switch">
+                    <div class="switch-3d active">
+                      <span class="sw-knob"></span>
+                    </div>
+                    <span class="pcb-silkscreen">S2</span>
+                  </div>
+
+                  <div class="pcb-comp-group comp-inverter" title="60 W Inverter (DC to AC)">
+                    <div class="module-pcb-3d mod-inverter">
+                      <span class="mod-top">60W INVERTER<br><small>DC &rarr; AC</small></span>
+                      <span class="mod-front"></span>
+                      <span class="mod-side"></span>
+                    </div>
+                  </div>
+
+                  <div class="pcb-comp-group comp-ac-socket" title="AC Socket (220 V)">
+                    <div class="ac-socket-3d">
+                      <span class="ac-pin top"></span>
+                      <span class="ac-pin left"></span>
+                      <span class="ac-pin right"></span>
+                    </div>
+                    <span class="pcb-silkscreen">AC 220V</span>
+                  </div>
+
+                  <div class="pcb-comp-group comp-s3" title="S3: Load Divider Switch">
+                    <div class="switch-3d active">
+                      <span class="sw-knob"></span>
+                    </div>
+                    <span class="pcb-silkscreen">S3</span>
+                  </div>
+
+                  <div class="pcb-comp-group comp-r-bank" title="R2-R5: 10 kOhm Resistor Bank">
+                    <div class="resistor-bank-3d">
+                      <div class="resistor-3d"><i></i><span>R2</span></div>
+                      <div class="resistor-3d"><i></i><span>R3</span></div>
+                      <div class="resistor-3d"><i></i><span>R4</span></div>
+                      <div class="resistor-3d"><i></i><span>R5</span></div>
+                    </div>
+                    <span class="pcb-silkscreen">R2&ndash;R5 (10k&Omega;)</span>
+                  </div>
+
+                  <!-- ZONE 5: USB 5V, 16x2 LCD, R1 220 Ohm + POWER LED, 5W BULB (NO ARDUINO) -->
+                  <div class="pcb-comp-group comp-usb" title="USB 5 V Output Port">
+                    <div class="usb-port-3d">
+                      <span class="usb-slot">USB 5V</span>
+                    </div>
+                    <span class="pcb-silkscreen">USB 5V OUT</span>
+                  </div>
+
+                  <div class="pcb-comp-group comp-lcd" title="16x2 LCD Display (5 V)">
+                    <div class="lcd-module-3d">
+                      <div class="lcd-screen">
+                        <span id="rigLcdLine1">PIEZO: +0.1mV</span>
+                        <span id="rigLcdLine2">TOT: 0.0mV</span>
+                      </div>
+                    </div>
+                    <span class="pcb-silkscreen">16&times;2 LCD (5V)</span>
+                  </div>
+
+                  <div class="pcb-comp-group comp-r1-led" title="R1 (220 Ohm) + Power Indicator LED">
+                    <div class="r1-led-row">
+                      <div class="resistor-3d r1"><i></i><span>220&Omega;</span></div>
+                      <span class="rig-led power-led" id="rigPowerLed"></span>
+                    </div>
+                    <span class="pcb-silkscreen">R1 220&Omega; + LED</span>
+                  </div>
+
+                  <!-- 5W BULB WIRED TO 220V AC SOCKET -->
+                  <div class="rig-bulb-station on-board" id="rigBulbStation" title="5W Bulb Connected to 220V AC Output">
+                    <div class="bulb-socket-base">
+                      <span class="rig-slab-edge edge-front"></span>
+                      <span class="rig-slab-edge edge-back"></span>
+                      <span class="rig-slab-edge edge-left"></span>
+                      <span class="rig-slab-edge edge-right"></span>
+                      <span class="socket-term term-pos">+</span>
+                      <span class="socket-term term-neg">-</span>
+                      <span class="socket-collar"></span>
+                      <span class="socket-watt-badge">5W BULB</span>
+                    </div>
+
+                    <div class="bulb-vertical-mount" aria-hidden="true">
+                      <div class="bulb-halo-aura"></div>
+                      <div class="bulb-plane plane-0">
+                        <span class="bulb-glass"></span>
+                        <span class="bulb-filament"></span>
+                        <span class="bulb-screw-cap"></span>
+                      </div>
+                      <div class="bulb-plane plane-60">
+                        <span class="bulb-glass"></span>
+                        <span class="bulb-filament"></span>
+                        <span class="bulb-screw-cap"></span>
+                      </div>
+                      <div class="bulb-plane plane-120">
+                        <span class="bulb-glass"></span>
+                        <span class="bulb-filament"></span>
+                        <span class="bulb-screw-cap"></span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <!-- LAYER 2: 3D 4x4 PIEZO TRANSDUCER DISC MATRIX (Z = +28px) -->
-              <div class="rig-piezo-matrix" id="rigPiezoMatrix">
-                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
-                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
-                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
-                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+              <!-- LAYER 2: ALL 40x PIEZOELECTRIC TRANSDUCER DISCS (5x8 = 40 DISCS, Z = +22px) -->
+              <div class="rig-piezo-matrix matrix-40" id="rigPiezoMatrix" title="40x Piezoelectric Disc Transducers">
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
+                <div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div><div class="piezo-disc-3d"></div>
               </div>
 
-              <!-- LAYER 3: 3D STEPPING PRESSURE PLATE (Z = +58px) -->
-              <button type="button" class="rig-step-plate" id="rigStepPlate" aria-label="Step on 3D Piezo Pad to generate 0.1 mV">
+              <!-- LAYER 3: TRANSLUCENT 3D STEPPING PRESSURE PLATE OVER 40x DISCS (Z = +48px) -->
+              <button type="button" class="rig-step-plate plate-landscape" id="rigStepPlate" aria-label="Step on 40x Piezo Array Pad to generate 0.1 mV">
                 <span class="plate-face-top">
                   <span class="plate-reticle">
                     <svg class="plate-foot-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -184,53 +357,32 @@
                     </svg>
                   </span>
                   <span class="plate-label-main">STEP HERE &bull; +0.1 mV</span>
-                  <span class="plate-label-sub">CLICK PAD TO GENERATE</span>
+                  <span class="plate-label-sub">40&times; PIEZO MATRIX</span>
                 </span>
                 <span class="plate-edge edge-front"></span>
                 <span class="plate-edge edge-right"></span>
               </button>
-
-              <!-- LAYER 4: WIRE-CONNECTED 3D 5W BULB LOAD ASSEMBLY -->
-              <div class="rig-bulb-station" id="rigBulbStation">
-                <!-- Positive (+) & Negative (-) Connecting Wires from PCB Output -->
-                <div class="rig-bulb-wires" aria-hidden="true">
-                  <span class="bulb-wire wire-pos"><i class="wire-surge"></i></span>
-                  <span class="bulb-wire wire-neg"><i class="wire-surge delay"></i></span>
-                </div>
-
-                <!-- 3D Extruded Brass Bulb Socket Plinth -->
-                <div class="bulb-socket-base">
-                  <span class="rig-slab-edge edge-front"></span>
-                  <span class="rig-slab-edge edge-back"></span>
-                  <span class="rig-slab-edge edge-left"></span>
-                  <span class="rig-slab-edge edge-right"></span>
-                  <span class="socket-term term-pos" title="+ Output Terminal">+</span>
-                  <span class="socket-term term-neg" title="- Output Terminal">-</span>
-                  <span class="socket-collar"></span>
-                  <span class="socket-watt-badge">5W BULB</span>
-                </div>
-
-                <!-- True 3D Volumetric Bulb & Filament Rising along +Z -->
-                <div class="bulb-vertical-mount" aria-hidden="true">
-                  <div class="bulb-halo-aura"></div>
-                  <div class="bulb-plane plane-0">
-                    <span class="bulb-glass"></span>
-                    <span class="bulb-filament"></span>
-                    <span class="bulb-screw-cap"></span>
-                  </div>
-                  <div class="bulb-plane plane-60">
-                    <span class="bulb-glass"></span>
-                    <span class="bulb-filament"></span>
-                    <span class="bulb-screw-cap"></span>
-                  </div>
-                  <div class="bulb-plane plane-120">
-                    <span class="bulb-glass"></span>
-                    <span class="bulb-filament"></span>
-                    <span class="bulb-screw-cap"></span>
-                  </div>
-                </div>
-              </div>
             </div>
+          </div>
+
+          <!-- SCHEMATIC COMPONENT CHIPS STRIP (EXCLUDING ARDUINO) -->
+          <div class="cs3d-schematic-legend" aria-label="3D Schematic Components Included">
+            <span>40&times; Piezo</span>
+            <span>D1&ndash;D4 1N5819</span>
+            <span>C1 4700&mu;F</span>
+            <span>C2 &amp; C3 100nF</span>
+            <span>U1 7805</span>
+            <span>S1&ndash;S3</span>
+            <span>TP4056</span>
+            <span>18650 (3.7V)</span>
+            <span>MT3608 Boost</span>
+            <span>60W Inverter</span>
+            <span>AC 220V Socket</span>
+            <span>R1 220&Omega; + LED</span>
+            <span>R2&ndash;R5 10k&Omega;</span>
+            <span>USB 5V</span>
+            <span>16&times;2 LCD</span>
+            <span>5W Bulb</span>
           </div>
 
           <!-- 3D RIG CONTROLS & LIVE OSCILLOSCOPE -->
@@ -246,7 +398,7 @@
               <span id="bulb5wStatusText">5W BULB: READY</span>
             </span>
             <div class="cs3d-rig-osc-wrap">
-              <canvas id="cs3dRigOscCanvas" width="220" height="34"></canvas>
+              <canvas id="cs3dRigOscCanvas" width="320" height="34"></canvas>
             </div>
           </div>
 

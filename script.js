@@ -3171,6 +3171,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const rigBulbStation = document.getElementById('rigBulbStation');
   const bulb5wStatusPill = document.getElementById('bulb5wStatusPill');
   const bulb5wStatusText = document.getElementById('bulb5wStatusText');
+  const rigLcdLine1 = document.getElementById('rigLcdLine1');
+  const rigLcdLine2 = document.getElementById('rigLcdLine2');
 
   const cs3dVoltmeter = document.getElementById('cs3dVoltmeter');
   const cs3dLifetimeRecorder = document.getElementById('cs3dLifetimeRecorder');
@@ -3189,11 +3191,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const GAUGE_MAX_MV = 0.12;
     const ARC_TOTAL_LEN = 226;
 
-    let rigRotX = 56;
-    let rigRotZ = -28;
+    const BASE_ROT_X = 48;
+    const BASE_ROT_Z = -14;
+    let rigRotX = BASE_ROT_X;
+    let rigRotZ = BASE_ROT_Z;
     let rigVelX = 0;
     let rigVelZ = 0;
     let draggingRig = false;
+    let hasUserOrbited = false;
     let rigStartX = 0;
     let rigStartY = 0;
     let rigLastX = 0;
@@ -3245,6 +3250,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (cs3dHeroLifetime) cs3dHeroLifetime.textContent = `${totalMvStr} mV`;
       if (rigBatteryFill) rigBatteryFill.style.width = `${batteryLevel}%`;
       if (rigBatteryPct) rigBatteryPct.textContent = `${batteryLevel}%`;
+      if (rigLcdLine1) rigLcdLine1.textContent = `STEPS: ${String(totalSteps).padStart(3, '0')}`;
+      if (rigLcdLine2) rigLcdLine2.textContent = `TOT: ${totalMvStr}mV`;
 
       if (lifetimeStepLog) {
         lifetimeStepLog.innerHTML = '';
@@ -3329,6 +3336,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (bulb5wStatusPill) bulb5wStatusPill.classList.add('is-lit');
       if (bulb5wStatusText) bulb5wStatusText.textContent = '5W BULB: BLINK ⚡';
+      if (rigLcdLine1) rigLcdLine1.textContent = `STEP #${totalSteps} +0.1mV`;
 
       clearTimeout(spikeTimer);
       spikeTimer = setTimeout(() => {
@@ -3337,6 +3345,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (rigBulbStation) rigBulbStation.classList.remove('is-blinking');
         if (bulb5wStatusPill) bulb5wStatusPill.classList.remove('is-lit');
         if (bulb5wStatusText) bulb5wStatusText.textContent = '5W BULB: READY';
+        if (rigLcdLine1) rigLcdLine1.textContent = `STEPS: ${String(totalSteps).padStart(3, '0')}`;
         if (cs3dHeroVolt) cs3dHeroVolt.textContent = '0.1 mV';
         if (cs3dVoltmeter) cs3dVoltmeter.classList.remove('is-spiking');
         if (cs3dLifetimeRecorder) cs3dLifetimeRecorder.classList.remove('is-spiking');
@@ -3370,6 +3379,7 @@ document.addEventListener('DOMContentLoaded', () => {
       cs3dResetRigBtn.addEventListener('click', () => {
         rigVelX = 0;
         rigVelZ = 0;
+        hasUserOrbited = false;
         rigTargetReset = true;
       });
     }
@@ -3390,10 +3400,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const dx = e.clientX - rigLastX;
       const dy = e.clientY - rigLastY;
       rigMoved = Math.max(rigMoved, Math.hypot(e.clientX - rigStartX, e.clientY - rigStartY));
+      if (rigMoved > 6) hasUserOrbited = true;
       rigLastX = e.clientX;
       rigLastY = e.clientY;
       rigRotZ += dx * 0.48;
-      rigRotX = Math.max(18, Math.min(82, rigRotX - dy * 0.42));
+      rigRotX = Math.max(16, Math.min(82, rigRotX - dy * 0.42));
       rigVelZ = dx * 0.28;
       rigVelX = -dy * 0.22;
     });
@@ -3413,26 +3424,31 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (rigTargetReset) {
-        rigRotX += (56 - rigRotX) * 0.12;
-        rigRotZ += (-28 - rigRotZ) * 0.12;
-        if (Math.abs(56 - rigRotX) < 0.2 && Math.abs(-28 - rigRotZ) < 0.2) {
-          rigRotX = 56;
-          rigRotZ = -28;
+        rigRotX += (BASE_ROT_X - rigRotX) * 0.12;
+        rigRotZ += (BASE_ROT_Z - rigRotZ) * 0.12;
+        if (Math.abs(BASE_ROT_X - rigRotX) < 0.2 && Math.abs(BASE_ROT_Z - rigRotZ) < 0.2) {
+          rigRotX = BASE_ROT_X;
+          rigRotZ = BASE_ROT_Z;
           rigTargetReset = false;
         }
       } else if (!draggingRig) {
         rigRotZ += rigVelZ;
-        rigRotX = Math.max(18, Math.min(82, rigRotX + rigVelX));
+        rigRotX = Math.max(16, Math.min(82, rigRotX + rigVelX));
         rigVelZ *= 0.92;
         rigVelX *= 0.92;
-        if (!prefersReduced && Math.abs(rigVelZ) < 0.08) {
-          rigRotZ += 0.18;
+        if (!prefersReduced && !hasUserOrbited && Math.abs(rigVelZ) < 0.05) {
+          const targetIdleZ = BASE_ROT_Z + Math.sin(ts * 0.00055) * 10;
+          const targetIdleX = BASE_ROT_X + Math.cos(ts * 0.00045) * 3.5;
+          rigRotZ += (targetIdleZ - rigRotZ) * 0.06;
+          rigRotX += (targetIdleX - rigRotX) * 0.06;
         }
       }
 
-      const scaleStr = window.innerWidth <= 540 ? ' scale(0.68)' : '';
-      const floatY = prefersReduced ? 0 : Math.sin(ts * 0.0018) * 5;
-      rigModel.style.transform = `translateY(${floatY.toFixed(1)}px) rotateX(${rigRotX.toFixed(2)}deg) rotateZ(${rigRotZ.toFixed(2)}deg)${scaleStr}`;
+      const vpWidth = rigViewport.clientWidth || 1000;
+      const rigScale = Math.min(1.06, Math.max(0.41, (vpWidth - 44) / 830));
+      const floatY = prefersReduced ? 0 : Math.sin(ts * 0.0018) * 4;
+      const s = rigScale.toFixed(3);
+      rigModel.style.transform = `translateY(${floatY.toFixed(1)}px) scale3d(${s}, ${s}, ${s}) rotateX(${rigRotX.toFixed(2)}deg) rotateZ(${rigRotZ.toFixed(2)}deg)`;
 
       // Smoothly decay live voltmeter reading back toward zero after step pulse
       if (liveMeterMv > 0.0005) {
