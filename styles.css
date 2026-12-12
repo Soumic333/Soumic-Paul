@@ -6320,14 +6320,12 @@ body.shelby-archive {
   transform: rotateX(8deg) rotateY(-12deg) translateX(0);
   user-select: none;
   -webkit-user-select: none;
-}
-
-.diary-book-3d.is-closed {
-  cursor: grab;
   touch-action: none;
+  cursor: grab;
 }
 
-.diary-book-3d.is-closed.is-orbiting {
+.diary-book-3d.is-orbiting,
+.diary-book-3d.is-leaf-dragging {
   cursor: grabbing;
 }
 
@@ -6337,6 +6335,11 @@ body.shelby-archive {
 .diary-book-3d.is-closed .cover-inside-left {
   opacity: 0;
   pointer-events: none;
+}
+
+.diary-book-3d.is-closed.is-peeking-cover #diarySheet1,
+.diary-book-3d.is-closed.is-peeking-cover .cover-inside-left {
+  opacity: 1;
 }
 
 .diary-book-3d.is-open {
@@ -6651,21 +6654,33 @@ body.shelby-archive {
   z-index: 1;
 }
 
-.diary-turning-sheet {
-  cursor: pointer;
+.diary-sheet.is-dragging-leaf {
+  transition: none !important;
+  z-index: 30 !important;
+  will-change: transform;
+  cursor: grabbing;
 }
 
+.diary-sheet.is-settling-leaf {
+  z-index: 30 !important;
+}
+
+#diaryFrontCover {
+  z-index: 5;
+  cursor: grab;
+}
+
+.diary-turning-sheet {
+  cursor: grab;
+}
+
+/* Keep turning sheets centered after z-index reset */
 #diarySheet2 {
   z-index: 2;
 }
 
 #diarySheet1 {
   z-index: 3;
-}
-
-#diaryFrontCover {
-  z-index: 5;
-  cursor: pointer;
 }
 
 /* Turned state: flips 180deg across spine to the left */
@@ -7311,6 +7326,11 @@ body.shelby-archive {
   .diary-turning-sheet.is-turned {
     opacity: 0;
     pointer-events: none;
+  }
+
+  .diary-sheet.is-dragging-leaf,
+  .diary-sheet.is-settling-leaf {
+    opacity: 1 !important;
   }
 
   .art-diary-stage.diary-is-open .diary-float-shadow,

@@ -950,19 +950,29 @@ document.addEventListener('DOMContentLoaded', () => {
     let backHoldTimer = null;
     let frontSettleTimer = null;
 
-    // 360-DEGREE 3D ORBIT DRAG STATE (WHEN FLOATING CLOSED)
+    // 360-DEGREE 3D ORBIT & LIVE 1:1 LEFT-CLICK DRAG PAGE/COVER TURNING STATE
     let orbitRotX = 8;
     let orbitRotY = -12;
     let velX = 0;
     let velY = 0;
     let isPointerDown = false;
+    let dragMode = 'pending'; // 'pending' | 'orbit' | 'leaf'
     let hasDraggedOrbit = false;
     let suppressNextCoverClick = false;
     let dragStartX = 0;
     let dragStartY = 0;
     let lastPointerX = 0;
     let lastPointerY = 0;
+    let lastDeltaX = 0;
     let orbitInertiaFrame = null;
+    let bookRectW = 400;
+    let isMobileDiary = false;
+    let dragLeafEl = null;
+    let dragDir = 0; // +1 forward (open / next), -1 backward (prev / close)
+    let leafProgress = 0;
+    let leafMaxAngle = 176;
+    let leafDragRafPending = false;
+    let settleLeafTimer = null;
 
     const applyOrbitTransform = () => {
       artDiaryBook.style.transform = `rotateX(${orbitRotX.toFixed(2)}deg) rotateY(${orbitRotY.toFixed(2)}deg) translateX(0)`;
@@ -986,7 +996,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const runOrbitInertia = () => {
-      if (isPointerDown || currentDiaryPage !== 0 || isAnimatingBackFlip) {
+      if (isPointerDown || currentDiaryPage !== 0 || isAnimatingBackFlip || dragMode !== 'orbit') {
         stopOrbitInertia();
         return;
       }
@@ -1019,55 +1029,198 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     };
 
+    const flushLeafDrag = () => {
+      leafDragRafPending = false;
+      if (!isPointerDown || dragMode !== 'leaf' || !dragLeafEl) return;
+
+      const t = leafProgress;
+      const angle = dragDir === 1 ? (-t * leafMaxAngle) : (-leafMaxAngle * (1 - t));
+      dragLeafEl.style.transform = `rotateY(${angle.toFixed(1)}deg)`;
+
+      // Sync whole-book spread shift & tilt smoothly when dragging Front Cover open/shut
+      if (dragLeafEl === diaryFrontCover) {
+        const openT = dragDir === 1 ? t : (1 - t);
+        if (isMobileDiary) {
+          const rx = 4 * (1 - openT);
+          const ry = -6 * (1 - openT);
+          artDiaryBook.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateX(0)`;
+        } else {
+          const rx = 8 - 4 * openT;
+          const ry = -12 * (1 - openT);
+          const tx = 50 * openT;
+          artDiaryBook.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateX(${tx.toFixed(2)}%)`;
+        }
+      }
+    };
+
+    const startLeafDragMode = (dir) => {
+      let leaf = null;
+      let maxDeg = 176;
+
+      if (currentDiaryPage === 0) {
+        if (dir !== 1 || !diaryFrontCover) return false;
+        leaf = diaryFrontCover;
+        maxDeg = 178;
+        artDiaryBook.classList.add('is-peeking-cover', 'no-transition');
+      } else if (dir === 1) {
+        if (currentDiaryPage === 1 && diarySheet1) { leaf = diarySheet1; maxDeg = 176; }
+        else if (currentDiaryPage === 2 && diarySheet2) { leaf = diarySheet2; maxDeg = 176; }
+        else if (currentDiaryPage === 3 && diarySheet3) { leaf = diarySheet3; maxDeg = 34; }
+      } else if (dir === -1) {
+        if (currentDiaryPage === 3 && diarySheet2) { leaf = diarySheet2; maxDeg = 176; }
+        else if (currentDiaryPage === 2 && diarySheet1) { leaf = diarySheet1; maxDeg = 176; }
+        else if (currentDiaryPage === 1 && diaryFrontCover) {
+          leaf = diaryFrontCover;
+          maxDeg = 178;
+          artDiaryBook.classList.add('no-transition');
+        }
+      }
+
+      if (!leaf) return false;
+      clearTimeout(settleLeafTimer);
+      [diaryFrontCover, diarySheet1, diarySheet2, diarySheet3].forEach((el) => {
+        if (el) el.classList.remove('is-settling-leaf', 'is-dragging-leaf');
+      });
+
+      dragMode = 'leaf';
+      dragLeafEl = leaf;
+      dragDir = dir;
+      leafMaxAngle = maxDeg;
+      leafProgress = 0;
+      artDiaryBook.classList.add('is-leaf-dragging');
+      leaf.classList.add('is-dragging-leaf');
+      return true;
+    };
+
     artDiaryBook.addEventListener('pointerdown', (e) => {
-      if (currentDiaryPage !== 0 || isAnimatingBackFlip) return;
+      if (isAnimatingBackFlip || (e.button !== 0 && e.pointerType === 'mouse')) return;
+      if (e.target.closest('.diary-index-btn, .diary-nav-btn, .diary-pill, .diary-close-btn')) return;
+
       stopOrbitInertia();
       isPointerDown = true;
+      dragMode = 'pending';
       hasDraggedOrbit = false;
+      dragLeafEl = null;
+      dragDir = 0;
+      leafProgress = 0;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
+      lastDeltaX = 0;
       velX = 0;
       velY = 0;
+      bookRectW = artDiaryBook.offsetWidth || 400;
+      isMobileDiary = window.innerWidth <= 900;
     });
 
     window.addEventListener('pointermove', (e) => {
-      if (!isPointerDown || currentDiaryPage !== 0 || isAnimatingBackFlip) return;
-      const dx = e.clientX - lastPointerX;
-      const dy = e.clientY - lastPointerY;
-      const totalMoved = Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY);
+      if (!isPointerDown || isAnimatingBackFlip) return;
 
-      if (totalMoved >= 5) {
-        if (!hasDraggedOrbit) {
-          hasDraggedOrbit = true;
-          artDiaryBook.classList.add('is-orbiting', 'no-transition');
+      const dxTotal = e.clientX - dragStartX;
+      const dyTotal = e.clientY - dragStartY;
+      const dxStep = e.clientX - lastPointerX;
+      const dyStep = e.clientY - lastPointerY;
+      const totalMoved = Math.hypot(dxTotal, dyTotal);
+
+      if (dragMode === 'pending' && totalMoved >= 5) {
+        if (currentDiaryPage === 0) {
+          // Leftward drag pulls front cover open 1:1; rightward/vertical drag orbits 3D book
+          if (dxTotal < -3 && Math.abs(dxTotal) >= Math.abs(dyTotal) * 0.65 && startLeafDragMode(1)) {
+            hasDraggedOrbit = false;
+          } else {
+            dragMode = 'orbit';
+            hasDraggedOrbit = true;
+            artDiaryBook.classList.add('is-orbiting', 'no-transition');
+          }
+        } else {
+          // Open diary: drag left -> turn forward, drag right -> turn backward
+          if (Math.abs(dxTotal) >= Math.abs(dyTotal) * 0.55) {
+            const dir = dxTotal <= 0 ? 1 : -1;
+            if (!startLeafDragMode(dir)) {
+              isPointerDown = false;
+              return;
+            }
+          }
         }
-        orbitRotY += dx * 0.55;
-        orbitRotX = Math.max(-75, Math.min(75, orbitRotX - dy * 0.45));
-        velY = dx * 0.45;
-        velX = -dy * 0.35;
+      }
+
+      if (dragMode === 'orbit') {
+        orbitRotY += dxStep * 0.55;
+        orbitRotX = Math.max(-75, Math.min(75, orbitRotX - dyStep * 0.45));
+        velY = dxStep * 0.45;
+        velX = -dyStep * 0.35;
         applyOrbitTransform();
+      } else if (dragMode === 'leaf' && dragLeafEl) {
+        const dragSpan = Math.max(150, Math.min(340, bookRectW * 0.84));
+        leafProgress = dragDir === 1
+          ? Math.max(0, Math.min(1, -dxTotal / dragSpan))
+          : Math.max(0, Math.min(1, dxTotal / dragSpan));
+        lastDeltaX = dxStep;
+        if (!leafDragRafPending) {
+          leafDragRafPending = true;
+          requestAnimationFrame(flushLeafDrag);
+        }
       }
 
       lastPointerX = e.clientX;
       lastPointerY = e.clientY;
-    });
+    }, { passive: true });
 
     const handlePointerEnd = () => {
       if (!isPointerDown) return;
       isPointerDown = false;
-      artDiaryBook.classList.remove('is-orbiting');
+      artDiaryBook.classList.remove('is-orbiting', 'is-leaf-dragging');
 
-      if (hasDraggedOrbit) {
-        suppressNextCoverClick = true;
-        setTimeout(() => {
-          suppressNextCoverClick = false;
-        }, 90);
-        orbitInertiaFrame = requestAnimationFrame(runOrbitInertia);
-      } else {
+      if (dragMode === 'orbit') {
         artDiaryBook.classList.remove('no-transition');
+        if (hasDraggedOrbit) {
+          suppressNextCoverClick = true;
+          setTimeout(() => { suppressNextCoverClick = false; }, 110);
+          orbitInertiaFrame = requestAnimationFrame(runOrbitInertia);
+        }
+        return;
       }
+
+      if (dragMode === 'leaf' && dragLeafEl) {
+        suppressNextCoverClick = true;
+        setTimeout(() => { suppressNextCoverClick = false; }, 120);
+
+        const flicked = dragDir === 1 ? lastDeltaX < -5.5 : lastDeltaX > 5.5;
+        const shouldComplete = leafProgress >= 0.22 || (leafProgress > 0.06 && flicked);
+        const releasedLeaf = dragLeafEl;
+        const releasedDir = dragDir;
+
+        dragLeafEl = null;
+        dragMode = 'pending';
+
+        // Re-enable smooth CSS transition from exact dragged angle to destination pose
+        releasedLeaf.classList.remove('is-dragging-leaf');
+        releasedLeaf.classList.add('is-settling-leaf');
+        artDiaryBook.classList.remove('no-transition', 'is-peeking-cover');
+        void releasedLeaf.offsetWidth;
+
+        releasedLeaf.style.transform = '';
+        artDiaryBook.style.transform = '';
+
+        settleLeafTimer = setTimeout(() => {
+          releasedLeaf.classList.remove('is-settling-leaf');
+        }, 780);
+
+        if (shouldComplete) {
+          if (releasedLeaf === diarySheet3 && releasedDir === 1) {
+            playBackToFrontSequence();
+          } else {
+            currentDiaryPage = Math.max(0, Math.min(3, currentDiaryPage + releasedDir));
+            updateDiaryUI();
+          }
+        } else {
+          updateDiaryUI();
+        }
+        return;
+      }
+
+      artDiaryBook.classList.remove('no-transition', 'is-peeking-cover');
     };
 
     window.addEventListener('pointerup', handlePointerEnd);
@@ -1229,7 +1382,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (diarySheet1) {
       diarySheet1.addEventListener('click', () => {
-        if (isAnimatingBackFlip) return;
+        if (suppressNextCoverClick || isAnimatingBackFlip) return;
         if (currentDiaryPage === 1) {
           goToDiaryPage(2);
         } else if (currentDiaryPage === 2) {
@@ -1240,7 +1393,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (diarySheet2) {
       diarySheet2.addEventListener('click', () => {
-        if (isAnimatingBackFlip) return;
+        if (suppressNextCoverClick || isAnimatingBackFlip) return;
         if (currentDiaryPage === 2) {
           goToDiaryPage(3);
         } else if (currentDiaryPage === 3) {
@@ -1251,7 +1404,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (diarySheet3) {
       diarySheet3.addEventListener('click', () => {
-        if (isAnimatingBackFlip) return;
+        if (suppressNextCoverClick || isAnimatingBackFlip) return;
         if (currentDiaryPage === 3) {
           playBackToFrontSequence();
         }
