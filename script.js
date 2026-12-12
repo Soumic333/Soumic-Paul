@@ -4071,8 +4071,8 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(widget);
     }
 
-    const MAX_KERNELS = 12;
-    const STORAGE_KEY = 'sp_cinema_popcorn_v1';
+    const MAX_KERNELS = 100;
+    const STORAGE_KEY = 'sp_cinema_popcorn_v2';
     const KERNEL_SVG = `<svg viewBox="0 0 28 28" width="100%" height="100%" aria-hidden="true">
       <path d="M9 12 C5 10, 4 5, 9 4 C11 2, 16 2, 18 5 C23 5, 24 10, 21 13 C24 16, 22 22, 17 22 C14 25, 9 24, 8 20 C4 19, 4 14, 9 12 Z"
             fill="#FFF7DC" stroke="#B67C1A" stroke-width="1.3"/>
@@ -4140,7 +4140,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       </div>
       <div class="pc3d-hud-pill">
-        <span class="pc3d-count-num">12</span>
+        <span class="pc3d-count-num">100</span>
         <span class="pc3d-hud-label">EAT • DRAG</span>
       </div>
     `;
@@ -4155,6 +4155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const countNumEl = widget.querySelector('.pc3d-count-num');
     const hudLabelEl = widget.querySelector('.pc3d-hud-label');
 
+    const initialPeakCount = remaining <= 0 ? 0 : Math.ceil((remaining / MAX_KERNELS) * KERNEL_LAYOUTS.length);
     const kernelEls = KERNEL_LAYOUTS.map((cfg, idx) => {
       const k = document.createElement('span');
       k.className = 'pc3d-kernel';
@@ -4163,7 +4164,7 @@ document.addEventListener('DOMContentLoaded', () => {
       k.style.setProperty('--kz', `${cfg.kz}px`);
       k.style.setProperty('--kr', `${cfg.kr}deg`);
       k.innerHTML = KERNEL_SVG;
-      if (idx >= remaining) k.classList.add('is-eaten');
+      if (idx >= initialPeakCount) k.classList.add('is-eaten');
       mound.appendChild(k);
       return k;
     });
@@ -4177,13 +4178,17 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const syncHud = () => {
+      const visiblePeakCount = remaining <= 0 ? 0 : Math.ceil((remaining / MAX_KERNELS) * KERNEL_LAYOUTS.length);
+      kernelEls.forEach((k, idx) => {
+        k.classList.toggle('is-eaten', idx >= visiblePeakCount);
+      });
       if (fullLayer) {
         if (remaining <= 0) {
           fullLayer.classList.add('is-empty-state');
           fullLayer.style.clipPath = 'inset(35% 0 0 0)';
         } else {
           fullLayer.classList.remove('is-empty-state');
-          const topClip = ((MAX_KERNELS - remaining) / MAX_KERNELS) * 32;
+          const topClip = ((MAX_KERNELS - remaining) / MAX_KERNELS) * 33;
           fullLayer.style.clipPath = `inset(${topClip.toFixed(1)}% 0 0 0)`;
         }
       }
@@ -4299,7 +4304,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const handleConsumeOrRefill = () => {
       if (remaining > 0) {
         remaining -= 1;
-        if (kernelEls[remaining]) kernelEls[remaining].classList.add('is-eaten');
         triggerBucketHop('is-eating', 360);
         const word = remaining === 0 ? 'BUCKET EMPTY!' : BITE_WORDS[wordIdx % BITE_WORDS.length];
         wordIdx += 1;
