@@ -10978,6 +10978,10 @@ body.shelby-archive {
   will-change: transform;
 }
 
+.teammate-card.cs3d-tm-card:hover {
+  border-color: #FFE89A;
+}
+
 @keyframes cs3dCardBob {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-7px); }
@@ -11003,9 +11007,17 @@ body.shelby-archive {
   position: absolute;
   inset: -11px;
   border-radius: 50%;
-  border: 1.5px dashed rgba(255, 215, 0, 0.55);
+  border: 1.5px dashed rgba(255, 215, 0, 0.58);
   animation: gyroSpinGamma 12s linear infinite;
   pointer-events: none;
+}
+
+.tm-orbit-ring.inner {
+  inset: -19px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: rgba(212, 175, 55, 0.34);
+  animation: gyroSpinAlpha 16s linear infinite reverse;
 }
 
 .cs3d-tm-card .teammate-name {
@@ -11062,6 +11074,7 @@ body.shelby-archive {
   .cs3d-comp-orbit-arena,
   .cs3d-pipeline-stage,
   .teammate-card.cs3d-tm-card,
+  .cs3d-tm-avatar,
   .cs3d-orb-mod {
     box-shadow: none !important;
   }
