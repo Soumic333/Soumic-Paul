@@ -2784,7 +2784,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const engSpecimenCard = document.getElementById('engSpecimenCard3d');
   const engFlipBtn = document.getElementById('engFlipSpecimenBtn');
   const engFlipLabel = document.getElementById('engFlipBtnLabel');
-  const engPulseBtn = document.getElementById('engTriggerPulseBtn');
   const engZoomBtn = document.getElementById('engEnlargeSpecimenBtn');
   const engShockLayer = document.getElementById('engShockwaveLayer');
   const engVoltageReadout = document.getElementById('engVoltageReadout');
@@ -2845,8 +2844,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       engChassis.classList.add('is-pulsing');
       if (engLiveStatusPill) engLiveStatusPill.classList.add('spike');
-      if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: STEP IMPULSE · 21.8V PEAK';
-      if (engOscPeakText) engOscPeakText.innerHTML = 'V<sub>PK</sub>: 21.8V &rarr; 5.0V DC';
+      if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: STEP IMPULSE · +0.1 mV';
+      if (engOscPeakText) engOscPeakText.textContent = 'STEP OUTPUT: +0.1 mV PEAK';
 
       // Sequential 5-node current cascade
       clearInterval(busStepTimer);
@@ -2868,8 +2867,8 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => {
         engChassis.classList.remove('is-pulsing');
         if (engLiveStatusPill) engLiveStatusPill.classList.remove('spike');
-        if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: HARVESTING · 18.4V PEAK';
-        if (engOscPeakText) engOscPeakText.innerHTML = 'V<sub>PK</sub>: 18.4V &rarr; 5.0V DC';
+        if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: HARVESTING · 0.1 mV / STEP';
+        if (engOscPeakText) engOscPeakText.textContent = 'STEP OUTPUT: 0.1 mV';
       }, 1250);
     };
 
@@ -2880,17 +2879,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (engFlipLabel) {
           engFlipLabel.textContent = flipped ? '3D FLIP TO PROTOTYPE' : '3D FLIP TO SCHEMATIC';
         }
-      });
-    }
-
-    if (engPulseBtn) {
-      engPulseBtn.addEventListener('click', (e) => {
-        triggerEngStepImpulse();
-        if (typeof window.triggerCinematicSpark === 'function') {
-          const rect = engPulseBtn.getBoundingClientRect();
-          window.triggerCinematicSpark(rect.left + rect.width / 2, rect.top + rect.height / 2, 16);
-        }
-        e.stopPropagation();
       });
     }
 
@@ -3167,7 +3155,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------------------------------------------------------
-     16C. INTERACTIVE 3D PIEZOELECTRIC HARVESTER HARDWARE RIG
+     16C. INTERACTIVE 3D PIEZOELECTRIC HARVESTER, VOLTMETER & LIFETIME RECORDER
      --------------------------------------------------------- */
   const rigViewport = document.getElementById('cs3dRigViewport');
   const rigModel = document.getElementById('cs3dHarvesterRig');
@@ -3176,10 +3164,28 @@ document.addEventListener('DOMContentLoaded', () => {
   const cs3dResetRigBtn = document.getElementById('cs3dResetRigBtn');
   const cs3dRigOsc = document.getElementById('cs3dRigOscCanvas');
   const cs3dHeroVolt = document.getElementById('cs3dHeroVolt');
+  const cs3dHeroLifetime = document.getElementById('cs3dHeroLifetime');
   const rigBatteryFill = document.getElementById('rigBatteryFill');
   const rigBatteryPct = document.getElementById('rigBatteryPct');
+  const rigVoltPopups = document.getElementById('rigVoltPopups');
+
+  const cs3dVoltmeter = document.getElementById('cs3dVoltmeter');
+  const cs3dLifetimeRecorder = document.getElementById('cs3dLifetimeRecorder');
+  const voltmeterNeedleGroup = document.getElementById('voltmeterNeedleGroup');
+  const voltmeterArcFill = document.getElementById('voltmeterArcFill');
+  const voltLiveDigital = document.getElementById('voltLiveDigital');
+  const lifetimeTotalMv = document.getElementById('lifetimeTotalMv');
+  const lifetimeStepCount = document.getElementById('lifetimeStepCount');
+  const lifetimeTotalVolts = document.getElementById('lifetimeTotalVolts');
+  const lifetimeStepLog = document.getElementById('lifetimeStepLog');
+  const cs3dResetLogBtn = document.getElementById('cs3dResetLogBtn');
 
   if (rigViewport && rigModel) {
+    const STORAGE_KEY = 'soumic_piezo_lifetime_v1';
+    const STEP_MV = 0.1; // 0.1 mV generated per footstep
+    const GAUGE_MAX_MV = 0.12;
+    const ARC_TOTAL_LEN = 226;
+
     let rigRotX = 56;
     let rigRotZ = -28;
     let rigVelX = 0;
@@ -3191,32 +3197,136 @@ document.addEventListener('DOMContentLoaded', () => {
     let rigLastY = 0;
     let rigMoved = 0;
     let rigTargetReset = false;
-    let rigOscAmp = 0.3;
+    let rigOscAmp = 0.2;
     let rigOscPhase = 0;
-    let batteryPct = 82;
-    let lastRigAutoPulse = 0;
+    let liveMeterMv = 0;
     let isRigVisible = true;
     let rigRaf = null;
+    let spikeTimer = null;
+
+    let totalSteps = 0;
+    let stepHistory = [];
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Number.isInteger(parsed.totalSteps) && parsed.totalSteps >= 0) {
+          totalSteps = parsed.totalSteps;
+        }
+        if (Array.isArray(parsed.history)) {
+          stepHistory = parsed.history.slice(0, 40);
+        }
+      }
+    } catch (_) {
+      // Safe fallback when storage is unavailable
+    }
+
+    const persistLifetime = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          totalSteps,
+          history: stepHistory.slice(0, 40)
+        }));
+      } catch (_) {}
+    };
+
+    const renderLifetimeState = () => {
+      const totalMvStr = (totalSteps * STEP_MV).toFixed(1);
+      const totalVoltsStr = (totalSteps * 0.0001).toFixed(4);
+      const batteryLevel = Math.min(100, totalSteps * 5);
+
+      if (lifetimeTotalMv) lifetimeTotalMv.textContent = `${totalMvStr} mV`;
+      if (lifetimeStepCount) lifetimeStepCount.textContent = String(totalSteps);
+      if (lifetimeTotalVolts) lifetimeTotalVolts.textContent = `${totalVoltsStr} V`;
+      if (cs3dHeroLifetime) cs3dHeroLifetime.textContent = `${totalMvStr} mV`;
+      if (rigBatteryFill) rigBatteryFill.style.width = `${batteryLevel}%`;
+      if (rigBatteryPct) rigBatteryPct.textContent = `${batteryLevel}%`;
+
+      if (lifetimeStepLog) {
+        lifetimeStepLog.innerHTML = '';
+        if (stepHistory.length === 0) {
+          const emptyLi = document.createElement('li');
+          emptyLi.className = 'lt-log-empty';
+          emptyLi.textContent = 'Step on the 3D pad to record +0.1 mV';
+          lifetimeStepLog.appendChild(emptyLi);
+        } else {
+          stepHistory.forEach((entry) => {
+            const li = document.createElement('li');
+            li.className = 'lt-log-item';
+            li.innerHTML = `<span>#${String(entry.step).padStart(3, '0')} &bull; ${entry.time}</span><span class="log-mv">+0.1 mV (Total ${entry.totalMv} mV)</span>`;
+            lifetimeStepLog.appendChild(li);
+          });
+        }
+      }
+    };
+
+    const updateVoltmeterDisplay = (mv) => {
+      const clamped = Math.max(0, Math.min(GAUGE_MAX_MV, mv));
+      const ratio = clamped / GAUGE_MAX_MV;
+      const angle = -76 + ratio * 152;
+      const dashOffset = ARC_TOTAL_LEN * (1 - ratio);
+
+      if (voltmeterNeedleGroup) {
+        voltmeterNeedleGroup.setAttribute('transform', `rotate(${angle.toFixed(1)} 90 90)`);
+      }
+      if (voltmeterArcFill) {
+        voltmeterArcFill.style.strokeDashoffset = dashOffset.toFixed(1);
+      }
+      if (voltLiveDigital) {
+        voltLiveDigital.textContent = `${clamped.toFixed(2)} mV`;
+      }
+    };
+
+    const spawnVoltagePopup = () => {
+      if (!rigVoltPopups) return;
+      const badge = document.createElement('span');
+      badge.className = 'rig-volt-float-badge';
+      badge.textContent = '+0.1 mV ⚡';
+      const offsetX = (Math.random() - 0.5) * 44;
+      badge.style.left = `calc(50% + ${offsetX.toFixed(0)}px)`;
+      badge.style.top = '34%';
+      badge.style.transform = 'translateX(-50%)';
+      rigVoltPopups.appendChild(badge);
+      setTimeout(() => {
+        badge.remove();
+      }, 1050);
+    };
 
     const rigOscCtx = cs3dRigOsc ? cs3dRigOsc.getContext('2d') : null;
 
     const fireRigImpulse = () => {
+      totalSteps += 1;
+      const nowTime = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const totalMvStr = (totalSteps * STEP_MV).toFixed(1);
+      stepHistory.unshift({ step: totalSteps, time: nowTime, totalMv: totalMvStr });
+      if (stepHistory.length > 40) stepHistory.pop();
+
+      persistLifetime();
+      renderLifetimeState();
+
       rigOscAmp = 1.0;
-      batteryPct = Math.min(99, batteryPct + 1);
-      if (rigBatteryFill) rigBatteryFill.style.width = `${batteryPct}%`;
-      if (rigBatteryPct) rigBatteryPct.textContent = `${batteryPct}%`;
-      if (cs3dHeroVolt) cs3dHeroVolt.textContent = '22.4 V AC';
+      liveMeterMv = 0.1;
+      updateVoltmeterDisplay(liveMeterMv);
+      spawnVoltagePopup();
+
+      if (cs3dHeroVolt) cs3dHeroVolt.textContent = '+0.1 mV PULSE';
+      if (cs3dVoltmeter) cs3dVoltmeter.classList.add('is-spiking');
+      if (cs3dLifetimeRecorder) cs3dLifetimeRecorder.classList.add('is-spiking');
 
       rigModel.classList.remove('is-pulsing');
       void rigModel.offsetWidth;
       rigModel.classList.add('is-pulsing');
       if (rigStepPlate) rigStepPlate.classList.add('is-pressed');
 
-      setTimeout(() => {
+      clearTimeout(spikeTimer);
+      spikeTimer = setTimeout(() => {
         if (rigStepPlate) rigStepPlate.classList.remove('is-pressed');
         rigModel.classList.remove('is-pulsing');
-        if (cs3dHeroVolt) cs3dHeroVolt.textContent = '18.4 V AC';
-      }, 950);
+        if (cs3dHeroVolt) cs3dHeroVolt.textContent = '0.1 mV';
+        if (cs3dVoltmeter) cs3dVoltmeter.classList.remove('is-spiking');
+        if (cs3dLifetimeRecorder) cs3dLifetimeRecorder.classList.remove('is-spiking');
+      }, 780);
     };
 
     if (rigStepPlate) {
@@ -3229,6 +3339,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (cs3dPulseBtn) {
       cs3dPulseBtn.addEventListener('click', fireRigImpulse);
+    }
+
+    if (cs3dResetLogBtn) {
+      cs3dResetLogBtn.addEventListener('click', () => {
+        totalSteps = 0;
+        stepHistory = [];
+        liveMeterMv = 0;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        updateVoltmeterDisplay(0);
+        renderLifetimeState();
+      });
     }
 
     if (cs3dResetRigBtn) {
@@ -3299,9 +3420,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const floatY = prefersReduced ? 0 : Math.sin(ts * 0.0018) * 5;
       rigModel.style.transform = `translateY(${floatY.toFixed(1)}px) rotateX(${rigRotX.toFixed(2)}deg) rotateZ(${rigRotZ.toFixed(2)}deg)${scaleStr}`;
 
-      if (!prefersReduced && ts - lastRigAutoPulse > 3900) {
-        lastRigAutoPulse = ts;
-        fireRigImpulse();
+      // Smoothly decay live voltmeter reading back toward zero after step pulse
+      if (liveMeterMv > 0.0005) {
+        liveMeterMv *= 0.945;
+        if (liveMeterMv < 0.001) liveMeterMv = 0;
+        updateVoltmeterDisplay(liveMeterMv);
       }
 
       if (rigOscCtx && cs3dRigOsc) {
@@ -3309,10 +3432,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const h = cs3dRigOsc.height;
         const midY = h * 0.52;
         rigOscPhase += 0.18;
-        rigOscAmp += (0.28 - rigOscAmp) * 0.04;
+        rigOscAmp += (0.16 - rigOscAmp) * 0.045;
 
         rigOscCtx.clearRect(0, 0, w, h);
-        rigOscCtx.strokeStyle = rigOscAmp > 0.55 ? '#FFF6D6' : '#D4AF37';
+        rigOscCtx.strokeStyle = rigOscAmp > 0.45 ? '#FFF6D6' : '#D4AF37';
         rigOscCtx.lineWidth = 1.6;
         rigOscCtx.beginPath();
         for (let x = 0; x <= w; x += 3) {
@@ -3334,6 +3457,9 @@ document.addEventListener('DOMContentLoaded', () => {
         rigRaf = requestAnimationFrame(animateRig);
       }
     };
+
+    renderLifetimeState();
+    updateVoltmeterDisplay(0);
 
     if ('IntersectionObserver' in window) {
       const obs = new IntersectionObserver((entries) => {

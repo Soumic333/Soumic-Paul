@@ -77,12 +77,12 @@
               <span class="metric-v">40&times; PIEZO DISCS</span>
             </div>
             <div class="cs3d-metric-chip">
-              <span class="metric-k">PEAK IMPULSE</span>
-              <span class="metric-v" id="cs3dHeroVolt">18.4 V AC</span>
+              <span class="metric-k">OUTPUT PER STEP</span>
+              <span class="metric-v" id="cs3dHeroVolt">0.1 mV</span>
             </div>
             <div class="cs3d-metric-chip">
-              <span class="metric-k">OUTPUT RAIL</span>
-              <span class="metric-v">5.0 V DC BUS</span>
+              <span class="metric-k">LIFETIME RECORDED</span>
+              <span class="metric-v" id="cs3dHeroLifetime">0.0 mV</span>
             </div>
           </div>
         </div>
@@ -90,11 +90,12 @@
         <!-- TRUE 3D CSS MULTI-LAYER PIEZOELECTRIC HARDWARE RIG -->
         <div class="cs3d-rig-arena" id="cs3dRigArena">
           <div class="cs3d-rig-hud-top">
-            <span class="cs3d-rig-tag"><i class="eng-live-dot"></i> INTERACTIVE 3D HARDWARE MODEL</span>
-            <span class="cs3d-rig-hint">DRAG 360° TO ORBIT &bull; CLICK PAD TO STEP</span>
+            <span class="cs3d-rig-tag"><i class="eng-live-dot"></i> INTERACTIVE 3D FOOTSTEP HARVESTER</span>
+            <span class="cs3d-rig-hint">DRAG 360° TO INSPECT &bull; STEP ON PAD TO GENERATE 0.1 mV</span>
           </div>
 
           <div class="cs3d-rig-viewport" id="cs3dRigViewport">
+            <div class="rig-volt-popups" id="rigVoltPopups" aria-hidden="true"></div>
             <div class="cs3d-harvester-rig" id="cs3dHarvesterRig">
 
               <!-- LAYER 0: SUB-FLOOR ENERGY HALO & SHOCKWAVE -->
@@ -140,7 +141,7 @@
 
                   <!-- 3D BOOST CONVERTER COIL -->
                   <div class="rig-mod-block mod-boost" title="DC-DC Boost Converter">
-                    <div class="mod-top"><span>BOOST 5V</span></div>
+                    <div class="mod-top"><span>BOOST DC</span></div>
                     <div class="mod-front"></div>
                     <div class="mod-side"></div>
                   </div>
@@ -149,7 +150,7 @@
                   <div class="rig-mod-battery" title="Storage Battery Cell">
                     <div class="batt-body">
                       <div class="batt-charge-fill" id="rigBatteryFill"></div>
-                      <span class="batt-txt" id="rigBatteryPct">82%</span>
+                      <span class="batt-txt" id="rigBatteryPct">0%</span>
                     </div>
                   </div>
 
@@ -172,11 +173,18 @@
               </div>
 
               <!-- LAYER 3: 3D STEPPING PRESSURE PLATE (Z = +58px) -->
-              <button type="button" class="rig-step-plate" id="rigStepPlate" aria-label="Trigger 3D Footstep Mechanical Compression">
+              <button type="button" class="rig-step-plate" id="rigStepPlate" aria-label="Step on 3D Piezo Pad to generate 0.1 mV">
                 <span class="plate-face-top">
-                  <span class="plate-reticle"></span>
-                  <span class="plate-label-main">STEP PAD // 40&times; PIEZO</span>
-                  <span class="plate-label-sub">CLICK TO COMPRESS</span>
+                  <span class="plate-reticle">
+                    <svg class="plate-foot-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M8 14c0-3 1.5-7 3.8-7 2 0 3.2 2.2 3.2 5 0 2-1.1 3.6-1.4 5.2-.3 1.5.2 3.3-1.6 3.8-2 .5-4-1.5-4-7z"/>
+                      <circle cx="9.2" cy="4.3" r="1"/>
+                      <circle cx="12" cy="3.6" r="1.1"/>
+                      <circle cx="14.7" cy="4.4" r="0.9"/>
+                    </svg>
+                  </span>
+                  <span class="plate-label-main">STEP HERE &bull; +0.1 mV</span>
+                  <span class="plate-label-sub">CLICK PAD TO GENERATE</span>
                 </span>
                 <span class="plate-edge edge-front"></span>
                 <span class="plate-edge edge-right"></span>
@@ -187,13 +195,74 @@
           <!-- 3D RIG CONTROLS & LIVE OSCILLOSCOPE -->
           <div class="cs3d-rig-controls">
             <button type="button" class="eng-3d-control-btn is-pulse-btn" id="cs3dPulseBtn">
-              <span>⚡</span><span>FIRE FOOTSTEP IMPULSE</span>
+              <span>👟</span><span>STEP ON PAD (+0.1 mV)</span>
             </button>
             <button type="button" class="eng-3d-control-btn" id="cs3dResetRigBtn">
               <span>⟲</span><span>RESET 3D ANGLE</span>
             </button>
             <div class="cs3d-rig-osc-wrap">
               <canvas id="cs3dRigOscCanvas" width="220" height="34"></canvas>
+            </div>
+          </div>
+
+          <!-- 3D MICROVOLTMETER & LIFETIME VOLTAGE RECORDER CONSOLE -->
+          <div class="cs3d-voltmeter-deck">
+            <!-- ANALOG + DIGITAL VOLTMETER -->
+            <div class="cs3d-voltmeter-card" id="cs3dVoltmeter">
+              <div class="vm-card-head">
+                <span class="vm-title">LIVE VOLTMETER</span>
+                <span class="vm-spec-pill">+0.1 mV / STEP</span>
+              </div>
+
+              <div class="vm-gauge-wrap">
+                <svg class="vm-gauge-svg" viewBox="0 0 180 104" aria-hidden="true">
+                  <path d="M 18 90 A 72 72 0 0 1 162 90" fill="none" stroke="rgba(212,175,55,0.2)" stroke-width="8" stroke-linecap="round"/>
+                  <path id="voltmeterArcFill" d="M 18 90 A 72 72 0 0 1 162 90" fill="none" stroke="#FFD700" stroke-width="8" stroke-linecap="round" stroke-dasharray="226" stroke-dashoffset="226"/>
+                  <!-- Scale Ticks -->
+                  <line x1="18" y1="90" x2="27" y2="90" stroke="#D4AF37" stroke-width="1.5"/>
+                  <line x1="90" y1="18" x2="90" y2="27" stroke="#D4AF37" stroke-width="1.5"/>
+                  <line x1="146" y1="44" x2="139" y2="50" stroke="#FFE89A" stroke-width="2"/>
+                  <line x1="162" y1="90" x2="153" y2="90" stroke="#D4AF37" stroke-width="1.5"/>
+                  <text x="16" y="102" fill="#B88A4A" font-size="8" font-family="monospace">0.00</text>
+                  <text x="78" y="12" fill="#B88A4A" font-size="8" font-family="monospace">0.06</text>
+                  <text x="142" y="38" fill="#FFE89A" font-size="8" font-family="monospace">0.10</text>
+                  <text x="146" y="102" fill="#B88A4A" font-size="8" font-family="monospace">0.12 mV</text>
+                  <!-- Animated Needle -->
+                  <g id="voltmeterNeedleGroup" transform="rotate(-76 90 90)">
+                    <line x1="90" y1="90" x2="90" y2="24" stroke="#FFF6D6" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="90" cy="90" r="6" fill="#D4AF37" stroke="#0B0A08" stroke-width="1.5"/>
+                  </g>
+                </svg>
+
+                <div class="vm-digital-readout">
+                  <span class="vm-digital-label">INSTANT OUTPUT</span>
+                  <strong class="vm-digital-val" id="voltLiveDigital">0.00 mV</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- LIFETIME CUMULATIVE VOLTAGE RECORDER -->
+            <div class="cs3d-lifetime-card" id="cs3dLifetimeRecorder">
+              <div class="vm-card-head">
+                <span class="vm-title">LIFETIME RECORDING</span>
+                <button type="button" class="vm-reset-btn" id="cs3dResetLogBtn" title="Clear lifetime step log">↺ CLEAR</button>
+              </div>
+
+              <div class="lt-total-box">
+                <span class="lt-total-label">CUMULATIVE VOLTAGE GENERATED</span>
+                <div class="lt-total-num" id="lifetimeTotalMv">0.0 mV</div>
+                <div class="lt-sub-stats">
+                  <span>STEPS: <strong id="lifetimeStepCount">0</strong></span>
+                  <span>VOLTS: <strong id="lifetimeTotalVolts">0.0000 V</strong></span>
+                </div>
+              </div>
+
+              <div class="lt-log-wrap">
+                <div class="lt-log-header">RECORDED STEP IMPULSES</div>
+                <ul class="lt-log-list" id="lifetimeStepLog" aria-live="polite">
+                  <li class="lt-log-empty">Step on the 3D pad to record +0.1 mV</li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -370,7 +439,7 @@
             <button type="button" class="cs-flow-node cs3d-flow-node" data-pipe-idx="1">
               <span class="node-3d-idx">02</span>
               <span class="node-3d-title">Piezo Array<br>(AC Impulses)</span>
-              <span class="node-3d-sub">18.4V PEAK AC</span>
+              <span class="node-3d-sub">0.1 mV / STEP</span>
             </button>
             <div class="cs-flow-line cs3d-flow-conduit"><i class="conduit-orb"></i></div>
 

@@ -1101,7 +1101,7 @@
         <!-- TOP 3D HUD TELEMETRY -->
         <div class="eng-space-hud">
           <span class="eng-hud-badge"><i class="eng-live-dot"></i> 3D CIRCUIT BENCH // LIVE ENERGY BUS</span>
-          <span class="eng-hud-hint">MOVE POINTER TO TILT 3D STAGE &bull; CLICK PAD OR FLIP SCHEMATIC</span>
+          <span class="eng-hud-hint">MOVE POINTER TO TILT 3D STAGE &bull; FLIP SCHEMATIC OR ENTER 3D PROJECT WORLD</span>
         </div>
 
         <!-- PRIMARY CASE FILE: 3D MULTI-PLANE HARDWARE CHASSIS -->
@@ -1116,7 +1116,7 @@
             <div class="case-index">CASE FILE N° 01 // ENERGY HARVESTING</div>
             <div class="case-classification eng-live-telemetry" id="engLiveStatusPill">
               <span class="eng-pulse-led"></span>
-              <span id="engVoltageReadout">STATUS: HARVESTING · 18.4V PEAK</span>
+              <span id="engVoltageReadout">STATUS: HARVESTING · 0.1 mV / STEP</span>
             </div>
           </div>
 
@@ -1164,9 +1164,6 @@
                   <button type="button" class="eng-3d-control-btn" id="engFlipSpecimenBtn" aria-pressed="false">
                     <span>↻</span> <span id="engFlipBtnLabel">3D FLIP TO SCHEMATIC</span>
                   </button>
-                  <button type="button" class="eng-3d-control-btn is-pulse-btn" id="engTriggerPulseBtn">
-                    <span>⚡</span> <span>SIMULATE STEP PULSE</span>
-                  </button>
                   <button type="button" class="eng-3d-control-btn" id="engEnlargeSpecimenBtn" title="Open Fullscreen Image">
                     <span>🔍</span> <span>ZOOM</span>
                   </button>
@@ -1175,7 +1172,7 @@
                 <div class="eng-osc-box">
                   <div class="eng-osc-header">
                     <span>PIEZO TRANSDUCER WAVEFORM</span>
-                    <span class="eng-osc-freq" id="engOscPeakText">V<sub>PK</sub>: 18.4V &rarr; 5.0V DC</span>
+                    <span class="eng-osc-freq" id="engOscPeakText">STEP OUTPUT: 0.1 mV</span>
                   </div>
                   <canvas id="engOscCanvas" class="eng-osc-canvas" width="420" height="48"></canvas>
                 </div>

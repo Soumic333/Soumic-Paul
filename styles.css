@@ -9393,11 +9393,61 @@ body.shelby-archive {
 }
 
 .plate-reticle {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  border: 1.5px dashed rgba(255, 224, 130, 0.8);
-  animation: gyroSpinGamma 8s linear infinite;
+  border: 1.5px dashed rgba(255, 224, 130, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFE89A;
+  animation: gyroSpinGamma 12s linear infinite;
+}
+
+.plate-foot-svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Floating +0.1 mV Kinetic Popups over 3D Pad */
+.rig-volt-popups {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rig-volt-float-badge {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #0B0A08;
+  background: linear-gradient(135deg, #FFF6D6 0%, #FFD700 100%);
+  padding: 5px 12px;
+  border-radius: 3px;
+  border: 1px solid #FFF8E1;
+  box-shadow: 0 10px 26px rgba(255, 215, 0, 0.45);
+  animation: rigVoltRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rigVoltRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, 12px, 0) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(-50%, -14px, 0) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -76px, 0) scale(0.95);
+  }
 }
 
 .plate-label-main {
@@ -9460,6 +9510,219 @@ body.shelby-archive {
   width: 100%;
   height: 32px;
   display: block;
+}
+
+/* Live Microvoltmeter & Lifetime Recording Deck */
+.cs3d-voltmeter-deck {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.cs3d-voltmeter-card,
+.cs3d-lifetime-card {
+  background: rgba(11, 9, 7, 0.94);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 5px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cs3d-voltmeter-card.is-spiking,
+.cs3d-lifetime-card.is-spiking {
+  border-color: #FFD700;
+  background: rgba(24, 19, 11, 0.96);
+}
+
+.vm-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vm-title {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: #D4AF37;
+}
+
+.vm-spec-pill {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #FFE89A;
+  padding: 2px 7px;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  background: rgba(212, 175, 55, 0.14);
+  border-radius: 2px;
+}
+
+.vm-reset-btn {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: rgba(235, 224, 198, 0.72);
+  background: transparent;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 2px;
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.vm-reset-btn:hover {
+  border-color: #FFE89A;
+  color: #FFE89A;
+  background: rgba(212, 175, 55, 0.15);
+}
+
+.vm-gauge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.vm-gauge-svg {
+  width: 100%;
+  max-width: 185px;
+  height: auto;
+  overflow: visible;
+}
+
+#voltmeterArcFill {
+  transition: stroke-dashoffset 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#voltmeterNeedleGroup {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vm-digital-readout {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 3px;
+  background: #060504;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+}
+
+.vm-digital-label {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: rgba(235, 224, 198, 0.68);
+}
+
+.vm-digital-val {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFE89A;
+}
+
+.lt-total-box {
+  background: #060504;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 3px;
+  padding: 8px 10px;
+}
+
+.lt-total-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: rgba(235, 224, 198, 0.68);
+  margin-bottom: 2px;
+}
+
+.lt-total-num {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #FFD700;
+}
+
+.lt-sub-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: rgba(235, 224, 198, 0.78);
+}
+
+.lt-sub-stats strong {
+  color: #FFE89A;
+}
+
+.lt-log-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.lt-log-header {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  color: rgba(212, 175, 55, 0.85);
+}
+
+.lt-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 8px;
+  background: #060504;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 3px;
+  max-height: 76px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.45) transparent;
+}
+
+.lt-log-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #F6EFE2;
+  border-bottom: 1px dashed rgba(212, 175, 55, 0.14);
+  padding-bottom: 3px;
+}
+
+.lt-log-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.lt-log-item .log-mv {
+  color: #FFD700;
+}
+
+.lt-log-empty {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: rgba(235, 224, 198, 0.55);
+  text-align: center;
+  padding: 8px 0;
 }
 
 /* 3D Section Headers & Monolith Slabs */
@@ -10147,6 +10410,12 @@ body.shelby-archive {
   }
   .cs-components-grid.cs3d-comp-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .cs3d-voltmeter-deck {
+    grid-template-columns: 1fr;
+  }
+  .rig-volt-float-badge {
+    box-shadow: none;
   }
 }
 
