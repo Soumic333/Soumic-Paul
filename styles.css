@@ -4691,99 +4691,719 @@ body.shelby-archive {
 }
 
 /* =========================================================
-   16. CONTACT SECTION — THE FINAL TRANSMISSION
+   16. CONTACT SECTION — INTERACTIVE 3D TRANSMISSION VAULT
    ========================================================= */
 
-.contact-chapter {
-  background: radial-gradient(circle at 50% 60%, rgba(28, 25, 20, 0.6) 0%, var(--color-surface) 85%);
+.contact-chapter.contact-3d-chapter {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 48%, rgba(28, 24, 17, 0.85) 0%, #0D0C09 85%);
   text-align: center;
-  padding: 80px 48px 56px;
+  padding: 68px 44px 52px;
+}
+
+.contact-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(212, 175, 55, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+  contain: strict;
 }
 
 .contact-dossier-inner {
-  max-width: 880px;
+  position: relative;
+  z-index: 2;
+  max-width: 1180px;
   margin: 0 auto;
 }
 
 .slate-label {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   letter-spacing: 0.24em;
   color: var(--color-antique-gold);
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .slate-heading {
   font-family: var(--font-display);
-  font-size: clamp(32px, 4.8vw, 62px);
+  font-size: clamp(28px, 3.8vw, 48px);
   font-weight: 700;
   color: var(--color-vintage-ivory);
   letter-spacing: -0.02em;
   line-height: 1.1;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
 }
 
 .slate-sub {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 19px;
+  font-size: 18px;
   color: var(--color-muted-ash);
-  margin-bottom: 44px;
+  margin-bottom: 38px;
 }
 
-.big-telegram-btn {
+.contact-3d-stage {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.98fr) minmax(300px, 1.02fr);
+  align-items: start;
+  gap: 36px;
+  margin-bottom: 48px;
+  perspective: 1400px;
+  text-align: left;
+}
+
+/* LEFT COLUMN: 3D INTERACTIVE MAILBOX + DISPATCH CONSOLE */
+.contact-mailbox-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 22px 22px;
+  background: linear-gradient(160deg, rgba(22, 18, 12, 0.92) 0%, rgba(10, 9, 7, 0.96) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  border-radius: 8px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.72);
+}
+
+.mailbox-3d-viewport {
+  width: 100%;
+  height: 235px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+  cursor: grab;
+  user-select: none;
+  margin-bottom: 14px;
+}
+
+.mailbox-3d-viewport:active {
+  cursor: grabbing;
+}
+
+.mailbox-3d-rig {
+  position: relative;
+  width: 200px;
+  height: 195px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  transform-style: preserve-3d;
+  transform: rotateX(-10deg) rotateY(-24deg);
+  will-change: transform;
+}
+
+.mailbox-ground-plate {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 150px;
+  height: 150px;
+  margin-left: -75px;
+  border-radius: 50%;
+  border: 1px dashed rgba(212, 175, 55, 0.36);
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.22) 0%, transparent 72%);
+  transform: rotateX(78deg) translate3d(0, 0, -24px);
+  pointer-events: none;
+}
+
+.mailbox-post {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  width: 24px;
+  height: 78px;
+  margin-left: -12px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.post-face {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #5A431B, #B88A4A 45%, #3A2B12);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+.post-face.front {
+  transform: translate3d(0, 0, 12px);
+}
+
+.post-face.side {
+  transform: rotateY(90deg) translate3d(0, 0, 12px);
+}
+
+.mailbox-body {
+  position: relative;
+  width: 176px;
+  height: 114px;
+  margin-top: 6px;
+  transform-style: preserve-3d;
+}
+
+.mailbox-shell-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 40px 40px 4px 4px;
+  background: linear-gradient(160deg, #241C11 0%, #0D0B08 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.55);
+  transform: translate3d(0, 0, -68px);
+}
+
+.mailbox-shell-side {
+  position: absolute;
+  bottom: 0;
+  width: 136px;
+  height: 82px;
+  background: linear-gradient(180deg, #2C2214 0%, #120E09 100%);
+  border: 1px solid rgba(212, 175, 55, 0.46);
+}
+
+.mailbox-shell-side.left {
+  left: -68px;
+  transform: rotateY(-90deg);
+}
+
+.mailbox-shell-side.right {
+  right: -68px;
+  transform: rotateY(90deg);
+}
+
+.mailbox-shell-roof {
+  position: absolute;
+  top: -68px;
+  left: 0;
+  width: 176px;
+  height: 136px;
+  background: linear-gradient(90deg, #2E2414 0%, #D4AF37 18%, #F4DFB0 48%, #9E7328 82%, #1E170D 100%);
+  border: 1px solid rgba(255, 228, 158, 0.65);
+  border-radius: 10px 10px 4px 4px;
+  transform: rotateX(90deg) translate3d(0, 0, -18px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.roof-plate {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #0B0A08;
+  background: rgba(255, 240, 200, 0.48);
+  padding: 3px 10px;
+  border-radius: 2px;
+}
+
+.mailbox-cavity {
+  position: absolute;
+  inset: 4px;
+  border-radius: 36px 36px 2px 2px;
+  background: #070605;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  transform: translate3d(0, 0, 62px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cavity-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 60%, rgba(255, 215, 0, 0.42), transparent 72%);
+  opacity: 0.25;
+  transition: opacity 0.4s ease;
+}
+
+.mailbox-body.is-mailbox-open .cavity-glow {
+  opacity: 0.95;
+}
+
+/* POP-OUT GOLDEN ENVELOPE */
+.mailbox-letter {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 10px;
+  height: 74px;
+  background: linear-gradient(155deg, #F6E6BE 0%, #D4AF37 100%);
+  border: 1.5px solid #FFF4DC;
+  border-radius: 4px;
+  transform: translate3d(0, 4px, 14px) scale(0.88);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8px 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+}
+
+.letter-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  border-bottom: 1.5px solid rgba(11, 10, 8, 0.28);
+  background: linear-gradient(135deg, transparent 48%, rgba(11, 10, 8, 0.14) 50%, transparent 52%);
+}
+
+.letter-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #0B0A08;
+  text-align: left;
+}
+
+.letter-lines span {
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.letter-lines strong {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.mailbox-body.is-mailbox-open .mailbox-letter {
+  transform: translate3d(0, -6px, 118px) rotateX(-8deg) scale(1);
+  opacity: 1;
+}
+
+.mailbox-body.is-mail-sending .mailbox-letter {
+  transform: translate3d(0, 0, -24px) scale(0.8);
+  opacity: 0;
+}
+
+/* HINGED FRONT MAILBOX DOOR */
+.mailbox-door {
+  position: absolute;
+  inset: 0;
+  border-radius: 40px 40px 4px 4px;
+  background: linear-gradient(160deg, #271F13 0%, #110E09 68%, #090806 100%);
+  border: 2px solid #D4AF37;
+  transform-origin: center bottom;
+  transform: translate3d(0, 0, 68px) rotateX(0deg);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 12px;
+  color: #FFE49E;
+  box-shadow: inset 0 0 22px rgba(212, 175, 55, 0.14);
+}
+
+.mailbox-door:hover {
+  border-color: #FFD700;
+}
+
+.mailbox-body.is-mailbox-open .mailbox-door {
+  transform: translate3d(0, 0, 68px) rotateX(-106deg);
+}
+
+.door-handle {
+  width: 34px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #9E7328, #FFE49E, #9E7328);
+  border: 1px solid #0B0A08;
+}
+
+.door-crest {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #E8D9BA;
+}
+
+.door-slot-hint {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  color: #6FE8FF;
+}
+
+/* SIDE SIGNAL FLAG */
+.mailbox-flag-arm {
+  position: absolute;
+  right: -14px;
+  bottom: 34px;
+  width: 14px;
+  height: 64px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transform: translate3d(0, 0, 24px) rotateZ(78deg);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mailbox-flag-arm.is-flag-up {
+  transform: translate3d(0, 0, 24px) rotateZ(0deg);
+}
+
+.flag-rod {
+  position: absolute;
+  bottom: 0;
+  left: 5px;
+  width: 3px;
+  height: 60px;
+  background: #D4AF37;
+  border-radius: 2px;
+}
+
+.flag-pennant {
+  position: absolute;
+  top: 0;
+  left: 7px;
+  padding: 3px 7px;
+  border-radius: 2px 6px 6px 2px;
+  background: linear-gradient(135deg, #FF5B5B, #D4AF37);
+  color: #0B0A08;
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+/* MAILBOX CONSOLE FORM BELOW */
+.mailbox-console {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mailbox-address-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: rgba(10, 9, 7, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 5px;
+}
+
+.mailbox-direct-link {
   display: inline-flex;
   align-items: center;
-  gap: 16px;
-  padding: 18px 42px;
-  background: var(--color-antique-gold);
-  color: #0B0A08;
-  font-family: var(--font-sans);
-  font-size: clamp(14px, 1.3vw, 16px);
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  gap: 8px;
+  color: #FFE49E;
   text-decoration: none;
-  border-radius: 2px;
-  transition: all 0.25s var(--ease-cinematic);
-  margin-bottom: 48px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: color 0.2s ease;
 }
 
-.big-telegram-btn:hover {
-  background: var(--color-vintage-ivory);
-  box-shadow: 0 0 28px rgba(184, 138, 74, 0.5);
-  transform: translateY(-2px);
+.mailbox-direct-link:hover {
+  color: #6FE8FF;
 }
 
-.social-channels {
+.mb-inline-svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #D4AF37;
+  stroke-width: 1.8;
+}
+
+.mailbox-copy-btn {
+  padding: 4px 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.14);
+  color: #FFE49E;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.mailbox-copy-btn:hover {
+  background: #D4AF37;
+  color: #0B0A08;
+}
+
+.mailbox-compose-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compose-presets {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-  margin-bottom: 64px;
+  gap: 6px;
 }
 
-.social-pill {
+.compose-chip {
+  padding: 4px 9px;
+  border-radius: 3px;
+  border: 1px solid rgba(184, 138, 74, 0.34);
+  background: rgba(255, 255, 255, 0.03);
+  color: #D9CCB4;
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
-  padding: 9px 20px;
-  background: var(--color-surface-elevated);
-  border: 1px solid var(--color-border);
-  color: var(--color-vintage-ivory);
-  text-decoration: none;
-  transition: all 0.2s ease;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
-.social-pill:hover,
-.social-pill.highlight-pill {
-  border-color: var(--color-antique-gold);
-  color: var(--color-antique-gold);
-  background: rgba(184, 138, 74, 0.14);
+.compose-chip.is-selected,
+.compose-chip:hover {
+  border-color: #D4AF37;
+  color: #0B0A08;
+  background: #D4AF37;
+}
+
+.compose-input,
+.compose-textarea {
+  width: 100%;
+  padding: 8px 11px;
+  background: rgba(8, 7, 5, 0.92);
+  border: 1px solid rgba(184, 138, 74, 0.35);
+  border-radius: 4px;
+  color: var(--color-vintage-ivory);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  outline: none;
+  resize: none;
+  transition: border-color 0.2s ease;
+}
+
+.compose-input:focus,
+.compose-textarea:focus {
+  border-color: #FFD700;
+}
+
+.compose-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mailbox-toggle-btn {
+  padding: 10px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(20, 17, 13, 0.9);
+  color: #FFE49E;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.mailbox-toggle-btn:hover {
+  border-color: #6FE8FF;
+  color: #6FE8FF;
+}
+
+.mailbox-send-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  border: none;
+  background: linear-gradient(135deg, #D4AF37 0%, #9E7328 100%);
+  color: #0B0A08;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.mailbox-send-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #F0CF62 0%, #B88A4A 100%);
+}
+
+.mailbox-status-note {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--color-muted-ash);
+  margin: 2px 0 0;
+}
+
+/* RIGHT COLUMN: 3D SOCIAL MEDIA ICON CARDS */
+.contact-social-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.social-panel-hdr {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.24);
+}
+
+.social-panel-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: #D4AF37;
+  margin-bottom: 4px;
+}
+
+.social-panel-title {
+  font-family: var(--font-display);
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 700;
+  color: var(--color-vintage-ivory);
+  letter-spacing: 0.02em;
+}
+
+.contact-social-3d-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  perspective: 1100px;
+}
+
+.social-3d-card {
+  position: relative;
+  display: block;
+  text-decoration: none;
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.social-3d-depth {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #4A3812, #120E08);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  transform: translate3d(0, 0, -14px);
+  pointer-events: none;
+}
+
+.social-3d-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 146px;
+  padding: 18px 18px 16px;
+  background: linear-gradient(155deg, rgba(25, 20, 13, 0.96) 0%, rgba(10, 9, 7, 0.98) 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.48);
+  border-radius: 8px;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.72);
+  transform-style: preserve-3d;
+  transition: border-color 0.24s ease, background 0.24s ease;
+}
+
+.social-3d-card.is-highlight .social-3d-face {
+  border-color: rgba(255, 215, 0, 0.72);
+  background: linear-gradient(155deg, rgba(44, 34, 16, 0.96) 0%, rgba(14, 11, 8, 0.98) 100%);
+}
+
+.social-3d-card:hover .social-3d-face {
+  border-color: #FFD700;
+  background: linear-gradient(155deg, rgba(40, 31, 16, 0.98) 0%, rgba(13, 11, 8, 0.99) 100%);
+}
+
+.social-icon-orb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  transform: translate3d(0, 0, 18px);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), background 0.24s ease;
+}
+
+.social-3d-card:hover .social-icon-orb {
+  transform: translate3d(0, -3px, 28px) scale(1.06);
+  background: rgba(212, 175, 55, 0.26);
+}
+
+.social-svg-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: #FFD700;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.social-3d-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform: translate3d(0, 0, 12px);
+}
+
+.social-3d-name {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #FFF4DC;
+}
+
+.social-3d-handle {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: #D4AF37;
+}
+
+.social-3d-arrow {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 15px;
+  color: #6FE8FF;
+  transform: translate3d(0, 0, 16px);
+  transition: transform 0.25s ease;
+}
+
+.social-3d-card:hover .social-3d-arrow {
+  transform: translate3d(3px, -3px, 24px);
 }
 
 .film-closing-credits {
   border-top: 1px solid var(--color-border);
-  padding-top: 32px;
+  padding-top: 28px;
 }
 
 .credits-row {
@@ -5596,6 +6216,58 @@ body.shelby-archive {
 
   .upcoming-reel-grid {
     grid-template-columns: 1fr;
+  }
+
+  .contact-chapter.contact-3d-chapter {
+    padding: 36px 14px 32px;
+  }
+
+  .contact-3d-stage {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .contact-mailbox-panel {
+    padding: 16px 14px;
+    box-shadow: none !important;
+  }
+
+  .mailbox-3d-viewport {
+    height: 205px;
+  }
+
+  .mailbox-3d-rig {
+    transform: rotateX(-8deg) rotateY(-18deg) scale(0.88);
+  }
+
+  .contact-social-3d-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .social-3d-depth {
+    display: none;
+  }
+
+  .social-3d-face {
+    min-height: 120px;
+    padding: 12px 12px;
+    box-shadow: none !important;
+  }
+
+  .social-icon-orb {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 10px;
+  }
+
+  .social-3d-name {
+    font-size: 13.5px;
+  }
+
+  .social-3d-handle {
+    font-size: 8px;
   }
 
   .credits-row {

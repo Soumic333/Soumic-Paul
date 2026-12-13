@@ -510,7 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Delegated hover spark for primary interactive controls
       document.addEventListener('pointerover', (e) => {
-        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .hero-tv-card, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
+        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .hero-tv-card, .social-3d-card, .mailbox-door, .mailbox-send-btn, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
         if (!target || (e.relatedTarget && target.contains(e.relatedTarget))) return;
         const rect = target.getBoundingClientRect();
         triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 6);
@@ -5091,4 +5091,246 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   initCinemaPopcorn3D();
+
+  /* =========================================================
+     18. CONTACT 3D INTERACTIVE MAILBOX & SOCIAL NODES
+     ========================================================= */
+  const initContactMailbox3D = () => {
+    const contactSection = document.getElementById('contact');
+    const mbViewport = document.getElementById('mailboxViewport');
+    const mbRig = document.getElementById('mailbox3dRig');
+    const mbBody = document.getElementById('mailboxBody');
+    const mbDoorBtn = document.getElementById('mailboxDoorBtn');
+    const mbToggleBtn = document.getElementById('mailboxToggleDoorBtn');
+    const mbFlagBtn = document.getElementById('mailboxFlagBtn');
+    const mbCopyBtn = document.getElementById('mailboxCopyBtn');
+    const mbForm = document.getElementById('mailboxComposeForm');
+    const mbSubject = document.getElementById('mailboxSubjectInput');
+    const mbMsg = document.getElementById('mailboxMsgInput');
+    const mbStatus = document.getElementById('mailboxStatusNote');
+    const presetChips = contactSection ? contactSection.querySelectorAll('.compose-chip') : [];
+    const socialCards = contactSection ? contactSection.querySelectorAll('.social-3d-card') : [];
+
+    if (!contactSection || !mbRig || !mbBody) return;
+
+    let isOpen = false;
+    let isSending = false;
+    let mbYaw = -24;
+    let mbPitch = -10;
+    let targetYaw = -24;
+    let targetPitch = -10;
+    let draggingMb = false;
+    let dragDist = 0;
+    let startX = 0;
+    let startY = 0;
+    let startYaw = -24;
+    let startPitch = -10;
+    let prevMbTransform = '';
+    let suppressMailboxClick = false;
+
+    const applyMailboxRig = (scaleMobile = window.innerWidth <= 900) => {
+      const nextT = scaleMobile
+        ? `rotateX(${mbPitch.toFixed(1)}deg) rotateY(${mbYaw.toFixed(1)}deg) scale(0.88)`
+        : `rotateX(${mbPitch.toFixed(1)}deg) rotateY(${mbYaw.toFixed(1)}deg)`;
+      if (nextT !== prevMbTransform) {
+        mbRig.style.transform = nextT;
+        prevMbTransform = nextT;
+      }
+    };
+
+    const syncDoorState = (open, statusText) => {
+      isOpen = open;
+      mbBody.classList.toggle('is-mailbox-open', isOpen);
+      if (mbDoorBtn) mbDoorBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (mbToggleBtn) mbToggleBtn.textContent = isOpen ? 'CLOSE DOOR' : 'OPEN DOOR';
+      if (isOpen && mbFlagBtn) mbFlagBtn.classList.add('is-flag-up');
+      if (statusText && mbStatus) mbStatus.textContent = statusText;
+    };
+
+    if (mbDoorBtn) {
+      mbDoorBtn.addEventListener('click', (e) => {
+        if (suppressMailboxClick) {
+          e.preventDefault();
+          return;
+        }
+        syncDoorState(!isOpen, !isOpen
+          ? 'Mailbox open — golden dispatch letter ejected.'
+          : 'Mailbox sealed — tap to reopen or send a dispatch.');
+      });
+    }
+
+    if (mbToggleBtn) {
+      mbToggleBtn.addEventListener('click', () => {
+        syncDoorState(!isOpen, !isOpen
+          ? 'Mailbox open — golden dispatch letter ejected.'
+          : 'Mailbox closed.');
+      });
+    }
+
+    if (mbFlagBtn) {
+      mbFlagBtn.addEventListener('click', (e) => {
+        if (suppressMailboxClick) {
+          e.preventDefault();
+          return;
+        }
+        const up = mbFlagBtn.classList.toggle('is-flag-up');
+        if (mbStatus) {
+          mbStatus.textContent = up
+            ? 'Signal flag raised — incoming message alert active.'
+            : 'Signal flag lowered.';
+        }
+      });
+    }
+
+    if (mbViewport) {
+      mbViewport.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        draggingMb = true;
+        dragDist = 0;
+        startX = e.clientX;
+        startY = e.clientY;
+        startYaw = mbYaw;
+        startPitch = mbPitch;
+        if (mbViewport.setPointerCapture) {
+          try { mbViewport.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      mbViewport.addEventListener('pointermove', (e) => {
+        if (!draggingMb) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        dragDist = Math.max(dragDist, Math.hypot(dx, dy));
+        if (dragDist > 5) {
+          mbYaw = Math.max(-62, Math.min(28, startYaw + dx * 0.35));
+          mbPitch = Math.max(-28, Math.min(12, startPitch - dy * 0.25));
+          targetYaw = mbYaw;
+          targetPitch = mbPitch;
+          applyMailboxRig();
+        }
+      }, { passive: true });
+
+      const endMbDrag = () => {
+        if (!draggingMb) return;
+        if (dragDist > 6) {
+          suppressMailboxClick = true;
+          setTimeout(() => { suppressMailboxClick = false; }, 60);
+        }
+        draggingMb = false;
+      };
+      mbViewport.addEventListener('pointerup', endMbDrag);
+      mbViewport.addEventListener('pointercancel', endMbDrag);
+
+      // Gentle hover tilt on desktop when not dragging
+      let mbHoverPending = false;
+      let hx = 0;
+      let hy = 0;
+      mbViewport.addEventListener('mousemove', (e) => {
+        if (draggingMb || !isFinePointer || window.innerWidth <= 900 || prefersReduced) return;
+        hx = e.clientX;
+        hy = e.clientY;
+        if (mbHoverPending) return;
+        mbHoverPending = true;
+        requestAnimationFrame(() => {
+          mbHoverPending = false;
+          if (draggingMb) return;
+          const r = mbViewport.getBoundingClientRect();
+          const nx = ((hx - r.left) / (r.width || 1) - 0.5) * 2;
+          const ny = ((hy - r.top) / (r.height || 1) - 0.5) * 2;
+          mbYaw = Math.max(-50, Math.min(18, -24 + nx * 16));
+          mbPitch = Math.max(-24, Math.min(8, -10 - ny * 10));
+          applyMailboxRig(false);
+        });
+      }, { passive: true });
+
+      mbViewport.addEventListener('mouseleave', () => {
+        if (draggingMb || window.innerWidth <= 900) return;
+        mbYaw = targetYaw;
+        mbPitch = targetPitch;
+        applyMailboxRig(false);
+      });
+    }
+
+    presetChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        presetChips.forEach((c) => c.classList.remove('is-selected'));
+        chip.classList.add('is-selected');
+        if (mbSubject) mbSubject.value = chip.dataset.subject || 'Portfolio Inquiry';
+        if (!isOpen) syncDoorState(true, 'Mailbox ready — write a note or click Drop & Send.');
+      });
+    });
+
+    if (mbCopyBtn) {
+      let copyTimer = null;
+      mbCopyBtn.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText('soumic44@gmail.com');
+          }
+          mbCopyBtn.textContent = 'COPIED ✓';
+          if (mbStatus) mbStatus.textContent = 'Address soumic44@gmail.com copied to clipboard.';
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            mbCopyBtn.textContent = 'COPY';
+          }, 2000);
+        } catch (_) {
+          if (mbStatus) mbStatus.textContent = 'Direct email: soumic44@gmail.com';
+        }
+      });
+    }
+
+    if (mbForm) {
+      mbForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isSending) return;
+        isSending = true;
+
+        const subj = (mbSubject && mbSubject.value.trim()) || 'Portfolio Inquiry';
+        const msg = (mbMsg && mbMsg.value.trim()) || 'Hi Soumic, reaching out from your interactive portfolio.';
+
+        if (!isOpen) syncDoorState(true);
+        if (mbStatus) mbStatus.textContent = 'Dropping mail into 3D vault...';
+
+        setTimeout(() => {
+          mbBody.classList.add('is-mail-sending');
+        }, 140);
+
+        setTimeout(() => {
+          syncDoorState(false, 'Mail sealed & signal raised — launching mail client.');
+          mbBody.classList.remove('is-mail-sending');
+          if (mbFlagBtn) mbFlagBtn.classList.add('is-flag-up');
+          isSending = false;
+          window.location.href = `mailto:soumic44@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
+        }, 560);
+      });
+    }
+
+    // 3D Social icon card pointer tilt on desktop
+    if (isFinePointer && !prefersReduced) {
+      socialCards.forEach((card) => {
+        let sPending = false;
+        let sx = 0;
+        let sy = 0;
+        card.addEventListener('mousemove', (e) => {
+          if (window.innerWidth <= 900) return;
+          sx = e.clientX;
+          sy = e.clientY;
+          if (sPending) return;
+          sPending = true;
+          requestAnimationFrame(() => {
+            sPending = false;
+            const r = card.getBoundingClientRect();
+            const rotY = (((sx - r.left) / (r.width || 1)) - 0.5) * 18;
+            const rotX = -(((sy - r.top) / (r.height || 1)) - 0.5) * 14;
+            card.style.transform = `translate3d(0, -5px, 24px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+          });
+        }, { passive: true });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+  };
+
+  initContactMailbox3D();
 });
