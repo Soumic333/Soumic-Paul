@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
-     4B. AI + EEE 3D HERO MONOLITH INTERACTIVE PARALLAX (180Hz LOCKED)
+     4B. SYMMETRIC 3D HOLO-BLUEPRINT PARALLAX (180Hz LOCKED)
      ========================================================= */
   const heroStage = document.getElementById('heroAiEeeStage');
   const heroRig = document.getElementById('hero3dRig');
@@ -91,9 +91,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let heroVisible = true;
     let heroPointer = false;
     let hTargetX = 0;
-    let hTargetY = -6;
+    let hTargetY = 0;
     let hCurX = 0;
-    let hCurY = -6;
+    let hCurY = 0;
     let heroRaf = null;
     let lastHeroTs = 0;
     let prevHeroTransform = '';
@@ -101,7 +101,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let hHoverPending = false;
     let hMouseX = 0;
     let hMouseY = 0;
-    heroStage.addEventListener('mousemove', (e) => {
+    const parallaxHost = heroSection || heroStage;
+    parallaxHost.addEventListener('mousemove', (e) => {
       if (window.innerWidth <= 900 || prefersReduced) return;
       hMouseX = e.clientX;
       hMouseY = e.clientY;
@@ -110,15 +111,15 @@ document.addEventListener('DOMContentLoaded', () => {
       requestAnimationFrame(() => {
         hHoverPending = false;
         heroPointer = true;
-        const rect = heroStage.getBoundingClientRect();
+        const rect = parallaxHost.getBoundingClientRect();
         const nx = ((hMouseX - rect.left) / (rect.width || 1) - 0.5) * 2;
         const ny = ((hMouseY - rect.top) / (rect.height || 1) - 0.5) * 2;
-        hTargetY = nx * 10;
-        hTargetX = -ny * 7.5;
+        hTargetY = nx * 8.5;
+        hTargetX = -ny * 6.0;
       });
     }, { passive: true });
 
-    heroStage.addEventListener('mouseleave', () => {
+    parallaxHost.addEventListener('mouseleave', () => {
       heroPointer = false;
     });
 
@@ -134,9 +135,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (window.innerWidth > 900) {
         if (!heroPointer) {
-          const t = ts * 0.0011;
-          hTargetY = -5 + Math.sin(t) * 4.5;
-          hTargetX = Math.cos(t * 0.85) * 2.5;
+          const t = ts * 0.001;
+          hTargetY = Math.sin(t) * 4.8;
+          hTargetX = Math.cos(t * 0.8) * 2.4;
         }
         const lerp = 1 - Math.pow(1 - 0.085, dt60);
         hCurX += (hTargetX - hCurX) * lerp;
