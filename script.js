@@ -115,17 +115,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const particles = [];
     const maxParticles = isFinePointer ? 75 : 24;
 
-    // Palette: warm parchment, gold, amber, bronze
+    // Pre-bake radial ember glow sprites once (avoids per-particle path/arc & string allocation)
     const sparkPalette = [
-      'rgba(232, 217, 186,',  // Parchment #E8D9BA
-      'rgba(212, 163, 89,',   // Gold #D4A359
-      'rgba(184, 138, 74,',   // Antique Gold #B88A4A
-      'rgba(255, 170, 70,',   // Warm Furnace Amber
-      'rgba(255, 215, 120,'   // Golden incandescent
+      '232, 217, 186',  // Parchment #E8D9BA
+      '212, 163, 89',   // Gold #D4A359
+      '184, 138, 74',   // Antique Gold #B88A4A
+      '255, 170, 70',   // Warm Furnace Amber
+      '255, 215, 120'   // Golden incandescent
     ];
+    const sparkSprites = sparkPalette.map((rgb) => {
+      const sp = document.createElement('canvas');
+      sp.width = 16;
+      sp.height = 16;
+      const sctx = sp.getContext('2d');
+      const g = sctx.createRadialGradient(8, 8, 0.5, 8, 8, 8);
+      g.addColorStop(0, `rgba(${rgb}, 1)`);
+      g.addColorStop(0.55, `rgba(${rgb}, 0.55)`);
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 16, 16);
+      return sp;
+    });
 
     class Spark {
-      constructor(x, y, vx, vy, size, life, colorPrefix) {
+      constructor(x, y, vx, vy, size, life, spriteIdx) {
         this.x = x;
         this.y = y;
         this.vx = vx;
@@ -133,27 +146,27 @@ document.addEventListener('DOMContentLoaded', () => {
         this.size = size;
         this.initialLife = life;
         this.life = life;
-        this.colorPrefix = colorPrefix;
+        this.sprite = sparkSprites[spriteIdx] || sparkSprites[0];
         this.gravity = 0.045;
         this.friction = 0.985;
       }
 
-      update() {
-        this.vx *= this.friction;
-        this.vy *= this.friction;
-        this.vy += this.gravity;
-        this.x += this.vx;
-        this.y += this.vy;
-        this.life -= 1;
+      update(dt60) {
+        const damp = Math.pow(this.friction, dt60);
+        this.vx *= damp;
+        this.vy = this.vy * damp + this.gravity * dt60;
+        this.x += this.vx * dt60;
+        this.y += this.vy * dt60;
+        this.life -= dt60;
       }
 
       draw(c) {
-        const progress = this.life / this.initialLife;
-        const alpha = Math.max(0, Math.min(1, progress * 0.9));
-        c.fillStyle = `${this.colorPrefix} ${alpha})`;
-        c.beginPath();
-        c.arc(this.x, this.y, Math.max(0.6, this.size * progress), 0, Math.PI * 2);
-        c.fill();
+        const progress = Math.max(0, this.life / this.initialLife);
+        const alpha = Math.min(1, progress * 0.9);
+        if (alpha <= 0.01) return;
+        const r = Math.max(1.2, this.size * progress * 2.1);
+        c.globalAlpha = alpha;
+        c.drawImage(this.sprite, this.x - r, this.y - r, r * 2, r * 2);
       }
     }
 
@@ -168,7 +181,8 @@ document.addEventListener('DOMContentLoaded', () => {
         vy: -Math.random() * 0.5 - 0.15,
         size: Math.random() * 1.8 + 0.8,
         alpha: Math.random() * 0.55 + 0.2,
-        oscillation: Math.random() * Math.PI * 2
+        oscillation: Math.random() * Math.PI * 2,
+        sprite: sparkSprites[1]
       });
     }
 
@@ -181,8 +195,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const vy = Math.sin(angle) * speed - 0.3;
         const size = Math.random() * 2.2 + 0.8;
         const life = Math.floor(Math.random() * 26 + 18);
-        const col = sparkPalette[Math.floor(Math.random() * sparkPalette.length)];
-        particles.push(new Spark(x, y, vx, vy, size, life, col));
+        const colIdx = Math.floor(Math.random() * sparkSprites.length);
+        particles.push(new Spark(x, y, vx, vy, size, life, colIdx));
       }
     }
 
@@ -195,8 +209,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const vy = Math.sin(angle) * speed - 0.6;
         const size = Math.random() * 2.8 + 1.1;
         const life = Math.floor(Math.random() * 38 + 24);
-        const col = sparkPalette[Math.floor(Math.random() * sparkPalette.length)];
-        particles.push(new Spark(x, y, vx, vy, size, life, col));
+        const colIdx = Math.floor(Math.random() * sparkSprites.length);
+        particles.push(new Spark(x, y, vx, vy, size, life, colIdx));
       }
     }
 
@@ -234,22 +248,34 @@ document.addEventListener('DOMContentLoaded', () => {
       triggerSparkBurst(e.clientX, e.clientY, 14);
     }, { passive: true });
 
-    // Main animation loop (pauses cleanly when tab is hidden)
+    // Main animation loop (delta-time normalized, paced at exact 60Hz divisor so 180Hz never saturates GPU)
     let sparkRafId = null;
+    let lastSparkTs = 0;
 
-    function renderSparkSystem() {
+    function renderSparkSystem(ts = 0) {
       if (document.hidden) {
         sparkRafId = null;
+        lastSparkTs = 0;
         return;
       }
+
+      if (lastSparkTs && ts - lastSparkTs < 15.5) {
+        sparkRafId = requestAnimationFrame(renderSparkSystem);
+        return;
+      }
+
+      const dtMs = lastSparkTs ? (ts - lastSparkTs) : 16.667;
+      lastSparkTs = ts;
+      const dt60 = Math.min(3, dtMs / 16.6667);
+
       ctx.clearRect(0, 0, width, height);
 
       // 1. Draw ambient floating embers
       for (let i = 0; i < ambientEmbers.length; i++) {
         const emb = ambientEmbers[i];
-        emb.oscillation += 0.02;
-        emb.x += emb.vx + Math.sin(emb.oscillation) * 0.25;
-        emb.y += emb.vy;
+        emb.oscillation += 0.02 * dt60;
+        emb.x += (emb.vx + Math.sin(emb.oscillation) * 0.25) * dt60;
+        emb.y += emb.vy * dt60;
 
         if (emb.y < -10) {
           emb.y = height + 10;
@@ -258,26 +284,28 @@ document.addEventListener('DOMContentLoaded', () => {
         if (emb.x < -10) emb.x = width + 10;
         if (emb.x > width + 10) emb.x = -10;
 
-        ctx.fillStyle = `rgba(212, 163, 89, ${emb.alpha * 0.55})`;
-        ctx.beginPath();
-        ctx.arc(emb.x, emb.y, emb.size, 0, Math.PI * 2);
-        ctx.fill();
+        const er = emb.size * 2.2;
+        ctx.globalAlpha = emb.alpha * 0.65;
+        ctx.drawImage(emb.sprite, emb.x - er, emb.y - er, er * 2, er * 2);
       }
 
       // 2. Draw and update dynamic spark particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        p.update();
-        p.draw(ctx);
+        p.update(dt60);
         if (p.life <= 0) {
           particles.splice(i, 1);
+          continue;
         }
+        p.draw(ctx);
       }
+      ctx.globalAlpha = 1;
       sparkRafId = requestAnimationFrame(renderSparkSystem);
     }
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && !sparkRafId) {
+        lastSparkTs = 0;
         sparkRafId = requestAnimationFrame(renderSparkSystem);
       }
     });
@@ -301,15 +329,25 @@ document.addEventListener('DOMContentLoaded', () => {
     let curRotX = 0;
     let curRotY = 0;
 
+    let aboutHoverPending = false;
+    let aboutMouseX = 0;
+    let aboutMouseY = 0;
     aboutTheater.addEventListener('mousemove', (e) => {
       if (window.innerWidth <= 900 || prefersReduced) return;
-      pointerActive = true;
-      const rect = aboutTheater.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;  // -1 .. 1
-      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2; // -1 .. 1
-      targetRotY = nx * 9;
-      targetRotX = -ny * 7;
-    });
+      aboutMouseX = e.clientX;
+      aboutMouseY = e.clientY;
+      if (aboutHoverPending) return;
+      aboutHoverPending = true;
+      requestAnimationFrame(() => {
+        aboutHoverPending = false;
+        pointerActive = true;
+        const rect = aboutTheater.getBoundingClientRect();
+        const nx = ((aboutMouseX - rect.left) / (rect.width || 1) - 0.5) * 2;  // -1 .. 1
+        const ny = ((aboutMouseY - rect.top) / (rect.height || 1) - 0.5) * 2; // -1 .. 1
+        targetRotY = nx * 9;
+        targetRotX = -ny * 7;
+      });
+    }, { passive: true });
 
     aboutTheater.addEventListener('mouseleave', () => {
       pointerActive = false;
@@ -327,12 +365,19 @@ document.addEventListener('DOMContentLoaded', () => {
     let phase = 0;
     let isMemoVisible = false;
     let memoRafId = null;
+    let lastMemoTs = 0;
+    let lastMemoOscTs = 0;
 
     const renderMemo3D = (timeMs) => {
       if (!isMemoVisible || document.hidden) {
         memoRafId = null;
+        lastMemoTs = 0;
         return;
       }
+
+      const dtMs = lastMemoTs ? (timeMs - lastMemoTs) : 16.667;
+      lastMemoTs = timeMs;
+      const dt60 = Math.min(3, dtMs / 16.6667);
 
       if (window.innerWidth > 900 && !prefersReduced) {
         if (!pointerActive) {
@@ -340,18 +385,20 @@ document.addEventListener('DOMContentLoaded', () => {
           targetRotY = Math.sin(t) * 5.2;
           targetRotX = Math.cos(t * 0.85) * 3.4;
         }
-        curRotX += (targetRotX - curRotX) * 0.08;
-        curRotY += (targetRotY - curRotY) * 0.08;
+        const lerp = 1 - Math.pow(1 - 0.08, dt60);
+        curRotX += (targetRotX - curRotX) * lerp;
+        curRotY += (targetRotY - curRotY) * lerp;
 
         stereoPhotoCard.style.transform = `rotateX(${curRotX.toFixed(2)}deg) rotateY(${(curRotY + 3).toFixed(2)}deg)`;
         memoConsoleShell.style.transform = `rotateX(${(curRotX * 0.55).toFixed(2)}deg) rotateY(${(curRotY * 0.45 - 2).toFixed(2)}deg)`;
       }
 
-      if (sigCtx && signalCanvas) {
+      phase += 0.065 * dt60;
+      if (sigCtx && signalCanvas && (!lastMemoOscTs || timeMs - lastMemoOscTs >= 15.5)) {
+        lastMemoOscTs = timeMs;
         const w = signalCanvas.width;
         const h = signalCanvas.height;
         const midY = h / 2;
-        phase += 0.065;
 
         sigCtx.clearRect(0, 0, w, h);
 
@@ -385,6 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const startMemoLoop = () => {
       if (!memoRafId && isMemoVisible && !document.hidden) {
+        lastMemoTs = 0;
         memoRafId = requestAnimationFrame(renderMemo3D);
       }
     };
@@ -507,29 +555,35 @@ document.addEventListener('DOMContentLoaded', () => {
       pauseOrbitUntil = performance.now() + 4800;
     };
 
+    let lastVoidTs = 0;
     const animateVoidLoop = (now) => {
       if (!isVoidVisible || document.hidden) {
         voidRafId = null;
+        lastVoidTs = 0;
         return;
       }
+      const dtMs = lastVoidTs ? (now - lastVoidTs) : 16.667;
+      lastVoidTs = now;
+      const dt60 = Math.min(3, dtMs / 16.6667);
+
       if (targetYaw !== null) {
         const delta = targetYaw - orbitYaw;
-        orbitYaw += delta * 0.11;
+        orbitYaw += delta * (1 - Math.pow(1 - 0.11, dt60));
         if (Math.abs(delta) < 0.12) {
           orbitYaw = targetYaw;
           targetYaw = null;
         }
       } else if (!isDraggingVoid) {
-        orbitPitch += (-4 - orbitPitch) * 0.085;
+        orbitPitch += (-4 - orbitPitch) * (1 - Math.pow(1 - 0.085, dt60));
         if (Math.abs(-4 - orbitPitch) < 0.05) orbitPitch = -4;
 
         if (Math.abs(velYaw) > 0.18) {
-          orbitYaw += velYaw;
-          velYaw *= 0.9;
+          orbitYaw += velYaw * dt60;
+          velYaw *= Math.pow(0.9, dt60);
         } else {
           velYaw = 0;
           if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
-            orbitYaw -= 0.16;
+            orbitYaw -= 0.16 * dt60;
           }
         }
       }
@@ -539,6 +593,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const startVoidLoop = () => {
       if (!voidRafId && isVoidVisible && !document.hidden) {
+        lastVoidTs = 0;
         voidRafId = requestAnimationFrame(animateVoidLoop);
       }
     };
@@ -552,22 +607,34 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('visibilitychange', startVoidLoop);
 
     if (surrealVoid && voidCursorAura) {
+      let voidHoverPending = false;
+      let voidHoverX = 0;
+      let voidHoverY = 0;
       surrealVoid.addEventListener('mousemove', (e) => {
-        const rect = surrealVoid.getBoundingClientRect();
-        const relX = e.clientX - rect.left - rect.width / 2;
-        const relY = e.clientY - rect.top - rect.height / 2;
-        voidCursorAura.style.transform = `translate(calc(-50% + ${(relX * 0.65).toFixed(1)}px), calc(-50% + ${(relY * 0.65).toFixed(1)}px))`;
-        if (!isDraggingVoid) {
-          passivePitchTilt = -(relY / rect.height) * 14;
-        }
-      });
+        if (window.innerWidth <= 900 || prefersReduced) return;
+        voidHoverX = e.clientX;
+        voidHoverY = e.clientY;
+        if (voidHoverPending) return;
+        voidHoverPending = true;
+        requestAnimationFrame(() => {
+          voidHoverPending = false;
+          const rect = surrealVoid.getBoundingClientRect();
+          const relX = voidHoverX - rect.left - rect.width / 2;
+          const relY = voidHoverY - rect.top - rect.height / 2;
+          voidCursorAura.style.transform = `translate3d(calc(-50% + ${(relX * 0.65).toFixed(1)}px), calc(-50% + ${(relY * 0.65).toFixed(1)}px), 0)`;
+          if (!isDraggingVoid) {
+            passivePitchTilt = -(relY / (rect.height || 1)) * 14;
+          }
+        });
+      }, { passive: true });
 
       surrealVoid.addEventListener('mouseleave', () => {
-        voidCursorAura.style.transform = 'translate(-50%, -50%)';
+        voidCursorAura.style.transform = 'translate3d(-50%, -50%, 0)';
         passivePitchTilt = 0;
       });
     }
 
+    let lastVoidMoveTs = 0;
     surrealStage.addEventListener('pointerdown', (e) => {
       isDraggingVoid = true;
       hasMovedVoid = false;
@@ -576,12 +643,16 @@ document.addEventListener('DOMContentLoaded', () => {
       dragStartY = e.clientY;
       lastX = e.clientX;
       lastY = e.clientY;
+      lastVoidMoveTs = performance.now();
       velYaw = 0;
       surrealStage.classList.add('is-dragging');
     });
 
     window.addEventListener('pointermove', (e) => {
       if (!isDraggingVoid) return;
+      const nowMove = performance.now();
+      const moveDt = Math.max(4, nowMove - lastVoidMoveTs);
+      lastVoidMoveTs = nowMove;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
@@ -589,10 +660,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       orbitYaw += dx * 0.36;
       orbitPitch = Math.max(-22, Math.min(18, orbitPitch - dy * 0.16));
-      velYaw = dx * 0.28;
+      velYaw = Math.max(-7, Math.min(7, (dx / moveDt) * 4.6));
       lastX = e.clientX;
       lastY = e.clientY;
-    });
+    }, { passive: true });
 
     const endVoidDrag = () => {
       if (!isDraggingVoid) return;
@@ -996,11 +1067,13 @@ document.addEventListener('DOMContentLoaded', () => {
       artDiaryBook.style.transform = `rotateX(${orbitRotX.toFixed(2)}deg) rotateY(${orbitRotY.toFixed(2)}deg) translateX(0)`;
     };
 
+    let lastOrbitInertiaTs = 0;
     const stopOrbitInertia = () => {
       if (orbitInertiaFrame) {
         cancelAnimationFrame(orbitInertiaFrame);
         orbitInertiaFrame = null;
       }
+      lastOrbitInertiaTs = 0;
       artDiaryBook.classList.remove('no-transition', 'is-orbiting');
     };
 
@@ -1013,17 +1086,22 @@ document.addEventListener('DOMContentLoaded', () => {
       velY = 0;
     };
 
-    const runOrbitInertia = () => {
+    const runOrbitInertia = (ts = performance.now()) => {
       if (isPointerDown || currentDiaryPage !== 0 || isAnimatingBackFlip || dragMode !== 'orbit') {
         stopOrbitInertia();
         return;
       }
 
+      const dtMs = lastOrbitInertiaTs ? (ts - lastOrbitInertiaTs) : 16.667;
+      lastOrbitInertiaTs = ts;
+      const dt60 = Math.min(3, dtMs / 16.6667);
+
       if (Math.abs(velX) > 0.45 || Math.abs(velY) > 0.45) {
-        velX *= 0.86;
-        velY *= 0.86;
-        orbitRotY += velY;
-        orbitRotX = Math.max(-75, Math.min(75, orbitRotX + velX));
+        const damp = Math.pow(0.86, dt60);
+        velX *= damp;
+        velY *= damp;
+        orbitRotY += velY * dt60;
+        orbitRotX = Math.max(-75, Math.min(75, orbitRotX + velX * dt60));
         applyOrbitTransform();
         orbitInertiaFrame = requestAnimationFrame(runOrbitInertia);
         return;
@@ -1038,8 +1116,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const diffX = targetFrontX - orbitRotX;
 
       if (Math.abs(diffY) > 0.18 || Math.abs(diffX) > 0.18) {
-        orbitRotY += diffY * 0.12;
-        orbitRotX += diffX * 0.12;
+        const lerp = 1 - Math.pow(1 - 0.12, dt60);
+        orbitRotY += diffY * lerp;
+        orbitRotX += diffX * lerp;
         applyOrbitTransform();
         orbitInertiaFrame = requestAnimationFrame(runOrbitInertia);
       } else {
@@ -1545,17 +1624,27 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    // Interactive 3D perspective tilt on hover
+    // Interactive 3D perspective tilt on hover (rAF-batched)
     if (parchmentRig && !prefersReduced) {
+      let parchHoverPending = false;
+      let parchX = 0;
+      let parchY = 0;
       parchmentStage.addEventListener('mousemove', (e) => {
         if (window.innerWidth <= 900) return;
-        const rect = parchmentStage.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        const maxRotX = isParchmentOpen ? 2.5 : 7.5;
-        const maxRotY = isParchmentOpen ? 3.2 : 6.0;
-        parchmentRig.style.transform = `rotateX(${(-ny * maxRotX).toFixed(2)}deg) rotateY(${(nx * maxRotY).toFixed(2)}deg)`;
-      });
+        parchX = e.clientX;
+        parchY = e.clientY;
+        if (parchHoverPending) return;
+        parchHoverPending = true;
+        requestAnimationFrame(() => {
+          parchHoverPending = false;
+          const rect = parchmentStage.getBoundingClientRect();
+          const nx = ((parchX - rect.left) / (rect.width || 1) - 0.5) * 2;
+          const ny = ((parchY - rect.top) / (rect.height || 1) - 0.5) * 2;
+          const maxRotX = isParchmentOpen ? 2.5 : 7.5;
+          const maxRotY = isParchmentOpen ? 3.2 : 6.0;
+          parchmentRig.style.transform = `rotateX(${(-ny * maxRotX).toFixed(2)}deg) rotateY(${(nx * maxRotY).toFixed(2)}deg)`;
+        });
+      }, { passive: true });
       parchmentStage.addEventListener('mouseleave', () => {
         parchmentRig.style.transform = '';
       });
@@ -1754,9 +1843,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     currentCertIndex = nextIndex;
 
-    // Reset progress line
+    // Reset progress bar (compositor transform scaleX avoids layout/paint at 180Hz)
     cycleStartTime = performance.now();
-    if (countdownBar) countdownBar.style.width = '0%';
+    if (countdownBar) countdownBar.style.transform = 'scaleX(0)';
 
     const paddedIndex = String(currentCertIndex + 1).padStart(2, '0');
     const paddedTotal = String(totalCerts).padStart(2, '0');
@@ -1897,7 +1986,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const progress = Math.min(100, (elapsed / AUTOPLAY_CYCLE_MS) * 100);
 
       if (countdownBar) {
-        countdownBar.style.width = `${progress}%`;
+        countdownBar.style.transform = `scaleX(${(progress / 100).toFixed(4)})`;
       }
 
       if (elapsed >= AUTOPLAY_CYCLE_MS && !isTransitioning) {
@@ -2079,19 +2168,22 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderSmoke(ts = 0) {
       if (document.hidden) {
         smokeRafId = null;
+        lastSmokeTs = 0;
         return;
       }
-      if (ts - lastSmokeTs < 32) {
+      const elapsed = lastSmokeTs ? (ts - lastSmokeTs) : 32;
+      if (lastSmokeTs && elapsed < 31) {
         smokeRafId = requestAnimationFrame(renderSmoke);
         return;
       }
       lastSmokeTs = ts;
+      const dt60 = Math.min(3.5, elapsed / 16.6667);
       ctx.clearRect(0, 0, sWidth, sHeight);
 
       for (let i = 0; i < smokeParticles.length; i++) {
         const p = smokeParticles[i];
-        p.x += p.vx;
-        p.y += p.vy;
+        p.x += p.vx * dt60;
+        p.y += p.vy * dt60;
 
         if (p.y < -p.radius * 2) {
           p.y = sHeight + p.radius;
@@ -2110,6 +2202,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && !smokeRafId) {
+        lastSmokeTs = 0;
         smokeRafId = requestAnimationFrame(renderSmoke);
       }
     });
@@ -2722,10 +2815,9 @@ document.addEventListener('keydown', event => {
     cachedStageW = rect.width || 1000;
     cachedStageH = rect.height || 420;
     cachedIsCompact = window.innerWidth <= 900;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-    spaceCanvas.width = Math.max(300, Math.floor(cachedStageW * dpr));
-    spaceCanvas.height = Math.max(200, Math.floor(cachedStageH * dpr));
-    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    spaceCanvas.width = Math.max(300, Math.floor(cachedStageW));
+    spaceCanvas.height = Math.max(200, Math.floor(cachedStageH));
+    if (ctx) ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   resizeSpaceCanvas();
   let spaceResizeTimer = null;
@@ -2763,6 +2855,9 @@ document.addEventListener('keydown', event => {
       ctx.fill();
     }
   }
+
+  let bizcompStarAccum = 0;
+  let bizcompStarInit = false;
 
   function animateOrbit(ts) {
     if (!isStageVisible || document.hidden || (modal && modal.classList.contains('open'))) {
@@ -2827,19 +2922,50 @@ document.addEventListener('keydown', event => {
       cardElements.forEach((c, idx) => c.classList.toggle('is-front', idx === activeDeckIndex));
     }
 
-    renderSpaceCanvas(dt);
+    if (!bizcompStarInit) {
+      bizcompStarInit = true;
+      bizcompStarAccum = 0;
+      renderSpaceCanvas(dt);
+    } else {
+      bizcompStarAccum += dt;
+      if (bizcompStarAccum >= 0.0155) {
+        renderSpaceCanvas(bizcompStarAccum);
+        bizcompStarAccum = 0;
+      }
+    }
     bizcompRafId = window.requestAnimationFrame(animateOrbit);
   }
 
   function startBizcompLoop() {
     if (!bizcompRafId && isStageVisible && !document.hidden && !(modal && modal.classList.contains('open'))) {
       lastFrameTs = 0;
+      bizcompStarInit = false;
+      bizcompStarAccum = 0;
       bizcompRafId = window.requestAnimationFrame(animateOrbit);
     }
   }
 
   // Drag to spin in 3D space OR tap any slide cover directly to open
   if (viewport) {
+    let stageHoverPending = false;
+    let stageHoverX = 0;
+    let stageHoverY = 0;
+    stage.addEventListener('pointermove', (e) => {
+      if (window.innerWidth <= 900) return;
+      stageHoverX = e.clientX;
+      stageHoverY = e.clientY;
+      if (stageHoverPending) return;
+      stageHoverPending = true;
+      requestAnimationFrame(() => {
+        stageHoverPending = false;
+        const rect = stage.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          pointerTiltX = ((stageHoverX - rect.left) / rect.width - 0.5) * 2;
+          pointerTiltY = ((stageHoverY - rect.top) / rect.height - 0.5) * 2;
+        }
+      });
+    }, { passive: true });
+
     viewport.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       isDragging = true;
@@ -2854,11 +2980,6 @@ document.addEventListener('keydown', event => {
     });
 
     window.addEventListener('pointermove', (e) => {
-      const rect = stage.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0 && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
-        pointerTiltX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        pointerTiltY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      }
       if (!isDragging) return;
       dragMoved = Math.max(dragMoved, Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY));
       const dx = e.clientX - dragLastX;
@@ -2868,7 +2989,7 @@ document.addEventListener('keydown', event => {
         orbitAngle += dx * sensitivity;
         velocity = dx * sensitivity * 16;
       }
-    });
+    }, { passive: true });
 
     const endDrag = (e) => {
       if (!isDragging) return;
@@ -3082,10 +3203,9 @@ document.addEventListener('DOMContentLoaded', () => {
       engStageW = rect.width || engStageW;
       engStageH = rect.height || engStageH;
       if (!engSpaceCanvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      engSpaceCanvas.width = Math.max(280, Math.floor(engStageW * dpr));
-      engSpaceCanvas.height = Math.max(200, Math.floor(engStageH * dpr));
-      if (engCtx) engCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      engSpaceCanvas.width = Math.max(280, Math.floor(engStageW));
+      engSpaceCanvas.height = Math.max(200, Math.floor(engStageH));
+      if (engCtx) engCtx.setTransform(1, 0, 0, 1, 0, 0);
     };
     resizeEngCanvas();
     let engResizeTimer = null;
@@ -3133,15 +3253,25 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    let engHoverPending = false;
+    let engMouseX = 0;
+    let engMouseY = 0;
     engStage.addEventListener('mousemove', (e) => {
       if (window.innerWidth <= 900 || prefersReduced) return;
-      engPointerActive = true;
-      const rect = engStage.getBoundingClientRect();
-      pointerNormX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      pointerNormY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      targetRotY = pointerNormX * 6.5;
-      targetRotX = -pointerNormY * 5.0;
-    });
+      engMouseX = e.clientX;
+      engMouseY = e.clientY;
+      if (engHoverPending) return;
+      engHoverPending = true;
+      requestAnimationFrame(() => {
+        engHoverPending = false;
+        engPointerActive = true;
+        const rect = engStage.getBoundingClientRect();
+        pointerNormX = ((engMouseX - rect.left) / (rect.width || 1) - 0.5) * 2;
+        pointerNormY = ((engMouseY - rect.top) / (rect.height || 1) - 0.5) * 2;
+        targetRotY = pointerNormX * 6.5;
+        targetRotX = -pointerNormY * 5.0;
+      });
+    }, { passive: true });
 
     engStage.addEventListener('mouseleave', () => {
       engPointerActive = false;
@@ -3149,11 +3279,18 @@ document.addEventListener('DOMContentLoaded', () => {
       pointerNormY = 0;
     });
 
+    let lastEngTs = 0;
+    let lastEngCanvasTs = 0;
     const renderEngLoop = (now) => {
       if (!isEngVisible || document.hidden) {
         engRafId = null;
+        lastEngTs = 0;
         return;
       }
+
+      const dtMs = lastEngTs ? (now - lastEngTs) : 16.667;
+      lastEngTs = now;
+      const dt60 = Math.min(3, dtMs / 16.6667);
 
       const isDesktop = window.innerWidth > 900 && !prefersReduced;
       if (isDesktop) {
@@ -3162,8 +3299,9 @@ document.addEventListener('DOMContentLoaded', () => {
           targetRotY = Math.sin(t) * 3.4;
           targetRotX = Math.cos(t * 0.8) * 2.4;
         }
-        curRotX += (targetRotX - curRotX) * 0.085;
-        curRotY += (targetRotY - curRotY) * 0.085;
+        const lerp = 1 - Math.pow(1 - 0.085, dt60);
+        curRotX += (targetRotX - curRotX) * lerp;
+        curRotY += (targetRotY - curRotY) * lerp;
         engChassis.style.transform = `rotateX(${curRotX.toFixed(2)}deg) rotateY(${curRotY.toFixed(2)}deg)`;
       } else if (engChassis.style.transform) {
         engChassis.style.transform = '';
@@ -3175,33 +3313,38 @@ document.addEventListener('DOMContentLoaded', () => {
         triggerEngStepImpulse();
       }
 
-      // Draw 3D Space Electron Backdrop
+      // Draw 3D Space Electron Backdrop paced at 60Hz divisor so 180Hz GPU uploads never stall
       if (engCtx && engSpaceCanvas) {
-        const w = engStageW;
-        const h = engStageH;
-        engCtx.clearRect(0, 0, w, h);
-        const cx = w * 0.5 + pointerNormX * 28;
-        const cy = h * 0.5 + pointerNormY * 20;
-        const speed = 0.0038 + engScrollBoost;
-        engScrollBoost *= 0.9;
+        const canvasElapsed = lastEngCanvasTs ? (now - lastEngCanvasTs) : 16.667;
+        if (!lastEngCanvasTs || canvasElapsed >= 15.5) {
+          lastEngCanvasTs = now;
+          const canvasDt60 = Math.min(3, canvasElapsed / 16.6667);
+          const w = engStageW;
+          const h = engStageH;
+          engCtx.clearRect(0, 0, w, h);
+          const cx = w * 0.5 + pointerNormX * 28;
+          const cy = h * 0.5 + pointerNormY * 20;
+          const speed = (0.0038 + engScrollBoost) * canvasDt60;
+          engScrollBoost *= Math.pow(0.9, canvasDt60);
 
-        for (let i = 0; i < engParticles.length; i++) {
-          const p = engParticles[i];
-          p.z -= speed;
-          if (p.z <= 0.05) {
-            p.z = 1;
-            p.x = (Math.random() - 0.5) * 2;
-            p.y = (Math.random() - 0.5) * 2;
+          for (let i = 0; i < engParticles.length; i++) {
+            const p = engParticles[i];
+            p.z -= speed;
+            if (p.z <= 0.05) {
+              p.z = 1;
+              p.x = (Math.random() - 0.5) * 2;
+              p.y = (Math.random() - 0.5) * 2;
+            }
+            const px = cx + (p.x / p.z) * (w * 0.34);
+            const py = cy + (p.y / p.z) * (h * 0.34);
+            if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+            const r = Math.max(0.6, (1.1 - p.z) * p.size * 1.5);
+            const a = Math.min(0.88, (1 - p.z) * p.alpha * 1.3);
+            engCtx.fillStyle = `rgba(229, 192, 108, ${a.toFixed(3)})`;
+            engCtx.beginPath();
+            engCtx.arc(px, py, r, 0, Math.PI * 2);
+            engCtx.fill();
           }
-          const px = cx + (p.x / p.z) * (w * 0.34);
-          const py = cy + (p.y / p.z) * (h * 0.34);
-          if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
-          const r = Math.max(0.6, (1.1 - p.z) * p.size * 1.5);
-          const a = Math.min(0.88, (1 - p.z) * p.alpha * 1.3);
-          engCtx.fillStyle = `rgba(229, 192, 108, ${a.toFixed(3)})`;
-          engCtx.beginPath();
-          engCtx.arc(px, py, r, 0, Math.PI * 2);
-          engCtx.fill();
         }
       }
 
@@ -3210,6 +3353,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const startEngLoop = () => {
       if (!engRafId && isEngVisible && !document.hidden) {
+        lastEngTs = 0;
         engRafId = requestAnimationFrame(renderEngLoop);
       }
     };
@@ -3253,10 +3397,9 @@ document.addEventListener('DOMContentLoaded', () => {
       worldW = window.innerWidth;
       worldH = window.innerHeight;
       cachedWorldWinW = worldW;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      cs3dWorldCanvas.width = Math.max(300, Math.floor(worldW * dpr));
-      cs3dWorldCanvas.height = Math.max(300, Math.floor(worldH * dpr));
-      if (wCtx) wCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cs3dWorldCanvas.width = Math.max(300, worldW);
+      cs3dWorldCanvas.height = Math.max(300, worldH);
+      if (wCtx) wCtx.setTransform(1, 0, 0, 1, 0, 0);
     };
     resizeWorldCanvas();
     let worldResizeTimer = null;
@@ -3277,19 +3420,29 @@ document.addEventListener('DOMContentLoaded', () => {
       scrollBoost = Math.min(0.022, dy * 0.0005);
     }, { passive: true });
 
-    const renderWorldSpace = () => {
+    let lastWorldTs = 0;
+    const renderWorldSpace = (ts = 0) => {
       if (document.hidden || prefersReduced) {
         worldRaf = null;
+        lastWorldTs = 0;
         return;
       }
+      const elapsed = lastWorldTs ? (ts - lastWorldTs) : 16.667;
+      if (lastWorldTs && elapsed < 15.5) {
+        worldRaf = requestAnimationFrame(renderWorldSpace);
+        return;
+      }
+      lastWorldTs = ts;
+      const dt60 = Math.min(3, elapsed / 16.6667);
+
       const w = worldW;
       const h = worldH;
       wCtx.clearRect(0, 0, w, h);
 
       const cx = w * 0.5 + ptrX * 38;
       const cy = h * 0.45 + ptrY * 28;
-      const speed = 0.0026 + scrollBoost;
-      scrollBoost *= 0.9;
+      const speed = (0.0026 + scrollBoost) * dt60;
+      scrollBoost *= Math.pow(0.9, dt60);
 
       for (let i = 0; i < nodes.length; i++) {
         const s = nodes[i];
@@ -3315,7 +3468,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!prefersReduced) {
       worldRaf = requestAnimationFrame(renderWorldSpace);
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && !worldRaf) worldRaf = requestAnimationFrame(renderWorldSpace);
+        if (!document.hidden && !worldRaf) {
+          lastWorldTs = 0;
+          worldRaf = requestAnimationFrame(renderWorldSpace);
+        }
       });
     }
   } else {
@@ -3699,30 +3855,41 @@ document.addEventListener('DOMContentLoaded', () => {
       rigResizeTimer = setTimeout(syncRigViewportMetrics, 150);
     }, { passive: true });
 
+    let lastRigTs = 0;
+    let lastRigOscTs = 0;
+    let lastDisplayedMv = 0;
     const animateRig = (ts) => {
       if (!isRigVisible || document.hidden) {
         rigRaf = null;
+        lastRigTs = 0;
         return;
       }
 
+      const dtMs = lastRigTs ? (ts - lastRigTs) : 16.667;
+      lastRigTs = ts;
+      const dt60 = Math.min(3, dtMs / 16.6667);
+
       if (rigTargetReset) {
-        rigRotX += (BASE_ROT_X - rigRotX) * 0.12;
-        rigRotZ += (BASE_ROT_Z - rigRotZ) * 0.12;
+        const resetLerp = 1 - Math.pow(1 - 0.12, dt60);
+        rigRotX += (BASE_ROT_X - rigRotX) * resetLerp;
+        rigRotZ += (BASE_ROT_Z - rigRotZ) * resetLerp;
         if (Math.abs(BASE_ROT_X - rigRotX) < 0.2 && Math.abs(BASE_ROT_Z - rigRotZ) < 0.2) {
           rigRotX = BASE_ROT_X;
           rigRotZ = BASE_ROT_Z;
           rigTargetReset = false;
         }
       } else if (!draggingRig) {
-        rigRotZ += rigVelZ;
-        rigRotX = Math.max(16, Math.min(82, rigRotX + rigVelX));
-        rigVelZ *= 0.92;
-        rigVelX *= 0.92;
+        const damp = Math.pow(0.92, dt60);
+        rigRotZ += rigVelZ * dt60;
+        rigRotX = Math.max(16, Math.min(82, rigRotX + rigVelX * dt60));
+        rigVelZ *= damp;
+        rigVelX *= damp;
         if (!prefersReduced && !hasUserOrbited && Math.abs(rigVelZ) < 0.05) {
+          const idleLerp = 1 - Math.pow(1 - 0.06, dt60);
           const targetIdleZ = BASE_ROT_Z + Math.sin(ts * 0.00055) * 10;
           const targetIdleX = BASE_ROT_X + Math.cos(ts * 0.00045) * 3.5;
-          rigRotZ += (targetIdleZ - rigRotZ) * 0.06;
-          rigRotX += (targetIdleX - rigRotX) * 0.06;
+          rigRotZ += (targetIdleZ - rigRotZ) * idleLerp;
+          rigRotX += (targetIdleX - rigRotX) * idleLerp;
         }
       }
 
@@ -3734,17 +3901,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Smoothly decay live voltmeter reading back toward zero after step pulse
       if (liveMeterMv > 0.0005) {
-        liveMeterMv *= 0.945;
+        liveMeterMv *= Math.pow(0.945, dt60);
         if (liveMeterMv < 0.001) liveMeterMv = 0;
-        updateVoltmeterDisplay(liveMeterMv);
+        if (liveMeterMv === 0 || Math.abs(liveMeterMv - lastDisplayedMv) >= 0.0005) {
+          lastDisplayedMv = liveMeterMv;
+          updateVoltmeterDisplay(liveMeterMv);
+        }
       }
 
-      if (rigOscCtx && cs3dRigOsc) {
+      rigOscPhase += 0.18 * dt60;
+      rigOscAmp += (0.16 - rigOscAmp) * (1 - Math.pow(1 - 0.045, dt60));
+      if (rigOscCtx && cs3dRigOsc && (!lastRigOscTs || ts - lastRigOscTs >= 15.5)) {
+        lastRigOscTs = ts;
         const w = cs3dRigOsc.width;
         const h = cs3dRigOsc.height;
         const midY = h * 0.52;
-        rigOscPhase += 0.18;
-        rigOscAmp += (0.16 - rigOscAmp) * 0.045;
 
         rigOscCtx.clearRect(0, 0, w, h);
         rigOscCtx.strokeStyle = rigOscAmp > 0.45 ? '#FFF6D6' : '#D4AF37';
@@ -3766,6 +3937,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const startRig = () => {
       if (!rigRaf && isRigVisible && !document.hidden) {
+        lastRigTs = 0;
         rigRaf = requestAnimationFrame(animateRig);
       }
     };
