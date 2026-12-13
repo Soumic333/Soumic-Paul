@@ -62,226 +62,111 @@
   </header>
 
   <main id="top" class="archive-main">
-    <section class="archive-chapter hero-chapter poster-hero" id="home">
-      <!-- ATMOSPHERIC SVG RAILWAY PLATFORM BACKGROUND -->
-      <div class="hero-backdrop" aria-hidden="true">
-        <img src="assets/hero_railway_platform.svg" alt="1920s British Railway Station Platform" class="hero-railway-svg" />
-        <div class="gaslight-lantern lamp-left"></div>
-        <div class="gaslight-lantern lamp-right"></div>
-      </div>
+    <section class="archive-chapter hero-chapter hero-ai-section" id="home">
+      <div class="hero-pcb-grid" aria-hidden="true"></div>
 
-      <!-- OVERSIZED HORIZONTAL CONTINUOUS MARQUEE WALL BEHIND PORTRAIT -->
-      <div class="hero-marquee-wall" aria-hidden="true">
-        <div class="marquee-row">
-          <div class="marquee-track-ltr">
-            <span class="marquee-text-chunk">SOUMIC PAUL <span class="marquee-bullet">✦</span> SOUMIC PAUL <span class="marquee-bullet">✦</span> SOUMIC PAUL <span class="marquee-bullet">✦</span> SOUMIC PAUL <span class="marquee-bullet">✦</span></span>
-            <span class="marquee-text-chunk">SOUMIC PAUL <span class="marquee-bullet">✦</span> SOUMIC PAUL <span class="marquee-bullet">✦</span> SOUMIC PAUL <span class="marquee-bullet">✦</span> SOUMIC PAUL <span class="marquee-bullet">✦</span></span>
-          </div>
-        </div>
-        <div class="marquee-row">
-          <div class="marquee-track-rtl">
-            <span class="marquee-text-chunk">ELECTRICAL ENGINEER <span class="marquee-bullet">✦</span> CREATIVE TECHNOLOGIST <span class="marquee-bullet">✦</span> AI FILMMAKER <span class="marquee-bullet">✦</span> SOUMIC PAUL <span class="marquee-bullet">✦</span></span>
-            <span class="marquee-text-chunk">ELECTRICAL ENGINEER <span class="marquee-bullet">✦</span> CREATIVE TECHNOLOGIST <span class="marquee-bullet">✦</span> AI FILMMAKER <span class="marquee-bullet">✦</span> SOUMIC PAUL <span class="marquee-bullet">✦</span></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="poster-hero-container">
-
-        <!-- CINEMA THEATRICAL HERO STAGE (STYLE OF IMAGE 4 WITH ANIMATED ELEMENTS) -->
-        <div class="hero-cinema-theatre-stage">
-
-          <!-- WAVING 35MM FILM REEL TAPE RUNNING THROUGH BACKGROUND -->
-          <div class="hero-waving-film-tape" aria-hidden="true">
-            <svg viewBox="0 0 1200 240" fill="none" xmlns="http://www.w3.org/2000/svg" class="tape-wave-svg" preserveAspectRatio="none">
-              <path d="M -50 180 Q 250 80 550 160 T 1250 120" stroke="#D4AF37" stroke-width="42" opacity="0.45" stroke-linecap="round" fill="none" />
-              <!-- Sprocket perforations on tape -->
-              <path d="M -50 168 Q 250 68 550 148 T 1250 108" stroke="#100D09" stroke-width="5" stroke-dasharray="10 8" fill="none" />
-              <path d="M -50 192 Q 250 92 550 172 T 1250 132" stroke="#100D09" stroke-width="5" stroke-dasharray="10 8" fill="none" />
-            </svg>
+      <div class="hero-ai-shell">
+        <!-- LEFT: EXECUTIVE IDENTITY, MOTTO & CORE TELEMETRY -->
+        <div class="hero-ai-copy">
+          <div class="hero-ai-badge">
+            <span class="hero-node-dot" aria-hidden="true"></span>
+            <span>AUST EEE &bull; AI SYSTEMS &amp; HARDWARE</span>
           </div>
 
-          <!-- LEFT: VINTAGE GOLDEN 35MM MOVIE CAMERA ON TRIPOD (GPU-COMPOSITED REELS) -->
-          <div class="hero-moving-camera" aria-label="35mm Cinema Camera">
-            <svg class="camera-prop-svg" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="cameraGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FFE885" />
-                  <stop offset="40%" stop-color="#D4AF37" />
-                  <stop offset="80%" stop-color="#9C721D" />
-                  <stop offset="100%" stop-color="#FFD700" />
-                </linearGradient>
-              </defs>
-              <!-- Tripod Legs -->
-              <line x1="100" y1="120" x2="30" y2="270" stroke="#7A5222" stroke-width="6" stroke-linecap="round" />
-              <line x1="100" y1="120" x2="100" y2="275" stroke="#9C6B2F" stroke-width="6" stroke-linecap="round" />
-              <line x1="100" y1="120" x2="170" y2="270" stroke="#7A5222" stroke-width="6" stroke-linecap="round" />
-              <!-- Tripod Struts & Brass Fittings -->
-              <polygon points="90,115 110,115 106,128 94,128" fill="url(#cameraGoldGrad)" />
-              <line x1="55" y1="210" x2="145" y2="210" stroke="#D4AF37" stroke-width="2.5" />
-              <!-- Camera Body -->
-              <rect x="65" y="60" width="75" height="55" rx="5" fill="url(#cameraGoldGrad)" stroke="#FFE885" stroke-width="1.5" />
-              <rect x="72" y="68" width="40" height="25" rx="3" fill="#1C160F" />
-              <!-- Big Cine Anamorphic Lens -->
-              <polygon points="140,75 185,62 185,102 140,88" fill="url(#cameraGoldGrad)" />
-              <ellipse cx="185" cy="82" rx="5" ry="20" fill="#FFE885" />
-              <ellipse cx="185" cy="82" rx="3" ry="16" fill="#0C1D36" />
-              <!-- Matte Box & Sunshade -->
-              <polygon points="185,62 196,56 196,108 185,102" fill="url(#cameraGoldGrad)" />
-            </svg>
-            <!-- Standalone composited HTML/SVG reels (zero Blink SVG re-layout) -->
-            <div class="camera-reel-wrap reel-left" aria-hidden="true">
-              <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="28" cy="28" r="26" fill="url(#cameraGoldGrad)" stroke="#FFE885" stroke-width="1.5" />
-                <circle cx="28" cy="28" r="16" fill="#1A140D" />
-                <circle cx="28" cy="28" r="5" fill="url(#cameraGoldGrad)" />
-                <line x1="28" y1="12" x2="28" y2="44" stroke="url(#cameraGoldGrad)" stroke-width="2" />
-                <line x1="12" y1="28" x2="44" y2="28" stroke="url(#cameraGoldGrad)" stroke-width="2" />
-              </svg>
-            </div>
-            <div class="camera-reel-wrap reel-right" aria-hidden="true">
-              <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="28" cy="28" r="26" fill="url(#cameraGoldGrad)" stroke="#FFE885" stroke-width="1.5" />
-                <circle cx="28" cy="28" r="16" fill="#1A140D" />
-                <circle cx="28" cy="28" r="5" fill="url(#cameraGoldGrad)" />
-                <line x1="28" y1="12" x2="28" y2="44" stroke="url(#cameraGoldGrad)" stroke-width="2" />
-                <line x1="12" y1="28" x2="44" y2="28" stroke="url(#cameraGoldGrad)" stroke-width="2" />
-              </svg>
-            </div>
-            <span class="camera-tally-light" aria-hidden="true"></span>
-            <div class="camera-light-beam" aria-hidden="true"></div>
+          <h1 class="hero-ai-title">
+            SOUMIC KUNDU <span class="hero-ai-title-accent">PAUL</span>
+          </h1>
+
+          <div class="hero-discipline-row" aria-label="Core disciplines">
+            <span class="hero-disc-pill">Circuit Architecture</span>
+            <span class="hero-disc-pill">Generative AI</span>
+            <span class="hero-disc-pill">Embedded Hardware</span>
           </div>
 
-          <!-- CENTER: SOLIDLY GROUNDED HERO PORTRAIT (POPS UP FROM PRODUCTION SLATE BOX) -->
-          <div class="hero-grounded-centerpiece">
-            <!-- Warm Studio Spotlight from above -->
-            <div class="stage-spotlight-cone" aria-hidden="true"></div>
-            
-            <!-- Hero Foreground Portrait (Emerges from below into the box) -->
-            <div class="portrait-stage-grounded">
-              <img src="assets/SP_HERO.png" alt="Soumic Paul in dark vintage tailored suit with sunglasses" class="hero-poster-img grounded-hero-img" fetchpriority="high" decoding="async" />
-            </div>
-          </div>
+          <blockquote class="hero-motto-block">
+            <p class="hero-motto-quote">&ldquo;Every rejection is a head forward to that one &quot;YES&quot;&rdquo;</p>
+          </blockquote>
 
-          <!-- RIGHT: DUAL GOLDEN MOVIE REELS (GPU-COMPOSITED SPINNING LAYERS) -->
-          <div class="hero-moving-reels" aria-label="Spinning 35mm Film Reels">
-            <svg class="reels-prop-svg" viewBox="0 0 220 280" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="reelsGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#FFE885" />
-                  <stop offset="45%" stop-color="#D4AF37" />
-                  <stop offset="75%" stop-color="#9C721D" />
-                  <stop offset="100%" stop-color="#FFD700" />
-                </linearGradient>
-              </defs>
-              <!-- Winding Film Strip Connection between reels -->
-              <path d="M 85 85 Q 140 135 150 185" stroke="#120F0B" stroke-width="12" />
-              <path d="M 85 85 Q 140 135 150 185" stroke="#D4AF37" stroke-width="2" stroke-dasharray="6 4" />
-            </svg>
-            <div class="spinning-reel-wrap reel-upper" aria-hidden="true">
-              <svg viewBox="0 0 142 142" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="71" cy="71" r="68" fill="url(#reelsGoldGrad)" stroke="#FFE885" stroke-width="3" />
-                <circle cx="71" cy="71" r="48" fill="#161109" />
-                <circle cx="71" cy="41" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="99" cy="62" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="88" cy="96" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="54" cy="96" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="43" cy="62" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="71" cy="71" r="15" fill="url(#reelsGoldGrad)" />
-                <circle cx="71" cy="71" r="6" fill="#161109" />
-              </svg>
-            </div>
-            <div class="spinning-reel-wrap reel-lower" aria-hidden="true">
-              <svg viewBox="0 0 114 114" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="57" cy="57" r="54" fill="url(#reelsGoldGrad)" stroke="#FFE885" stroke-width="2.5" />
-                <circle cx="57" cy="57" r="38" fill="#161109" />
-                <circle cx="57" cy="33" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="80" cy="49" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="70" cy="77" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="44" cy="77" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="34" cy="49" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="57" cy="57" r="12" fill="url(#reelsGoldGrad)" />
-                <circle cx="57" cy="57" r="5" fill="#161109" />
-              </svg>
-            </div>
-            <span class="star-glint glint-reel-1">✦</span>
-            <span class="star-glint glint-reel-2">✦</span>
-          </div>
+          <p class="hero-ai-bio">
+            Electrical &amp; Electronic Engineering undergraduate designing practical piezoelectric hardware systems, intelligent AI pipelines, and data-driven business strategy.
+          </p>
 
-        </div>
-
-        <!-- FILMOGRAPHY STYLE PRODUCTION SLATE & THEATRICAL BILLING (REQUIREMENT: FILMOGRAPHY STYLE) -->
-        <div class="filmography-block">
-          <!-- PRODUCTION SLATE MASTHEAD -->
-          <div class="filmography-slate-header">
-            <div class="slate-meta-left">
-              <span class="clapper-icon">🎬</span>
-              <span class="slate-meta-item">PROD // <strong>SP-ARCHIVE</strong></span>
-              <span class="slate-sep">•</span>
-              <span class="slate-meta-item">SCENE // <strong>01</strong></span>
-              <span class="slate-sep">•</span>
-              <span class="slate-meta-item">ROLL // <strong>01</strong></span>
-            </div>
-            <div class="slate-meta-right">
-              <span class="slate-format-pill">35MM CINEMASCOPE 2.39:1</span>
-              <span class="slate-fps-pill">24 FPS</span>
-            </div>
-          </div>
-
-          <!-- FILM LOGLINE & SYNOPSIS -->
-          <div class="film-logline-box">
-            <h2 class="film-logline-quote">“Every rejection is a head forward to that one "YES"”</h2>
-            <p class="film-synopsis-text">
-              Electrical &amp; Electronic Engineering undergraduate blending hands-on circuit engineering, business strategy, and AI-directed cinematic storytelling.
-            </p>
-          </div>
-
-          <!-- CINEMATIC ACTIONS (FILM REEL STYLE) -->
-          <div class="filmography-actions">
-            <a href="#projects" class="film-cta-primary">
-              <span class="film-play-icon">▶</span>
-              <span class="film-cta-text">SCREEN PRODUCTIONS</span>
-              <span class="film-sprocket-dots">••••</span>
+          <div class="hero-ai-actions">
+            <a href="#projects" class="hero-btn-primary">
+              <span>EXPLORE WORK</span>
+              <span aria-hidden="true">&rarr;</span>
             </a>
-            <a href="assets/Soumic_Kundu_Paul_AUST_CV.pdf" target="_blank" rel="noreferrer" class="film-cta-secondary">
-              <span class="film-archive-icon">✦</span>
-              <span class="film-cta-text">DIRECTOR'S DOSSIER (CV)</span>
-              <span class="film-ext-arrow">↗</span>
+            <a href="#engineering" class="hero-btn-secondary">
+              <span>3D CIRCUIT LAB</span>
+            </a>
+            <a href="assets/Soumic_Kundu_Paul_AUST_CV.pdf" target="_blank" rel="noreferrer" class="hero-btn-ghost">
+              <span>RESUME / CV &#8599;</span>
             </a>
           </div>
 
-          <!-- THEATRICAL MOVIE BILLING BLOCK -->
-          <div class="theatrical-billing-block">
-            <div class="billing-grid">
-              <div class="billing-item">
-                <span class="billing-role">DIRECTED &amp; PRODUCED BY</span>
-                <strong class="billing-name">SOUMIC KUNDU PAUL</strong>
-              </div>
-              <div class="billing-divider">/</div>
-              <div class="billing-item">
-                <span class="billing-role">INSTITUTIONAL GUILD</span>
-                <strong class="billing-name">AUST EEE UNDERGRADUATE</strong>
-              </div>
-              <div class="billing-divider">/</div>
-              <div class="billing-item">
-                <span class="billing-role">BASE OF OPERATIONS</span>
-                <strong class="billing-name">DHAKA, BANGLADESH</strong>
-              </div>
-              <div class="billing-divider">/</div>
-              <div class="billing-item">
-                <span class="billing-role">PRODUCTION DISCIPLINES</span>
-                <strong class="billing-name">AI FILM • HARDWARE • STRATEGY</strong>
-              </div>
+          <div class="hero-spec-bar" aria-label="Engineering profile overview">
+            <div class="hero-spec-cell">
+              <span class="hero-spec-label">INSTITUTION</span>
+              <strong class="hero-spec-val">AUST EEE</strong>
+            </div>
+            <div class="hero-spec-cell">
+              <span class="hero-spec-label">DOMAIN</span>
+              <strong class="hero-spec-val">AI + HARDWARE</strong>
+            </div>
+            <div class="hero-spec-cell">
+              <span class="hero-spec-label">BASE</span>
+              <strong class="hero-spec-val">DHAKA, BD</strong>
             </div>
           </div>
+        </div>
 
-          <!-- FILMIC TIMECODE PROMPT -->
-          <div class="film-timecode-prompt">
-            <span class="timecode-rec-dot"></span>
-            <span class="timecode-digits">TC 00:00:01:00</span>
-            <span class="timecode-sep">|</span>
-            <span class="timecode-instruction">ROLL TO ADVANCE REEL</span>
-            <span class="timecode-arrow">↓</span>
+        <!-- RIGHT: INTERACTIVE 3D AI + EEE MONOLITH STAGE -->
+        <div class="hero-ai-3d-stage" id="heroAiEeeStage">
+          <div class="hero-3d-monolith" id="hero3dRig">
+            <!-- DEPTH LAYER -38px: PCB TRACE PLATE & CALIBRATION RINGS -->
+            <div class="hero-3d-backplate" aria-hidden="true">
+              <span class="pcb-pad pcb-pad-tl"></span>
+              <span class="pcb-pad pcb-pad-tr"></span>
+              <span class="pcb-pad pcb-pad-bl"></span>
+              <span class="pcb-pad pcb-pad-br"></span>
+              <div class="hero-orbit-ring ring-outer"></div>
+              <div class="hero-orbit-ring ring-inner"></div>
+            </div>
+
+            <!-- DEPTH LAYER 0px: OBSIDIAN SILICON FRAME & PORTRAIT -->
+            <div class="hero-3d-portrait-frame">
+              <div class="hero-portrait-backlight" aria-hidden="true"></div>
+              <img
+                src="assets/soumic.png"
+                alt="Soumic Kundu Paul — EEE Undergraduate & AI Technologist"
+                class="hero-soumic-portrait"
+                fetchpriority="high"
+                decoding="async"
+              />
+              <div class="hero-frame-caption">
+                <span class="hero-cap-id">NODE // SP-01</span>
+                <span class="hero-cap-status">ACTIVE</span>
+              </div>
+            </div>
+
+            <!-- DEPTH LAYER +38px / +46px: FLOATING AI & EEE TELEMETRY CHIPS -->
+            <div class="hero-3d-chip chip-ai" aria-hidden="true">
+              <div class="chip-hdr">
+                <span class="chip-dot dot-cyan"></span>
+                <span>AI CORE</span>
+              </div>
+              <div class="chip-signal-bars">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+
+            <div class="hero-3d-chip chip-eee" aria-hidden="true">
+              <div class="chip-hdr">
+                <span class="chip-dot dot-gold"></span>
+                <span>EEE HARVESTER</span>
+              </div>
+              <div class="chip-metric">40&times; PIEZO &bull; +0.1 mV</div>
+            </div>
           </div>
         </div>
       </div>

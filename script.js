@@ -9,6 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
      1. GLOBAL CONSTANTS
      ========================================================= */
   const NAV_OFFSET = 78;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* =========================================================
      3. CLEAN ANCHOR NAVIGATION WITH OFFSET
@@ -80,6 +82,97 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
+     4B. AI + EEE 3D HERO MONOLITH INTERACTIVE PARALLAX (180Hz LOCKED)
+     ========================================================= */
+  const heroStage = document.getElementById('heroAiEeeStage');
+  const heroRig = document.getElementById('hero3dRig');
+  const heroSection = document.getElementById('home');
+  if (heroStage && heroRig) {
+    let heroVisible = true;
+    let heroPointer = false;
+    let hTargetX = 0;
+    let hTargetY = -6;
+    let hCurX = 0;
+    let hCurY = -6;
+    let heroRaf = null;
+    let lastHeroTs = 0;
+    let prevHeroTransform = '';
+
+    let hHoverPending = false;
+    let hMouseX = 0;
+    let hMouseY = 0;
+    heroStage.addEventListener('mousemove', (e) => {
+      if (window.innerWidth <= 900 || prefersReduced) return;
+      hMouseX = e.clientX;
+      hMouseY = e.clientY;
+      if (hHoverPending) return;
+      hHoverPending = true;
+      requestAnimationFrame(() => {
+        hHoverPending = false;
+        heroPointer = true;
+        const rect = heroStage.getBoundingClientRect();
+        const nx = ((hMouseX - rect.left) / (rect.width || 1) - 0.5) * 2;
+        const ny = ((hMouseY - rect.top) / (rect.height || 1) - 0.5) * 2;
+        hTargetY = nx * 10;
+        hTargetX = -ny * 7.5;
+      });
+    }, { passive: true });
+
+    heroStage.addEventListener('mouseleave', () => {
+      heroPointer = false;
+    });
+
+    const renderHero3D = (ts = 0) => {
+      if (!heroVisible || document.hidden || prefersReduced) {
+        heroRaf = null;
+        lastHeroTs = 0;
+        return;
+      }
+      const dtMs = lastHeroTs ? (ts - lastHeroTs) : 16.667;
+      lastHeroTs = ts;
+      const dt60 = Math.min(3, dtMs / 16.6667);
+
+      if (window.innerWidth > 900) {
+        if (!heroPointer) {
+          const t = ts * 0.0011;
+          hTargetY = -5 + Math.sin(t) * 4.5;
+          hTargetX = Math.cos(t * 0.85) * 2.5;
+        }
+        const lerp = 1 - Math.pow(1 - 0.085, dt60);
+        hCurX += (hTargetX - hCurX) * lerp;
+        hCurY += (hTargetY - hCurY) * lerp;
+        const nextT = `rotateX(${hCurX.toFixed(2)}deg) rotateY(${hCurY.toFixed(2)}deg)`;
+        if (nextT !== prevHeroTransform) {
+          heroRig.style.transform = nextT;
+          prevHeroTransform = nextT;
+        }
+      } else if (prevHeroTransform !== '') {
+        heroRig.style.transform = '';
+        prevHeroTransform = '';
+      }
+
+      heroRaf = requestAnimationFrame(renderHero3D);
+    };
+
+    const startHero3D = () => {
+      if (!heroRaf && heroVisible && !document.hidden && !prefersReduced) {
+        lastHeroTs = 0;
+        heroRaf = requestAnimationFrame(renderHero3D);
+      }
+    };
+
+    if (heroSection && 'IntersectionObserver' in window) {
+      const heroObs = new IntersectionObserver((entries) => {
+        heroVisible = entries[0].isIntersecting;
+        if (heroVisible) startHero3D();
+      }, { threshold: 0.05 });
+      heroObs.observe(heroSection);
+    }
+    document.addEventListener('visibilitychange', startHero3D);
+    startHero3D();
+  }
+
+  /* =========================================================
      5. MOBILE MENU ACCESSIBILITY & DRAWER
      ========================================================= */
   const mobileBtn = document.querySelector('.mobile-menu-btn');
@@ -105,8 +198,6 @@ document.addEventListener('DOMContentLoaded', () => {
      Industrial furnace sparks, cursor trails & radial bursts
      ========================================================= */
   const sparksCanvas = document.getElementById('cinematicSparksCanvas');
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   if (sparksCanvas && !prefersReduced) {
     const ctx = sparksCanvas.getContext('2d');
@@ -243,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Delegated hover spark for primary interactive controls
       document.addEventListener('pointerover', (e) => {
-        const target = e.target.closest && e.target.closest('.archive-btn, .film-cta-primary, .film-cta-secondary, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
+        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
         if (!target || (e.relatedTarget && target.contains(e.relatedTarget))) return;
         const rect = target.getBoundingClientRect();
         triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 6);
