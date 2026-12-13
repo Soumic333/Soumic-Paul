@@ -447,250 +447,37 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
-     7. MILESTONE DISPATCHES — 3D ORBITAL SPACE SHOWCASE
+     7. MILESTONE DISPATCHES — SEAMLESS RIGHT-TO-LEFT STREAM
      ========================================================= */
   const surrealVoid = document.getElementById('gazetteWrapper');
-  const surrealStage = document.getElementById('surrealOrbitStage');
   const surrealRing = document.getElementById('surrealOrbitRing');
-  const voidGyroAssembly = document.getElementById('voidGyroAssembly');
-  const voidCursorAura = document.getElementById('voidCursorAura');
-  const surrealCards = document.querySelectorAll('.surreal-orb-card');
 
-  if (surrealStage && surrealRing && surrealCards.length > 0) {
-    const totalNodes = surrealCards.length;
-    const stepDeg = 360 / totalNodes;
-    let orbitYaw = 0;
-    let targetYaw = null;
-    let orbitPitch = -4;
-    let passivePitchTilt = 0;
-    let velYaw = 0;
-    let isDraggingVoid = false;
-    let hasMovedVoid = false;
-    let dragStartX = 0;
-    let dragStartY = 0;
-    let lastX = 0;
-    let lastY = 0;
-    let pauseOrbitUntil = 0;
-    let isHoveringCard = false;
-    let prevClosestIdx = -1;
-    let isVoidVisible = false;
-    let voidRafId = null;
-
-    const computeMobileOrbitRadius = () => Math.max(114, Math.min(182, window.innerWidth * 0.34));
-    let isMobileOrbit = window.innerWidth <= 900;
-    let orbitRadiusCached = isMobileOrbit ? computeMobileOrbitRadius() : 415;
-    let orbitResizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(orbitResizeTimer);
-      orbitResizeTimer = setTimeout(() => {
-        isMobileOrbit = window.innerWidth <= 900;
-        orbitRadiusCached = isMobileOrbit ? computeMobileOrbitRadius() : 415;
-      }, 150);
-    }, { passive: true });
-
-    const renderSurrealOrbit = (nowTime = 0) => {
-      const radius = orbitRadiusCached;
-      const totalPitch = orbitPitch + passivePitchTilt;
-      surrealRing.style.transform = `rotateX(${totalPitch.toFixed(2)}deg)`;
-
-      if (voidGyroAssembly) {
-        voidGyroAssembly.style.transform = `translate(-50%, -50%) rotateX(${(totalPitch * 1.4).toFixed(2)}deg) rotateY(${(orbitYaw * 0.25).toFixed(2)}deg)`;
-      }
-
-      const arcAmp = isMobileOrbit ? 7 : 18;
-      const pulseAmp = isMobileOrbit ? 6 : 16;
-      const tiltAmp = isMobileOrbit ? 2.4 : 5.2;
-
-      let closestIdx = 0;
-      let highestFrontness = -2;
-
-      surrealCards.forEach((card, i) => {
-        const angleDeg = i * stepDeg + orbitYaw;
-        const rad = (angleDeg * Math.PI) / 180;
-        const frontness = Math.cos(rad);
-
-        if (frontness > highestFrontness) {
-          highestFrontness = frontness;
-          closestIdx = i;
-        }
-
-        const waveT = nowTime * 0.0012;
-        const floatArcY = Math.sin(rad * 2 + waveT) * arcAmp;
-        const radialPulse = radius + Math.cos(rad * 3 - waveT) * pulseAmp;
-        const tiltZ = Math.sin(rad + waveT * 0.5) * -tiltAmp;
-
-        let cardOpacity;
-        if (isMobileOrbit) {
-          // Hide rear-hemisphere cards cleanly on narrow screens to prevent backdrop ghosting/dissolve
-          cardOpacity = frontness <= -0.18
-            ? 0
-            : (frontness >= 0.45 ? 1 : Math.min(1, 0.45 + (frontness + 0.18) * 0.87));
-          card.style.pointerEvents = frontness <= -0.18 ? 'none' : '';
-          const depthScale = 0.84 + Math.max(0, (frontness + 1) * 0.5) * 0.16;
-          card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg) scale3d(${depthScale.toFixed(3)}, ${depthScale.toFixed(3)}, 1)`;
-        } else {
-          cardOpacity = Math.max(0.24, Math.min(1, (frontness + 1.15) / 1.82));
-          card.style.pointerEvents = '';
-          card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
-        }
-
-        card.style.opacity = cardOpacity.toFixed(2);
-        card.style.zIndex = String(Math.round((frontness + 1) * 50));
+  if (surrealRing) {
+    const initialCards = Array.from(surrealRing.querySelectorAll('.news-clipping'));
+    if (initialCards.length > 0 && !surrealRing.dataset.cloned) {
+      surrealRing.dataset.cloned = 'true';
+      const frag = document.createDocumentFragment();
+      initialCards.forEach((card) => {
+        const clone = card.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.setAttribute('tabindex', '-1');
+        frag.appendChild(clone);
       });
-
-      if (closestIdx !== prevClosestIdx) {
-        prevClosestIdx = closestIdx;
-        surrealCards.forEach((card, i) => {
-          card.classList.toggle('is-orb-focus', i === closestIdx);
-        });
-      }
-    };
-
-    const focusNodeByIndex = (targetIdx) => {
-      const normalizedIdx = ((targetIdx % totalNodes) + totalNodes) % totalNodes;
-      const desiredMod = -normalizedIdx * stepDeg;
-      const currentMod = orbitYaw;
-      const diff = ((desiredMod - currentMod) % 360 + 540) % 360 - 180;
-      targetYaw = currentMod + diff;
-      pauseOrbitUntil = performance.now() + 4800;
-    };
-
-    let lastVoidTs = 0;
-    const animateVoidLoop = (now) => {
-      if (!isVoidVisible || document.hidden) {
-        voidRafId = null;
-        lastVoidTs = 0;
-        return;
-      }
-      const dtMs = lastVoidTs ? (now - lastVoidTs) : 16.667;
-      lastVoidTs = now;
-      const dt60 = Math.min(3, dtMs / 16.6667);
-
-      if (targetYaw !== null) {
-        const delta = targetYaw - orbitYaw;
-        orbitYaw += delta * (1 - Math.pow(1 - 0.11, dt60));
-        if (Math.abs(delta) < 0.12) {
-          orbitYaw = targetYaw;
-          targetYaw = null;
-        }
-      } else if (!isDraggingVoid) {
-        orbitPitch += (-4 - orbitPitch) * (1 - Math.pow(1 - 0.085, dt60));
-        if (Math.abs(-4 - orbitPitch) < 0.05) orbitPitch = -4;
-
-        if (Math.abs(velYaw) > 0.18) {
-          orbitYaw += velYaw * dt60;
-          velYaw *= Math.pow(0.9, dt60);
-        } else {
-          velYaw = 0;
-          if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
-            orbitYaw -= 0.16 * dt60;
-          }
-        }
-      }
-      renderSurrealOrbit(now);
-      voidRafId = requestAnimationFrame(animateVoidLoop);
-    };
-
-    const startVoidLoop = () => {
-      if (!voidRafId && isVoidVisible && !document.hidden) {
-        lastVoidTs = 0;
-        voidRafId = requestAnimationFrame(animateVoidLoop);
-      }
-    };
-
-    const voidObserver = new IntersectionObserver((entries) => {
-      isVoidVisible = entries[0].isIntersecting;
-      if (isVoidVisible) startVoidLoop();
-    }, { threshold: 0.05 });
-    voidObserver.observe(surrealVoid || surrealStage);
-
-    document.addEventListener('visibilitychange', startVoidLoop);
-
-    if (surrealVoid && voidCursorAura) {
-      let voidHoverPending = false;
-      let voidHoverX = 0;
-      let voidHoverY = 0;
-      surrealVoid.addEventListener('mousemove', (e) => {
-        if (window.innerWidth <= 900 || prefersReduced) return;
-        voidHoverX = e.clientX;
-        voidHoverY = e.clientY;
-        if (voidHoverPending) return;
-        voidHoverPending = true;
-        requestAnimationFrame(() => {
-          voidHoverPending = false;
-          const rect = surrealVoid.getBoundingClientRect();
-          const relX = voidHoverX - rect.left - rect.width / 2;
-          const relY = voidHoverY - rect.top - rect.height / 2;
-          voidCursorAura.style.transform = `translate3d(calc(-50% + ${(relX * 0.65).toFixed(1)}px), calc(-50% + ${(relY * 0.65).toFixed(1)}px), 0)`;
-          if (!isDraggingVoid) {
-            passivePitchTilt = -(relY / (rect.height || 1)) * 14;
-          }
-        });
-      }, { passive: true });
-
-      surrealVoid.addEventListener('mouseleave', () => {
-        voidCursorAura.style.transform = 'translate3d(-50%, -50%, 0)';
-        passivePitchTilt = 0;
-      });
+      surrealRing.appendChild(frag);
     }
 
-    let lastVoidMoveTs = 0;
-    surrealStage.addEventListener('pointerdown', (e) => {
-      isDraggingVoid = true;
-      hasMovedVoid = false;
-      targetYaw = null;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      lastX = e.clientX;
-      lastY = e.clientY;
-      lastVoidMoveTs = performance.now();
-      velYaw = 0;
-      surrealStage.classList.add('is-dragging');
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!isDraggingVoid) return;
-      const nowMove = performance.now();
-      const moveDt = Math.max(4, nowMove - lastVoidMoveTs);
-      lastVoidMoveTs = nowMove;
-      const dx = e.clientX - lastX;
-      const dy = e.clientY - lastY;
-      if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 5) {
-        hasMovedVoid = true;
-      }
-      orbitYaw += dx * 0.36;
-      orbitPitch = Math.max(-22, Math.min(18, orbitPitch - dy * 0.16));
-      velYaw = Math.max(-7, Math.min(7, (dx / moveDt) * 4.6));
-      lastX = e.clientX;
-      lastY = e.clientY;
-    }, { passive: true });
-
-    const endVoidDrag = () => {
-      if (!isDraggingVoid) return;
-      isDraggingVoid = false;
-      isHoveringCard = false;
-      pauseOrbitUntil = 0;
-      passivePitchTilt = 0;
-      surrealStage.classList.remove('is-dragging');
-    };
-
-    window.addEventListener('pointerup', endVoidDrag);
-    window.addEventListener('pointercancel', endVoidDrag);
-
-    surrealCards.forEach((card, i) => {
-      card.addEventListener('mouseenter', () => {
-        isHoveringCard = true;
-      });
-      card.addEventListener('mouseleave', () => {
-        isHoveringCard = false;
-      });
-      card.addEventListener('click', () => {
-        if (hasMovedVoid) return;
-        focusNodeByIndex(i);
-      });
-    });
-
-    renderSurrealOrbit(0);
+    if (surrealVoid && 'IntersectionObserver' in window) {
+      let isDispatchVisible = false;
+      const syncDispatchPlayback = () => {
+        surrealRing.style.animationPlayState = (!document.hidden && isDispatchVisible) ? '' : 'paused';
+      };
+      const obs = new IntersectionObserver((entries) => {
+        isDispatchVisible = entries.some((entry) => entry.isIntersecting);
+        syncDispatchPlayback();
+      }, { threshold: 0.02 });
+      obs.observe(surrealVoid);
+      document.addEventListener('visibilitychange', syncDispatchPlayback);
+    }
   }
 
   /* =========================================================
