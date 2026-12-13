@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const rotX = -(ly - 0.5) * 16;
           tiltWrap.style.transform = `translate3d(0, -4px, 38px) scale(1.06) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
           if (glint) {
-            glint.style.transform = `translate3d(${(lx * 185).toFixed(1)}px, ${(ly * 50).toFixed(1)}px, 0)`;
+            glint.style.transform = `translate3d(${(lx * Math.max(160, rect.width - 24)).toFixed(1)}px, ${(ly * 54).toFixed(1)}px, 0)`;
           }
         });
       }, { passive: true });

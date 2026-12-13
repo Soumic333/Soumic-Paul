@@ -480,15 +480,15 @@ body.shelby-archive {
    ========================================================= */
 
 .hero-holo-section {
-  min-height: 100vh;
   width: 100%;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   position: relative;
   overflow: hidden;
-  padding: 82px 24px 28px;
+  padding: 86px clamp(20px, 3cqw, 48px) clamp(32px, 3cqw, 46px);
   background:
     radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.16) 0%, rgba(16, 14, 10, 0.94) 44%, #090806 100%);
   border-radius: 4px;
@@ -527,10 +527,10 @@ body.shelby-archive {
 /* KINETIC MOVING IDENTITY BANDS BEHIND PORTRAIT */
 .hero-kinetic-backdrop {
   position: absolute;
-  top: 10%;
+  top: 86px;
   left: 0;
   right: 0;
-  height: 50%;
+  height: clamp(320px, 28cqw, 420px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -564,7 +564,7 @@ body.shelby-archive {
 
 .track-name .hero-k-strip span {
   font-family: var(--font-display);
-  font-size: clamp(50px, 7.2vw, 96px);
+  font-size: clamp(54px, 6.8cqw, 108px);
   font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 0.96;
@@ -578,7 +578,7 @@ body.shelby-archive {
 
 .track-role .hero-k-strip span {
   font-family: var(--font-mono);
-  font-size: clamp(19px, 2.5vw, 34px);
+  font-size: clamp(20px, 2.3cqw, 36px);
   font-weight: 700;
   letter-spacing: 0.16em;
   color: rgba(255, 215, 110, 0.34);
@@ -609,16 +609,16 @@ body.shelby-archive {
   position: relative;
   z-index: 4;
   width: 100%;
-  max-width: 1260px;
+  max-width: 100%;
   margin: 0 auto;
   perspective: 1450px;
 }
 
 .hero-3d-rig {
   display: grid;
-  grid-template-columns: minmax(215px, 1fr) minmax(250px, 340px) minmax(215px, 1fr);
+  grid-template-columns: minmax(220px, 1fr) minmax(290px, 32cqw) minmax(220px, 1fr);
   align-items: center;
-  gap: 24px;
+  gap: clamp(20px, 2.5cqw, 42px);
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -627,21 +627,21 @@ body.shelby-archive {
 .hero-tv-cluster {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(11px, 1.1cqw, 16px);
   transform-style: preserve-3d;
 }
 
 .hero-tv-cluster.cluster-left {
-  align-items: flex-end;
+  align-items: center;
 }
 
 .hero-tv-cluster.cluster-right {
-  align-items: flex-start;
+  align-items: center;
 }
 
 .hero-tv-card {
   position: relative;
-  width: 210px;
+  width: clamp(220px, 22cqw, 325px);
   transform-style: preserve-3d;
   will-change: transform;
   cursor: pointer;
@@ -820,7 +820,7 @@ body.shelby-archive {
 
 .tv-ad-screen {
   position: relative;
-  height: 44px;
+  height: clamp(46px, 3.6cqw, 56px);
   border-radius: 5px;
   border: 1px solid rgba(212, 175, 55, 0.28);
   background:
@@ -1049,7 +1049,7 @@ body.shelby-archive {
 
 .tv-title {
   font-family: var(--font-display);
-  font-size: 12.5px;
+  font-size: clamp(13px, 1.05cqw, 16px);
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #FFF4DC;
@@ -1057,7 +1057,7 @@ body.shelby-archive {
 
 .tv-sub {
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: clamp(7.5px, 0.62cqw, 9px);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #D4AF37;
@@ -1070,7 +1070,7 @@ body.shelby-archive {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  min-height: 330px;
+  min-height: clamp(340px, 27cqw, 420px);
   transform-style: preserve-3d;
   cursor: pointer;
 }
@@ -1080,9 +1080,9 @@ body.shelby-archive {
   position: absolute;
   top: 6%;
   left: 50%;
-  width: 248px;
-  height: 295px;
-  margin-left: -124px;
+  width: clamp(256px, 21.5cqw, 330px);
+  height: clamp(305px, 25cqw, 385px);
+  margin-left: calc(clamp(256px, 21.5cqw, 330px) / -2);
   transform: translate3d(0, 0, -24px);
   will-change: transform;
   pointer-events: none;
@@ -1115,9 +1115,9 @@ body.shelby-archive {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 176px;
-  height: 176px;
-  margin: -96px 0 0 -88px;
+  width: clamp(180px, 15.5cqw, 240px);
+  height: clamp(180px, 15.5cqw, 240px);
+  margin: calc(clamp(180px, 15.5cqw, 240px) / -2 - 8px) 0 0 calc(clamp(180px, 15.5cqw, 240px) / -2);
   border: 1.5px solid rgba(212, 175, 55, 0.5);
   background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), rgba(111, 232, 255, 0.04));
   will-change: transform;
@@ -1136,9 +1136,9 @@ body.shelby-archive {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 214px;
-  height: 214px;
-  margin: -115px 0 0 -107px;
+  width: clamp(220px, 19cqw, 290px);
+  height: clamp(220px, 19cqw, 290px);
+  margin: calc(clamp(220px, 19cqw, 290px) / -2 - 8px) 0 0 calc(clamp(220px, 19cqw, 290px) / -2);
   border: 1px solid rgba(212, 175, 55, 0.22);
   transform: rotate(22.5deg);
   will-change: transform, opacity;
@@ -1186,7 +1186,7 @@ body.shelby-archive {
 .hero-portrait-riser {
   position: relative;
   z-index: 3;
-  width: min(275px, 78vw);
+  width: clamp(280px, 24cqw, 370px);
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -1221,7 +1221,7 @@ body.shelby-archive {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-height: 318px;
+  max-height: clamp(325px, 26cqw, 410px);
   object-fit: contain;
   object-position: bottom center;
   display: block;
@@ -1231,7 +1231,7 @@ body.shelby-archive {
 .hero-stage-plinth {
   position: relative;
   z-index: 5;
-  width: min(334px, 88vw);
+  width: clamp(330px, 28cqw, 430px);
   margin-top: -4px;
   transform: translate3d(0, 0, 58px);
 }
@@ -1299,8 +1299,8 @@ body.shelby-archive {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 780px;
-  margin: 8px auto 0;
+  max-width: min(860px, 94%);
+  margin: 14px auto 0;
 }
 
 .hero-role-pill {
@@ -1330,7 +1330,7 @@ body.shelby-archive {
 
 .hero-center-name {
   font-family: var(--font-display);
-  font-size: clamp(29px, 3.9vw, 48px);
+  font-size: clamp(32px, 3.6cqw, 56px);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.02em;
@@ -1354,7 +1354,7 @@ body.shelby-archive {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 600;
-  font-size: clamp(17px, 1.8vw, 23px);
+  font-size: clamp(18px, 1.75cqw, 26px);
   line-height: 1.26;
   color: #F4DFB0;
   margin: 0;
@@ -5352,6 +5352,7 @@ body.shelby-archive {
   }
 
   .hero-holo-section {
+    container-type: normal;
     padding: 20px 12px 22px;
     margin-bottom: 18px;
     min-height: auto;
