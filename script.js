@@ -428,7 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isVoidVisible = false;
     let voidRafId = null;
 
-    const computeMobileOrbitRadius = () => Math.max(145, Math.min(245, window.innerWidth * 0.44));
+    const computeMobileOrbitRadius = () => Math.max(114, Math.min(182, window.innerWidth * 0.34));
     let isMobileOrbit = window.innerWidth <= 900;
     let orbitRadiusCached = isMobileOrbit ? computeMobileOrbitRadius() : 415;
     let orbitResizeTimer = null;
@@ -449,6 +449,10 @@ document.addEventListener('DOMContentLoaded', () => {
         voidGyroAssembly.style.transform = `translate(-50%, -50%) rotateX(${(totalPitch * 1.4).toFixed(2)}deg) rotateY(${(orbitYaw * 0.25).toFixed(2)}deg)`;
       }
 
+      const arcAmp = isMobileOrbit ? 7 : 18;
+      const pulseAmp = isMobileOrbit ? 6 : 16;
+      const tiltAmp = isMobileOrbit ? 2.4 : 5.2;
+
       let closestIdx = 0;
       let highestFrontness = -2;
 
@@ -463,12 +467,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const waveT = nowTime * 0.0012;
-        const floatArcY = Math.sin(rad * 2 + waveT) * 18;
-        const radialPulse = radius + Math.cos(rad * 3 - waveT) * 16;
-        const tiltZ = Math.sin(rad + waveT * 0.5) * -5.2;
-        const cardOpacity = Math.max(0.24, Math.min(1, (frontness + 1.15) / 1.82));
+        const floatArcY = Math.sin(rad * 2 + waveT) * arcAmp;
+        const radialPulse = radius + Math.cos(rad * 3 - waveT) * pulseAmp;
+        const tiltZ = Math.sin(rad + waveT * 0.5) * -tiltAmp;
 
-        card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
+        let cardOpacity;
+        if (isMobileOrbit) {
+          // Hide rear-hemisphere cards cleanly on narrow screens to prevent backdrop ghosting/dissolve
+          cardOpacity = frontness <= -0.18
+            ? 0
+            : (frontness >= 0.45 ? 1 : Math.min(1, 0.45 + (frontness + 0.18) * 0.87));
+          card.style.pointerEvents = frontness <= -0.18 ? 'none' : '';
+          const depthScale = 0.84 + Math.max(0, (frontness + 1) * 0.5) * 0.16;
+          card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg) scale3d(${depthScale.toFixed(3)}, ${depthScale.toFixed(3)}, 1)`;
+        } else {
+          cardOpacity = Math.max(0.24, Math.min(1, (frontness + 1.15) / 1.82));
+          card.style.pointerEvents = '';
+          card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
+        }
+
         card.style.opacity = cardOpacity.toFixed(2);
         card.style.zIndex = String(Math.round((frontness + 1) * 50));
       });
