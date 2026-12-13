@@ -66,6 +66,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     chapters.forEach(chapter => navObserver.observe(chapter));
+
+    // Pause CSS infinite @keyframes in off-screen sections for rock-solid Chrome 180Hz rendering
+    const perfTargets = document.querySelectorAll('.archive-chapter, #gazetteWrapper, .site-footer');
+    if (perfTargets.length > 0 && 'IntersectionObserver' in window) {
+      const perfObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle('perf-offscreen', !entry.isIntersecting);
+        });
+      }, { rootMargin: '240px 0px', threshold: 0 });
+      perfTargets.forEach((el) => perfObserver.observe(el));
+    }
   }
 
   /* =========================================================
@@ -111,9 +122,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 150);
     }, { passive: true });
 
-    // Spark particle pool
+    // Interactive particle pool (on-demand RAF only — zero continuous idle Chrome damage)
     const particles = [];
-    const maxParticles = isFinePointer ? 75 : 24;
+    const maxParticles = isFinePointer ? 56 : 20;
 
     // Pre-bake radial ember glow sprites once (avoids per-particle path/arc & string allocation)
     const sparkPalette = [
@@ -170,20 +181,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Ambient floating embers in background
-    const ambientEmbers = [];
-    const maxEmbers = isFinePointer ? 20 : 10;
-    for (let i = 0; i < maxEmbers; i++) {
-      ambientEmbers.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: -Math.random() * 0.5 - 0.15,
-        size: Math.random() * 1.8 + 0.8,
-        alpha: Math.random() * 0.55 + 0.2,
-        oscillation: Math.random() * Math.PI * 2,
-        sprite: sparkSprites[1]
-      });
+    let sparkRafId = null;
+    let lastSparkTs = 0;
+
+    function startSparkLoop() {
+      if (!sparkRafId && particles.length > 0 && !document.hidden) {
+        lastSparkTs = 0;
+        sparkRafId = requestAnimationFrame(renderSparkSystem);
+      }
     }
 
     function createSparkTrail(x, y, count = 2) {
@@ -194,24 +199,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const vx = Math.cos(angle) * speed;
         const vy = Math.sin(angle) * speed - 0.3;
         const size = Math.random() * 2.2 + 0.8;
-        const life = Math.floor(Math.random() * 26 + 18);
+        const life = Math.floor(Math.random() * 24 + 16);
         const colIdx = Math.floor(Math.random() * sparkSprites.length);
         particles.push(new Spark(x, y, vx, vy, size, life, colIdx));
       }
+      startSparkLoop();
     }
 
-    function triggerSparkBurst(x, y, count = 14) {
-      const actualCount = Math.min(count, maxParticles - particles.length + 10);
+    function triggerSparkBurst(x, y, count = 12) {
+      const actualCount = Math.min(count, maxParticles - particles.length + 8);
       for (let i = 0; i < actualCount; i++) {
         const angle = (Math.PI * 2 * i) / actualCount + (Math.random() - 0.5) * 0.4;
         const speed = Math.random() * 3.8 + 1.2;
         const vx = Math.cos(angle) * speed;
         const vy = Math.sin(angle) * speed - 0.6;
         const size = Math.random() * 2.8 + 1.1;
-        const life = Math.floor(Math.random() * 38 + 24);
+        const life = Math.floor(Math.random() * 34 + 22);
         const colIdx = Math.floor(Math.random() * sparkSprites.length);
         particles.push(new Spark(x, y, vx, vy, size, life, colIdx));
       }
+      startSparkLoop();
     }
 
     // Expose trigger globally for interactive elements
@@ -224,12 +231,12 @@ document.addEventListener('DOMContentLoaded', () => {
       let lastMoveTime = 0;
       window.addEventListener('mousemove', (e) => {
         const now = performance.now();
-        if (now - lastMoveTime > 36) {
+        if (now - lastMoveTime > 48) {
           lastMoveTime = now;
-          createSparkTrail(e.clientX, e.clientY, 2);
+          createSparkTrail(e.clientX, e.clientY, 1);
 
-          if (Math.random() < 0.025) {
-            triggerSparkBurst(e.clientX, e.clientY, 6);
+          if (Math.random() < 0.02) {
+            triggerSparkBurst(e.clientX, e.clientY, 5);
           }
         }
       }, { passive: true });
@@ -239,21 +246,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const target = e.target.closest && e.target.closest('.archive-btn, .film-cta-primary, .film-cta-secondary, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
         if (!target || (e.relatedTarget && target.contains(e.relatedTarget))) return;
         const rect = target.getBoundingClientRect();
-        triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 7);
+        triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 6);
       }, { passive: true });
     }
 
     // Click burst on document
     window.addEventListener('click', (e) => {
-      triggerSparkBurst(e.clientX, e.clientY, 14);
+      triggerSparkBurst(e.clientX, e.clientY, 12);
     }, { passive: true });
 
-    // Main animation loop (delta-time normalized, paced at exact 60Hz divisor so 180Hz never saturates GPU)
-    let sparkRafId = null;
-    let lastSparkTs = 0;
-
     function renderSparkSystem(ts = 0) {
-      if (document.hidden) {
+      if (document.hidden || particles.length === 0) {
+        ctx.clearRect(0, 0, width, height);
         sparkRafId = null;
         lastSparkTs = 0;
         return;
@@ -270,26 +274,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Draw ambient floating embers
-      for (let i = 0; i < ambientEmbers.length; i++) {
-        const emb = ambientEmbers[i];
-        emb.oscillation += 0.02 * dt60;
-        emb.x += (emb.vx + Math.sin(emb.oscillation) * 0.25) * dt60;
-        emb.y += emb.vy * dt60;
-
-        if (emb.y < -10) {
-          emb.y = height + 10;
-          emb.x = Math.random() * width;
-        }
-        if (emb.x < -10) emb.x = width + 10;
-        if (emb.x > width + 10) emb.x = -10;
-
-        const er = emb.size * 2.2;
-        ctx.globalAlpha = emb.alpha * 0.65;
-        ctx.drawImage(emb.sprite, emb.x - er, emb.y - er, er * 2, er * 2);
-      }
-
-      // 2. Draw and update dynamic spark particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.update(dt60);
@@ -300,17 +284,16 @@ document.addEventListener('DOMContentLoaded', () => {
         p.draw(ctx);
       }
       ctx.globalAlpha = 1;
+      if (particles.length === 0) {
+        ctx.clearRect(0, 0, width, height);
+        sparkRafId = null;
+        lastSparkTs = 0;
+        return;
+      }
       sparkRafId = requestAnimationFrame(renderSparkSystem);
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !sparkRafId) {
-        lastSparkTs = 0;
-        sparkRafId = requestAnimationFrame(renderSparkSystem);
-      }
-    });
-
-    sparkRafId = requestAnimationFrame(renderSparkSystem);
+    document.addEventListener('visibilitychange', startSparkLoop);
   }
 
   /* =========================================================
@@ -1890,7 +1873,7 @@ document.addEventListener('DOMContentLoaded', () => {
         screeningIncomingImg.style.opacity = '0';
         screeningIncomingImg.style.transition = 'none';
       }
-      preloadCertificateImage(currentCertIndex);
+      if (!isInitial) preloadCertificateImage(currentCertIndex);
       isTransitioning = false;
       return;
     }
@@ -2024,14 +2007,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Viewport Observer (only runs animation when certificates section is visible)
+  // Viewport Observer (only runs animation & preloading when certificates section approaches view)
   if (certSection) {
+    let certPreloaded = false;
     const certObserver = new IntersectionObserver((entries) => {
       isCertSectionVisible = entries[0].isIntersecting;
       if (isCertSectionVisible) {
+        if (!certPreloaded) {
+          certPreloaded = true;
+          preloadCertificateImage(currentCertIndex);
+        }
         startCertificateAutoplay();
       }
-    }, { threshold: 0.12 });
+    }, { rootMargin: '250px 0px', threshold: 0.05 });
 
     certObserver.observe(certSection);
   }
@@ -2140,44 +2128,64 @@ document.addEventListener('DOMContentLoaded', () => {
   const smokeCanvas = document.getElementById('ambient-smoke');
   if (smokeCanvas && window.innerWidth > 900 && !prefersReduced) {
     const ctx = smokeCanvas.getContext('2d');
-    const SMOKE_SCALE = 0.5;
-    let sWidth = (smokeCanvas.width = Math.max(320, Math.floor(window.innerWidth * SMOKE_SCALE)));
-    let sHeight = (smokeCanvas.height = Math.max(240, Math.floor(window.innerHeight * SMOKE_SCALE)));
+    const SMOKE_SCALE = 0.25;
+    let sWidth = (smokeCanvas.width = Math.max(240, Math.floor(window.innerWidth * SMOKE_SCALE)));
+    let sHeight = (smokeCanvas.height = Math.max(160, Math.floor(window.innerHeight * SMOKE_SCALE)));
 
     let smokeResizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(smokeResizeTimer);
       smokeResizeTimer = setTimeout(() => {
-        sWidth = smokeCanvas.width = Math.max(320, Math.floor(window.innerWidth * SMOKE_SCALE));
-        sHeight = smokeCanvas.height = Math.max(240, Math.floor(window.innerHeight * SMOKE_SCALE));
+        sWidth = smokeCanvas.width = Math.max(240, Math.floor(window.innerWidth * SMOKE_SCALE));
+        sHeight = smokeCanvas.height = Math.max(160, Math.floor(window.innerHeight * SMOKE_SCALE));
       }, 150);
     }, { passive: true });
 
-    // Pre-render one smoke puff sprite once instead of allocating radial gradients every frame
+    // Pre-render one smoke puff sprite & tiny ember sprite once
     const puffSprite = document.createElement('canvas');
-    puffSprite.width = 128;
-    puffSprite.height = 128;
+    puffSprite.width = 96;
+    puffSprite.height = 96;
     const pCtx = puffSprite.getContext('2d');
-    const puffGrad = pCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    const puffGrad = pCtx.createRadialGradient(48, 48, 0, 48, 48, 48);
     puffGrad.addColorStop(0, 'rgba(184, 138, 74, 1)');
     puffGrad.addColorStop(0.65, 'rgba(23, 21, 17, 0.3)');
     puffGrad.addColorStop(1, 'rgba(23, 21, 17, 0)');
     pCtx.fillStyle = puffGrad;
-    pCtx.fillRect(0, 0, 128, 128);
+    pCtx.fillRect(0, 0, 96, 96);
+
+    const emberSprite = document.createElement('canvas');
+    emberSprite.width = 12;
+    emberSprite.height = 12;
+    const eCtx = emberSprite.getContext('2d');
+    const eGrad = eCtx.createRadialGradient(6, 6, 0.5, 6, 6, 6);
+    eGrad.addColorStop(0, 'rgba(255, 215, 120, 1)');
+    eGrad.addColorStop(0.55, 'rgba(212, 163, 89, 0.45)');
+    eGrad.addColorStop(1, 'rgba(212, 163, 89, 0)');
+    eCtx.fillStyle = eGrad;
+    eCtx.fillRect(0, 0, 12, 12);
 
     const smokeParticles = [];
-    const maxSmoke = 9;
-
+    const maxSmoke = 7;
     for (let i = 0; i < maxSmoke; i++) {
       smokeParticles.push({
         x: Math.random() * sWidth,
         y: Math.random() * sHeight,
-        radius: Math.random() * 50 + 30,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: -Math.random() * 0.24 - 0.06,
-        alpha: Math.random() * 0.04 + 0.012
+        radius: Math.random() * 24 + 16,
+        vx: (Math.random() - 0.5) * 0.1,
+        vy: -Math.random() * 0.14 - 0.04,
+        alpha: Math.random() * 0.045 + 0.015
       });
     }
+
+    const bgEmbers = Array.from({ length: 10 }, () => ({
+      x: Math.random() * sWidth,
+      y: Math.random() * sHeight,
+      vx: (Math.random() - 0.5) * 0.12,
+      vy: -Math.random() * 0.18 - 0.06,
+      r: Math.random() * 1.4 + 0.8,
+      alpha: Math.random() * 0.45 + 0.25,
+      osc: Math.random() * Math.PI * 2
+    }));
 
     let smokeRafId = null;
     let lastSmokeTs = 0;
@@ -2188,13 +2196,13 @@ document.addEventListener('DOMContentLoaded', () => {
         lastSmokeTs = 0;
         return;
       }
-      const elapsed = lastSmokeTs ? (ts - lastSmokeTs) : 32;
-      if (lastSmokeTs && elapsed < 31) {
+      const elapsed = lastSmokeTs ? (ts - lastSmokeTs) : 42;
+      if (lastSmokeTs && elapsed < 39) {
         smokeRafId = requestAnimationFrame(renderSmoke);
         return;
       }
       lastSmokeTs = ts;
-      const dt60 = Math.min(3.5, elapsed / 16.6667);
+      const dt60 = Math.min(4, elapsed / 16.6667);
       ctx.clearRect(0, 0, sWidth, sHeight);
 
       for (let i = 0; i < smokeParticles.length; i++) {
@@ -2212,8 +2220,20 @@ document.addEventListener('DOMContentLoaded', () => {
         ctx.globalAlpha = p.alpha;
         ctx.drawImage(puffSprite, p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2);
       }
-      ctx.globalAlpha = 1;
 
+      for (let i = 0; i < bgEmbers.length; i++) {
+        const emb = bgEmbers[i];
+        emb.osc += 0.02 * dt60;
+        emb.x += (emb.vx + Math.sin(emb.osc) * 0.08) * dt60;
+        emb.y += emb.vy * dt60;
+        if (emb.y < -4) { emb.y = sHeight + 4; emb.x = Math.random() * sWidth; }
+        if (emb.x < -4) emb.x = sWidth + 4;
+        if (emb.x > sWidth + 4) emb.x = -4;
+        ctx.globalAlpha = emb.alpha;
+        ctx.drawImage(emberSprite, emb.x - emb.r, emb.y - emb.r, emb.r * 2, emb.r * 2);
+      }
+
+      ctx.globalAlpha = 1;
       smokeRafId = requestAnimationFrame(renderSmoke);
     }
 
