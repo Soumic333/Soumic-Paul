@@ -568,12 +568,12 @@ body.shelby-archive {
   font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 0.96;
-  color: rgba(244, 223, 176, 0.24);
+  color: rgba(244, 223, 176, 0.30);
 }
 
 .track-name .hero-k-strip span.is-hollow {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(212, 175, 55, 0.44);
+  -webkit-text-stroke: 1.5px rgba(212, 175, 55, 0.54);
 }
 
 .track-role .hero-k-strip span {
@@ -581,16 +581,16 @@ body.shelby-archive {
   font-size: clamp(19px, 2.5vw, 34px);
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: rgba(255, 215, 110, 0.28);
+  color: rgba(255, 215, 110, 0.34);
 }
 
 .track-role .hero-k-strip span.is-hollow {
-  color: rgba(111, 232, 255, 0.28);
+  color: rgba(111, 232, 255, 0.32);
 }
 
 .hero-k-sep {
   font-style: normal;
-  color: rgba(212, 175, 55, 0.48);
+  color: rgba(212, 175, 55, 0.56);
   font-size: 0.55em;
 }
 
@@ -604,107 +604,6 @@ body.shelby-archive {
   to { transform: translate3d(0, 0, 0); }
 }
 
-/* FLOWING ELECTRICAL SIGNALS & WAVEFORMS BEHIND PORTRAIT */
-.hero-signal-streams {
-  position: absolute;
-  top: 4%;
-  left: 0;
-  right: 0;
-  height: 58%;
-  z-index: 3;
-  pointer-events: none;
-  overflow: hidden;
-  contain: layout paint;
-}
-
-.hero-wave-band {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 88px;
-  overflow: hidden;
-}
-
-.hero-wave-band.wave-top { top: 12%; opacity: 0.92; }
-.hero-wave-band.wave-mid { top: 44%; height: 74px; opacity: 0.85; }
-.hero-wave-band.wave-low { bottom: 6%; opacity: 0.88; }
-
-.hero-wave-runner {
-  display: flex;
-  width: 200%;
-  height: 100%;
-  will-change: transform;
-  animation: heroWaveSlide 8.5s linear infinite;
-}
-
-.hero-wave-runner.reverse {
-  animation: heroWaveSlideRev 10.5s linear infinite;
-}
-
-.hero-wave-runner.slow {
-  animation: heroWaveSlide 13s linear infinite;
-}
-
-.hero-wave-svg {
-  width: 50%;
-  height: 100%;
-  flex-shrink: 0;
-  display: block;
-}
-
-@keyframes heroWaveSlide {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
-}
-
-@keyframes heroWaveSlideRev {
-  from { transform: translate3d(-50%, 0, 0); }
-  to { transform: translate3d(0, 0, 0); }
-}
-
-.hero-bus-rail {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(212, 175, 55, 0.16);
-}
-
-.hero-bus-rail.rail-1 { top: 28%; }
-.hero-bus-rail.rail-2 { top: 56%; }
-.hero-bus-rail.rail-3 { top: 82%; }
-
-.hero-bus-packet {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 78px;
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, #FFD700, #6FE8FF, transparent);
-  will-change: transform;
-  animation: heroPacketTravel 4.6s linear infinite;
-}
-
-.hero-bus-packet.reverse {
-  animation: heroPacketTravelRev 5.4s linear infinite;
-}
-
-.rail-3 .hero-bus-packet {
-  animation-duration: 6.2s;
-  animation-delay: 1.8s;
-}
-
-@keyframes heroPacketTravel {
-  from { transform: translate3d(-90px, 0, 0); }
-  to { transform: translate3d(105vw, 0, 0); }
-}
-
-@keyframes heroPacketTravelRev {
-  from { transform: translate3d(105vw, 0, 0); }
-  to { transform: translate3d(-90px, 0, 0); }
-}
-
 /* CENTERED SYMMETRIC 3D HOLOGRAPHIC RIG */
 .hero-holo-stage {
   position: relative;
@@ -712,181 +611,395 @@ body.shelby-archive {
   width: 100%;
   max-width: 1260px;
   margin: 0 auto;
-  perspective: 1400px;
+  perspective: 1450px;
 }
 
 .hero-3d-rig {
   display: grid;
-  grid-template-columns: minmax(185px, 1fr) minmax(250px, 340px) minmax(185px, 1fr);
+  grid-template-columns: minmax(215px, 1fr) minmax(250px, 340px) minmax(215px, 1fr);
   align-items: center;
   gap: 24px;
   transform-style: preserve-3d;
   will-change: transform;
 }
 
-/* SYMMETRIC LEFT & RIGHT SCHEMATIC CLUSTERS */
-.hero-schem-cluster {
+/* SYMMETRIC LEFT & RIGHT 3D TV-COMMERCIAL SHOWCASE BOXES */
+.hero-tv-cluster {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 15px;
   transform-style: preserve-3d;
 }
 
-.hero-schem-cluster.cluster-left {
+.hero-tv-cluster.cluster-left {
   align-items: flex-end;
 }
 
-.hero-schem-cluster.cluster-right {
+.hero-tv-cluster.cluster-right {
   align-items: flex-start;
 }
 
-.hero-schem-card {
-  width: 196px;
-  padding: 9px 11px;
-  background: rgba(13, 11, 8, 0.88);
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  border-radius: 6px;
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.72);
+.hero-tv-card {
+  position: relative;
+  width: 222px;
   transform-style: preserve-3d;
   will-change: transform;
-  contain: layout style;
+  cursor: pointer;
 }
 
-.cluster-left .schem-gen {
-  transform: translate3d(18px, 0, 28px) rotateY(15deg);
-  animation: heroSchemFloatLeftA 6.4s ease-in-out infinite;
+.tv-ad-depth {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #4A3812, #120E08);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  transform: translate3d(0, 0, -14px);
+  pointer-events: none;
 }
 
-.cluster-left .schem-xfmr {
-  transform: translate3d(-16px, 0, 52px) rotateY(11deg);
-  animation: heroSchemFloatLeftB 7.2s ease-in-out infinite;
+.tv-ad-face {
+  position: relative;
+  padding: 9px 11px 10px;
+  background: linear-gradient(160deg, rgba(24, 19, 12, 0.96) 0%, rgba(10, 9, 7, 0.98) 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.62);
+  border-radius: 8px;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.78);
+  transform-style: preserve-3d;
+  transition: border-color 0.25s ease;
 }
 
-.cluster-left .schem-ai-net {
-  transform: translate3d(18px, 0, 34px) rotateY(14deg);
-  animation: heroSchemFloatLeftA 6.8s ease-in-out infinite reverse;
+.hero-tv-card:hover .tv-ad-face {
+  border-color: #FFD700;
 }
 
-.cluster-right .schem-motor {
-  transform: translate3d(-18px, 0, 28px) rotateY(-15deg);
-  animation: heroSchemFloatRightA 6.4s ease-in-out infinite;
+/* Asymmetric-offset mirror wave positions in 3D space */
+.hero-tv-card.tv-c1 {
+  animation: heroTvFloatL1 5.6s ease-in-out infinite;
+}
+.hero-tv-card.tv-c2 {
+  animation: heroTvFloatL2 6.4s ease-in-out infinite;
+}
+.hero-tv-card.tv-c3 {
+  animation: heroTvFloatL3 6.0s ease-in-out infinite;
+}
+.hero-tv-card.tv-c4 {
+  animation: heroTvFloatR1 5.6s ease-in-out infinite;
+}
+.hero-tv-card.tv-c5 {
+  animation: heroTvFloatR2 6.4s ease-in-out infinite;
+}
+.hero-tv-card.tv-c6 {
+  animation: heroTvFloatR3 6.0s ease-in-out infinite;
 }
 
-.cluster-right .schem-bridge {
-  transform: translate3d(16px, 0, 52px) rotateY(-11deg);
-  animation: heroSchemFloatRightB 7.2s ease-in-out infinite;
+@keyframes heroTvFloatL1 {
+  0%, 100% { transform: translate3d(20px, 0px, 28px) rotateY(17deg) rotateX(4deg); }
+  50% { transform: translate3d(20px, -9px, 46px) rotateY(13deg) rotateX(-2deg); }
 }
 
-.cluster-right .schem-rlc {
-  transform: translate3d(-18px, 0, 34px) rotateY(-14deg);
-  animation: heroSchemFloatRightA 6.8s ease-in-out infinite reverse;
+@keyframes heroTvFloatL2 {
+  0%, 100% { transform: translate3d(-18px, 3px, 56px) rotateY(13deg) rotateX(-2deg); }
+  50% { transform: translate3d(-18px, -8px, 74px) rotateY(9deg) rotateX(4deg); }
 }
 
-@keyframes heroSchemFloatLeftA {
-  0%, 100% { transform: translate3d(18px, 0px, 28px) rotateY(15deg); }
-  50% { transform: translate3d(18px, -7px, 38px) rotateY(12deg); }
+@keyframes heroTvFloatL3 {
+  0%, 100% { transform: translate3d(18px, -2px, 34px) rotateY(16deg) rotateX(2deg); }
+  50% { transform: translate3d(18px, 7px, 50px) rotateY(11deg) rotateX(-3deg); }
 }
 
-@keyframes heroSchemFloatLeftB {
-  0%, 100% { transform: translate3d(-16px, 2px, 52px) rotateY(11deg); }
-  50% { transform: translate3d(-16px, -6px, 64px) rotateY(8deg); }
+@keyframes heroTvFloatR1 {
+  0%, 100% { transform: translate3d(-20px, 0px, 28px) rotateY(-17deg) rotateX(4deg); }
+  50% { transform: translate3d(-20px, -9px, 46px) rotateY(-13deg) rotateX(-2deg); }
 }
 
-@keyframes heroSchemFloatRightA {
-  0%, 100% { transform: translate3d(-18px, 0px, 28px) rotateY(-15deg); }
-  50% { transform: translate3d(-18px, -7px, 38px) rotateY(-12deg); }
+@keyframes heroTvFloatR2 {
+  0%, 100% { transform: translate3d(18px, 3px, 56px) rotateY(-13deg) rotateX(-2deg); }
+  50% { transform: translate3d(18px, -8px, 74px) rotateY(-9deg) rotateX(4deg); }
 }
 
-@keyframes heroSchemFloatRightB {
-  0%, 100% { transform: translate3d(16px, 2px, 52px) rotateY(-11deg); }
-  50% { transform: translate3d(16px, -6px, 64px) rotateY(-8deg); }
+@keyframes heroTvFloatR3 {
+  0%, 100% { transform: translate3d(-18px, -2px, 34px) rotateY(-16deg) rotateX(2deg); }
+  50% { transform: translate3d(-18px, 7px, 50px) rotateY(-11deg) rotateX(-3deg); }
 }
 
-.schem-head {
+.tv-ad-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
-.schem-tag {
+.tv-ch {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #E8D9BA;
+  color: #FFE49E;
 }
 
-.schem-dot {
-  width: 6px;
-  height: 6px;
+.tv-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #D4AF37;
+}
+
+.tv-led {
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: #FFD700;
+  background: #FF5B5B;
   will-change: opacity, transform;
-  animation: hudDotPulse 2s ease-in-out infinite;
+  animation: hudDotPulse 1.3s ease-in-out infinite;
 }
 
-.schem-dot.dot-cyan {
+.tv-led.is-cyan {
   background: #6FE8FF;
 }
 
-.schem-diagram {
+.tv-ad-screen {
   position: relative;
-  height: 68px;
+  height: 58px;
+  border-radius: 5px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 3px),
+    radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.18) 0%, #090806 82%);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(8, 7, 5, 0.72);
-  border: 1px solid rgba(212, 175, 55, 0.18);
-  border-radius: 4px;
-  overflow: hidden;
 }
 
-.schem-svg {
-  width: 100%;
-  height: 100%;
+.tv-ad-sheen {
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 38%;
+  height: 140%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 228, 158, 0.22) 50%, transparent 80%);
+  transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  will-change: transform;
+  animation: tvAdSweep 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.tv-c2 .tv-ad-sheen { animation-delay: 0.8s; }
+.tv-c3 .tv-ad-sheen { animation-delay: 1.6s; }
+.tv-c4 .tv-ad-sheen { animation-delay: 0.4s; }
+.tv-c5 .tv-ad-sheen { animation-delay: 1.2s; }
+.tv-c6 .tv-ad-sheen { animation-delay: 2.0s; }
+
+@keyframes tvAdSweep {
+  0%, 58% { transform: translate3d(-140%, 0, 0) skewX(-18deg); }
+  100% { transform: translate3d(420%, 0, 0) skewX(-18deg); }
+}
+
+.tv-icon-box {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tv-svg-glyph {
+  width: 44px;
+  height: 44px;
   fill: none;
-  stroke: #D4AF37;
-  stroke-width: 1.75;
+  stroke: #FFD700;
+  stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
+  position: relative;
+  z-index: 2;
 }
 
-.schem-svg circle {
-  fill: rgba(212, 175, 55, 0.08);
+.tv-svg-glyph .tv-glyph-core {
+  fill: rgba(111, 232, 255, 0.45);
+  stroke: #6FE8FF;
 }
 
-.schem-glyph {
-  fill: #FFE49E;
-  stroke: none;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-}
-
-.schem-rotor-spin {
+/* 1. AI Explorer orbit icon animation */
+.tv-orbit-outer {
   position: absolute;
-  width: 36px;
-  height: 36px;
+  inset: 2px;
   border-radius: 50%;
-  border: 1px dashed rgba(111, 232, 255, 0.55);
-  pointer-events: none;
+  border: 1px dashed rgba(111, 232, 255, 0.6);
   will-change: transform;
-  animation: heroOrbitSpin 7s linear infinite;
+  animation: heroOrbitSpin 6s linear infinite;
 }
 
-.schem-rotor-spin.reverse {
-  animation-direction: reverse;
-  animation-duration: 5.5s;
+.tv-orbit-inner {
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  will-change: transform;
+  animation: heroOrbitSpin 4s linear infinite reverse;
 }
 
-.schem-foot {
-  display: block;
-  margin-top: 5px;
+/* 2. AI VideoMaker clapper animation */
+.tv-clap-arm {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  width: 31px;
+  height: 7px;
+  border: 1.5px solid #FFD700;
+  border-radius: 2px;
+  background: repeating-linear-gradient(125deg, #D4AF37 0 4px, #120E08 4px 8px);
+  transform-origin: left bottom;
+  will-change: transform;
+  animation: tvClapSnap 2.4s ease-in-out infinite;
+}
+
+@keyframes tvClapSnap {
+  0%, 35%, 100% { transform: rotate(0deg); }
+  18% { transform: rotate(-22deg); }
+}
+
+/* 3. Video Editor NLE timeline scrubber animation */
+.icon-vid-edit {
+  width: 82px;
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+
+.tv-nle-track {
+  height: 7px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #D4AF37 0 38%, transparent 38% 44%, rgba(111, 232, 255, 0.72) 44% 88%, transparent 88%);
+}
+
+.tv-nle-track.t2 {
+  background: linear-gradient(90deg, transparent 0 12%, #FFE49E 12% 62%, transparent 62% 68%, #B88A4A 68% 100%);
+}
+
+.tv-nle-track.t3 {
+  background: linear-gradient(90deg, #B88A4A 0 50%, transparent 50% 56%, #D4AF37 56% 96%, transparent 96%);
+}
+
+.tv-nle-playhead {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 2px;
+  background: #FF6B6B;
+  will-change: transform;
+  animation: tvTimelineSweep 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes tvTimelineSweep {
+  from { transform: translate3d(8px, 0, 0); }
+  to { transform: translate3d(72px, 0, 0); }
+}
+
+/* 4. Graphics Designer Bezier Artboard animation */
+.tv-bezier-frame {
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgba(111, 232, 255, 0.45);
+  will-change: transform;
+  animation: tvBezierMorph 4s ease-in-out infinite;
+}
+
+.tv-node {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: #6FE8FF;
+  border: 1px solid #090806;
+}
+.tv-node.n1 { top: -3px; left: -3px; }
+.tv-node.n2 { top: -3px; right: -3px; }
+.tv-node.n3 { bottom: -3px; left: -3px; }
+.tv-node.n4 { bottom: -3px; right: -3px; }
+
+@keyframes tvBezierMorph {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(0.88) rotate(8deg); }
+}
+
+/* 5. Business Enthusiast rising bars animation */
+.icon-biz {
+  width: 72px;
+  height: 44px;
+}
+
+.tv-chart-bars {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 6px;
+  height: 26px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.tv-chart-bars .cb {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(to top, rgba(212, 175, 55, 0.35), #D4AF37);
+  transform-origin: bottom center;
+  will-change: transform;
+  animation: heroSignalBar 1.8s ease-in-out infinite;
+}
+
+.tv-chart-bars .cb.b1 { animation-delay: 0s; }
+.tv-chart-bars .cb.b2 { animation-delay: 0.25s; }
+.tv-chart-bars .cb.b3 { animation-delay: 0.5s; }
+.tv-chart-bars .cb.b4 { animation-delay: 0.75s; background: linear-gradient(to top, rgba(111, 232, 255, 0.35), #6FE8FF); }
+
+.tv-chart-trend {
+  position: relative;
+  z-index: 3;
+  stroke: #FFE49E;
+}
+
+/* 6. VLSI Enthusiast chip pulse animation */
+.tv-chip-pulse {
+  position: absolute;
+  inset: 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(111, 232, 255, 0.65);
+  will-change: transform, opacity;
+  animation: hudDotPulse 1.9s ease-in-out infinite;
+}
+
+.tv-ad-lower {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+  gap: 2px;
+}
+
+.tv-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #FFF4DC;
+}
+
+.tv-sub {
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.16em;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: #D4AF37;
 }
 
@@ -5108,15 +5221,6 @@ body.shelby-archive {
     font-size: clamp(13px, 3.8vw, 18px);
   }
 
-  .hero-signal-streams {
-    top: 2%;
-    height: 245px;
-  }
-
-  .hero-wave-band {
-    height: 54px;
-  }
-
   .hero-3d-rig {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5174,27 +5278,43 @@ body.shelby-archive {
     margin: -68px 0 0 -68px;
   }
 
-  .hero-schem-cluster.cluster-left,
-  .hero-schem-cluster.cluster-right {
+  .hero-tv-cluster.cluster-left,
+  .hero-tv-cluster.cluster-right {
     align-items: stretch;
     gap: 8px;
   }
 
-  .hero-schem-card {
+  .hero-tv-card {
     width: 100%;
-    padding: 7px 8px;
-    box-shadow: none !important;
     transform: none !important;
     animation: none !important;
   }
 
-  .schem-diagram {
-    height: 50px;
+  .tv-ad-depth {
+    display: none;
   }
 
-  .schem-tag,
-  .schem-foot {
-    font-size: 7.5px;
+  .tv-ad-face {
+    padding: 7px 8px 8px;
+    box-shadow: none !important;
+  }
+
+  .tv-ad-screen {
+    height: 46px;
+  }
+
+  .tv-ad-sheen {
+    display: none;
+  }
+
+  .tv-title {
+    font-size: 11px;
+  }
+
+  .tv-ch,
+  .tv-live,
+  .tv-sub {
+    font-size: 7px;
   }
 
   .hero-center-plaque {

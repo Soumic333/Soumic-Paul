@@ -335,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Delegated hover spark for primary interactive controls
       document.addEventListener('pointerover', (e) => {
-        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
+        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .hero-tv-card, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
         if (!target || (e.relatedTarget && target.contains(e.relatedTarget))) return;
         const rect = target.getBoundingClientRect();
         triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 6);
