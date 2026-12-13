@@ -68,7 +68,7 @@
       <div class="hero-3d-floor-plane" aria-hidden="true"></div>
 
       <!-- LAYER -70px: KINETIC MOVING IDENTITY BANDS BEHIND PORTRAIT -->
-      <div class="hero-kinetic-backdrop" aria-hidden="true">
+      <div class="hero-kinetic-backdrop" id="heroKineticBg" aria-hidden="true">
         <div class="hero-k-track track-name">
           <div class="hero-k-strip">
             <span>SOUMIC KUNDU PAUL</span><i class="hero-k-sep">&diams;</i>
@@ -106,92 +106,102 @@
           <!-- SYMMETRIC LEFT 3D TV-AD FLOATING BOXES -->
           <div class="hero-tv-cluster cluster-left">
             <!-- 1. AI EXPLORER -->
-            <div class="hero-tv-card tv-c1">
-              <div class="tv-ad-depth" aria-hidden="true"></div>
-              <div class="tv-ad-face">
-                <div class="tv-ad-bar">
-                  <span class="tv-ch">CH 01 &bull; AI LAB</span>
-                  <span class="tv-live"><i class="tv-led"></i>LIVE</span>
-                </div>
-                <div class="tv-ad-screen" aria-hidden="true">
-                  <div class="tv-ad-sheen"></div>
-                  <div class="tv-icon-box icon-ai-exp">
-                    <div class="tv-orbit-outer"></div>
-                    <div class="tv-orbit-inner"></div>
-                    <svg viewBox="0 0 48 48" class="tv-svg-glyph">
-                      <polygon points="24,7 28.5,19.5 41,24 28.5,28.5 24,41 19.5,28.5 7,24 19.5,19.5" />
-                      <circle cx="24" cy="24" r="3.5" class="tv-glyph-core" />
-                    </svg>
+            <button type="button" class="hero-tv-card tv-c1 is-channel-active" data-ch="CH 01" data-title="AI EXPLORER" data-target="#projects" aria-label="AI Explorer — Jump to AI Projects">
+              <div class="tv-tilt-wrap">
+                <div class="tv-ad-depth" aria-hidden="true"></div>
+                <div class="tv-ad-face">
+                  <div class="tv-ad-bar">
+                    <span class="tv-ch">CH 01 &bull; AI LAB</span>
+                    <span class="tv-live"><i class="tv-led"></i><span class="tv-live-txt">LIVE</span></span>
+                  </div>
+                  <div class="tv-ad-screen" aria-hidden="true">
+                    <span class="tv-cursor-glint"></span>
+                    <div class="tv-ad-sheen"></div>
+                    <div class="tv-icon-box icon-ai-exp">
+                      <div class="tv-orbit-outer"></div>
+                      <div class="tv-orbit-inner"></div>
+                      <svg viewBox="0 0 48 48" class="tv-svg-glyph">
+                        <polygon points="24,7 28.5,19.5 41,24 28.5,28.5 24,41 19.5,28.5 7,24 19.5,19.5" />
+                        <circle cx="24" cy="24" r="3.5" class="tv-glyph-core" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="tv-ad-lower">
+                    <strong class="tv-title">AI Explorer</strong>
+                    <span class="tv-sub">Generative Workflows &amp; Models</span>
                   </div>
                 </div>
-                <div class="tv-ad-lower">
-                  <strong class="tv-title">AI Explorer</strong>
-                  <span class="tv-sub">Generative Workflows &amp; Models</span>
-                </div>
               </div>
-            </div>
+            </button>
 
             <!-- 2. AI VIDEOMAKER -->
-            <div class="hero-tv-card tv-c2">
-              <div class="tv-ad-depth" aria-hidden="true"></div>
-              <div class="tv-ad-face">
-                <div class="tv-ad-bar">
-                  <span class="tv-ch">CH 02 &bull; FILM</span>
-                  <span class="tv-live"><i class="tv-led is-cyan"></i>ON AIR</span>
-                </div>
-                <div class="tv-ad-screen" aria-hidden="true">
-                  <div class="tv-ad-sheen"></div>
-                  <div class="tv-icon-box icon-ai-vid">
-                    <div class="tv-clap-arm"></div>
-                    <svg viewBox="0 0 48 48" class="tv-svg-glyph">
-                      <rect x="8" y="18" width="32" height="22" rx="3" />
-                      <polygon points="21,24 31,29 21,34" class="tv-glyph-core" />
-                    </svg>
+            <button type="button" class="hero-tv-card tv-c2" data-ch="CH 02" data-title="AI VIDEOMAKER" data-target="#projects" aria-label="AI VideoMaker — Jump to AI Production">
+              <div class="tv-tilt-wrap">
+                <div class="tv-ad-depth" aria-hidden="true"></div>
+                <div class="tv-ad-face">
+                  <div class="tv-ad-bar">
+                    <span class="tv-ch">CH 02 &bull; FILM</span>
+                    <span class="tv-live"><i class="tv-led is-cyan"></i><span class="tv-live-txt">ON AIR</span></span>
+                  </div>
+                  <div class="tv-ad-screen" aria-hidden="true">
+                    <span class="tv-cursor-glint"></span>
+                    <div class="tv-ad-sheen"></div>
+                    <div class="tv-icon-box icon-ai-vid">
+                      <div class="tv-clap-arm"></div>
+                      <svg viewBox="0 0 48 48" class="tv-svg-glyph">
+                        <rect x="8" y="18" width="32" height="22" rx="3" />
+                        <polygon points="21,24 31,29 21,34" class="tv-glyph-core" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="tv-ad-lower">
+                    <strong class="tv-title">AI VideoMaker</strong>
+                    <span class="tv-sub">Commercial Visual Direction</span>
                   </div>
                 </div>
-                <div class="tv-ad-lower">
-                  <strong class="tv-title">AI VideoMaker</strong>
-                  <span class="tv-sub">Commercial Visual Direction</span>
-                </div>
               </div>
-            </div>
+            </button>
 
             <!-- 3. VIDEO EDITOR -->
-            <div class="hero-tv-card tv-c3">
-              <div class="tv-ad-depth" aria-hidden="true"></div>
-              <div class="tv-ad-face">
-                <div class="tv-ad-bar">
-                  <span class="tv-ch">CH 03 &bull; CUT</span>
-                  <span class="tv-live"><i class="tv-led"></i>24 FPS</span>
-                </div>
-                <div class="tv-ad-screen" aria-hidden="true">
-                  <div class="tv-ad-sheen"></div>
-                  <div class="tv-icon-box icon-vid-edit">
-                    <div class="tv-nle-track t1"></div>
-                    <div class="tv-nle-track t2"></div>
-                    <div class="tv-nle-track t3"></div>
-                    <div class="tv-nle-playhead"></div>
+            <button type="button" class="hero-tv-card tv-c3" data-ch="CH 03" data-title="VIDEO EDITOR" data-target="#skills" aria-label="Video Editor — Jump to Creative Skills">
+              <div class="tv-tilt-wrap">
+                <div class="tv-ad-depth" aria-hidden="true"></div>
+                <div class="tv-ad-face">
+                  <div class="tv-ad-bar">
+                    <span class="tv-ch">CH 03 &bull; CUT</span>
+                    <span class="tv-live"><i class="tv-led"></i><span class="tv-live-txt">24 FPS</span></span>
+                  </div>
+                  <div class="tv-ad-screen" aria-hidden="true">
+                    <span class="tv-cursor-glint"></span>
+                    <div class="tv-ad-sheen"></div>
+                    <div class="tv-icon-box icon-vid-edit">
+                      <div class="tv-nle-track t1"></div>
+                      <div class="tv-nle-track t2"></div>
+                      <div class="tv-nle-track t3"></div>
+                      <div class="tv-nle-playhead"></div>
+                    </div>
+                  </div>
+                  <div class="tv-ad-lower">
+                    <strong class="tv-title">Video Editor</strong>
+                    <span class="tv-sub">Rhythm, Motion &amp; Grading</span>
                   </div>
                 </div>
-                <div class="tv-ad-lower">
-                  <strong class="tv-title">Video Editor</strong>
-                  <span class="tv-sub">Rhythm, Motion &amp; Grading</span>
-                </div>
               </div>
-            </div>
+            </button>
           </div>
 
           <!-- CENTERED SYMMETRIC PORTRAIT PODIUM (POPS UP FROM BELOW) -->
-          <div class="hero-center-beacon">
+          <div class="hero-center-beacon" id="heroCenterBeacon" title="Click portrait to cycle showcase focus">
             <!-- ARCHITECTURAL HOLO-ARCH CREST BEHIND PORTRAIT -->
-            <div class="hero-arch-backdrop" aria-hidden="true">
+            <div class="hero-arch-backdrop" id="heroArchBackdrop" aria-hidden="true">
               <div class="hero-arch-pillar left"></div>
               <div class="hero-arch-pillar right"></div>
               <div class="hero-diamond-crest"></div>
+              <div class="hero-crest-reticle"></div>
               <div class="hero-arch-beam"></div>
             </div>
 
-            <div class="hero-portrait-riser">
+            <div class="hero-portrait-riser" id="heroPortraitRiser">
               <div class="hero-portrait-aura" aria-hidden="true"></div>
               <img
                 src="assets/soumic.png"
@@ -203,110 +213,119 @@
             </div>
 
             <!-- ARCHITECTURAL BRUSHED-GOLD STUDIO PLINTH -->
-            <div class="hero-stage-plinth" aria-hidden="true">
+            <div class="hero-stage-plinth" id="heroStagePlinth">
               <div class="plinth-horizon-line"></div>
-              <div class="plinth-deck">
-                <span class="plinth-wing left"></span>
-                <span class="plinth-core">SP // EEE &bull; AI STUDIO</span>
-                <span class="plinth-wing right"></span>
-              </div>
+              <a href="#projects" class="plinth-deck" id="heroPlinthLink" aria-label="Jump to highlighted showcase channel">
+                <span class="plinth-wing left" aria-hidden="true"></span>
+                <span class="plinth-core" id="heroPlinthReadout">CH 01 &bull; AI EXPLORER &rarr;</span>
+                <span class="plinth-wing right" aria-hidden="true"></span>
+              </a>
             </div>
           </div>
 
           <!-- SYMMETRIC RIGHT 3D TV-AD FLOATING BOXES -->
           <div class="hero-tv-cluster cluster-right">
             <!-- 4. GRAPHICS DESIGNER -->
-            <div class="hero-tv-card tv-c4">
-              <div class="tv-ad-depth" aria-hidden="true"></div>
-              <div class="tv-ad-face">
-                <div class="tv-ad-bar">
-                  <span class="tv-ch">CH 04 &bull; ART</span>
-                  <span class="tv-live"><i class="tv-led is-cyan"></i>VECTOR</span>
-                </div>
-                <div class="tv-ad-screen" aria-hidden="true">
-                  <div class="tv-ad-sheen"></div>
-                  <div class="tv-icon-box icon-gfx">
-                    <div class="tv-bezier-frame">
-                      <span class="tv-node n1"></span>
-                      <span class="tv-node n2"></span>
-                      <span class="tv-node n3"></span>
-                      <span class="tv-node n4"></span>
+            <button type="button" class="hero-tv-card tv-c4" data-ch="CH 04" data-title="GRAPHICS DESIGNER" data-target="#skills" aria-label="Graphics Designer — Jump to Design Skills">
+              <div class="tv-tilt-wrap">
+                <div class="tv-ad-depth" aria-hidden="true"></div>
+                <div class="tv-ad-face">
+                  <div class="tv-ad-bar">
+                    <span class="tv-ch">CH 04 &bull; ART</span>
+                    <span class="tv-live"><i class="tv-led is-cyan"></i><span class="tv-live-txt">VECTOR</span></span>
+                  </div>
+                  <div class="tv-ad-screen" aria-hidden="true">
+                    <span class="tv-cursor-glint"></span>
+                    <div class="tv-ad-sheen"></div>
+                    <div class="tv-icon-box icon-gfx">
+                      <div class="tv-bezier-frame">
+                        <span class="tv-node n1"></span>
+                        <span class="tv-node n2"></span>
+                        <span class="tv-node n3"></span>
+                        <span class="tv-node n4"></span>
+                      </div>
+                      <svg viewBox="0 0 48 48" class="tv-svg-glyph">
+                        <path d="M24 9 L34 25 L28 38 L20 38 L14 25 Z" />
+                        <circle cx="24" cy="24" r="3" class="tv-glyph-core" />
+                      </svg>
                     </div>
-                    <svg viewBox="0 0 48 48" class="tv-svg-glyph">
-                      <path d="M24 9 L34 25 L28 38 L20 38 L14 25 Z" />
-                      <circle cx="24" cy="24" r="3" class="tv-glyph-core" />
-                    </svg>
+                  </div>
+                  <div class="tv-ad-lower">
+                    <strong class="tv-title">Graphics Designer</strong>
+                    <span class="tv-sub">Brand Identity &amp; Key Art</span>
                   </div>
                 </div>
-                <div class="tv-ad-lower">
-                  <strong class="tv-title">Graphics Designer</strong>
-                  <span class="tv-sub">Brand Identity &amp; Key Art</span>
-                </div>
               </div>
-            </div>
+            </button>
 
             <!-- 5. BUSINESS ENTHUSIAST -->
-            <div class="hero-tv-card tv-c5">
-              <div class="tv-ad-depth" aria-hidden="true"></div>
-              <div class="tv-ad-face">
-                <div class="tv-ad-bar">
-                  <span class="tv-ch">CH 05 &bull; BIZ</span>
-                  <span class="tv-live"><i class="tv-led"></i>GROWTH</span>
-                </div>
-                <div class="tv-ad-screen" aria-hidden="true">
-                  <div class="tv-ad-sheen"></div>
-                  <div class="tv-icon-box icon-biz">
-                    <div class="tv-chart-bars">
-                      <span class="cb b1"></span>
-                      <span class="cb b2"></span>
-                      <span class="cb b3"></span>
-                      <span class="cb b4"></span>
+            <button type="button" class="hero-tv-card tv-c5" data-ch="CH 05" data-title="BUSINESS ENTHUSIAST" data-target="#bizcomp-slides" aria-label="Business Enthusiast — Jump to Business Competition Decks">
+              <div class="tv-tilt-wrap">
+                <div class="tv-ad-depth" aria-hidden="true"></div>
+                <div class="tv-ad-face">
+                  <div class="tv-ad-bar">
+                    <span class="tv-ch">CH 05 &bull; BIZ</span>
+                    <span class="tv-live"><i class="tv-led"></i><span class="tv-live-txt">GROWTH</span></span>
+                  </div>
+                  <div class="tv-ad-screen" aria-hidden="true">
+                    <span class="tv-cursor-glint"></span>
+                    <div class="tv-ad-sheen"></div>
+                    <div class="tv-icon-box icon-biz">
+                      <div class="tv-chart-bars">
+                        <span class="cb b1"></span>
+                        <span class="cb b2"></span>
+                        <span class="cb b3"></span>
+                        <span class="cb b4"></span>
+                      </div>
+                      <svg viewBox="0 0 48 48" class="tv-svg-glyph tv-chart-trend">
+                        <polyline points="8,34 19,24 27,27 39,12" />
+                        <polyline points="31,12 39,12 39,20" />
+                      </svg>
                     </div>
-                    <svg viewBox="0 0 48 48" class="tv-svg-glyph tv-chart-trend">
-                      <polyline points="8,34 19,24 27,27 39,12" />
-                      <polyline points="31,12 39,12 39,20" />
-                    </svg>
+                  </div>
+                  <div class="tv-ad-lower">
+                    <strong class="tv-title">Business Enthusiast</strong>
+                    <span class="tv-sub">Case Strategy &amp; Ventures</span>
                   </div>
                 </div>
-                <div class="tv-ad-lower">
-                  <strong class="tv-title">Business Enthusiast</strong>
-                  <span class="tv-sub">Case Strategy &amp; Ventures</span>
-                </div>
               </div>
-            </div>
+            </button>
 
             <!-- 6. VLSI ENTHUSIAST -->
-            <div class="hero-tv-card tv-c6">
-              <div class="tv-ad-depth" aria-hidden="true"></div>
-              <div class="tv-ad-face">
-                <div class="tv-ad-bar">
-                  <span class="tv-ch">CH 06 &bull; CHIP</span>
-                  <span class="tv-live"><i class="tv-led is-cyan"></i>SILICON</span>
-                </div>
-                <div class="tv-ad-screen" aria-hidden="true">
-                  <div class="tv-ad-sheen"></div>
-                  <div class="tv-icon-box icon-vlsi">
-                    <div class="tv-chip-pulse"></div>
-                    <svg viewBox="0 0 48 48" class="tv-svg-glyph">
-                      <rect x="14" y="14" width="20" height="20" rx="2" />
-                      <rect x="19" y="19" width="10" height="10" class="tv-glyph-core" />
-                      <line x1="20" y1="7" x2="20" y2="14" />
-                      <line x1="28" y1="7" x2="28" y2="14" />
-                      <line x1="20" y1="34" x2="20" y2="41" />
-                      <line x1="28" y1="34" x2="28" y2="41" />
-                      <line x1="7" y1="20" x2="14" y2="20" />
-                      <line x1="7" y1="28" x2="14" y2="28" />
-                      <line x1="34" y1="20" x2="41" y2="20" />
-                      <line x1="34" y1="28" x2="41" y2="28" />
-                    </svg>
+            <button type="button" class="hero-tv-card tv-c6" data-ch="CH 06" data-title="VLSI ENTHUSIAST" data-target="#engineering" aria-label="VLSI Enthusiast — Jump to 3D Engineering Lab">
+              <div class="tv-tilt-wrap">
+                <div class="tv-ad-depth" aria-hidden="true"></div>
+                <div class="tv-ad-face">
+                  <div class="tv-ad-bar">
+                    <span class="tv-ch">CH 06 &bull; CHIP</span>
+                    <span class="tv-live"><i class="tv-led is-cyan"></i><span class="tv-live-txt">SILICON</span></span>
+                  </div>
+                  <div class="tv-ad-screen" aria-hidden="true">
+                    <span class="tv-cursor-glint"></span>
+                    <div class="tv-ad-sheen"></div>
+                    <div class="tv-icon-box icon-vlsi">
+                      <div class="tv-chip-pulse"></div>
+                      <svg viewBox="0 0 48 48" class="tv-svg-glyph">
+                        <rect x="14" y="14" width="20" height="20" rx="2" />
+                        <rect x="19" y="19" width="10" height="10" class="tv-glyph-core" />
+                        <line x1="20" y1="7" x2="20" y2="14" />
+                        <line x1="28" y1="7" x2="28" y2="14" />
+                        <line x1="20" y1="34" x2="20" y2="41" />
+                        <line x1="28" y1="34" x2="28" y2="41" />
+                        <line x1="7" y1="20" x2="14" y2="20" />
+                        <line x1="7" y1="28" x2="14" y2="28" />
+                        <line x1="34" y1="20" x2="41" y2="20" />
+                        <line x1="34" y1="28" x2="41" y2="28" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="tv-ad-lower">
+                    <strong class="tv-title">VLSI Enthusiast</strong>
+                    <span class="tv-sub">RTL Logic &amp; IC Architecture</span>
                   </div>
                 </div>
-                <div class="tv-ad-lower">
-                  <strong class="tv-title">VLSI Enthusiast</strong>
-                  <span class="tv-sub">RTL Logic &amp; IC Architecture</span>
-                </div>
               </div>
-            </div>
+            </button>
           </div>
         </div>
       </div>

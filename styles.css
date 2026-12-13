@@ -645,6 +645,23 @@ body.shelby-archive {
   transform-style: preserve-3d;
   will-change: transform;
   cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+
+.tv-tilt-wrap {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
 .tv-ad-depth {
@@ -661,15 +678,55 @@ body.shelby-archive {
   position: relative;
   padding: 7px 10px 8px;
   background: linear-gradient(160deg, rgba(24, 19, 12, 0.96) 0%, rgba(10, 9, 7, 0.98) 100%);
-  border: 1.5px solid rgba(212, 175, 55, 0.62);
+  border: 1.5px solid rgba(212, 175, 55, 0.56);
   border-radius: 8px;
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.78);
   transform-style: preserve-3d;
-  transition: border-color 0.25s ease;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
-.hero-tv-card:hover .tv-ad-face {
+.hero-tv-card.is-channel-active .tv-ad-face,
+.hero-tv-card:hover .tv-ad-face,
+.hero-tv-card:focus-visible .tv-ad-face {
   border-color: #FFD700;
+  background: linear-gradient(160deg, rgba(38, 29, 16, 0.98) 0%, rgba(14, 12, 9, 0.99) 100%);
+  box-shadow: 0 18px 36px rgba(212, 175, 55, 0.24), 0 10px 24px rgba(0, 0, 0, 0.85);
+}
+
+.hero-tv-card.is-channel-active .tv-tilt-wrap {
+  transform: translate3d(0, -2px, 24px) scale(1.03);
+}
+
+.hero-tv-card.is-channel-active .tv-live {
+  color: #6FE8FF;
+}
+
+.hero-tv-card:hover .tv-ad-bar::after {
+  content: 'OPEN ↗';
+  font-family: var(--font-mono);
+  font-size: 7px;
+  font-weight: 700;
+  color: #FFE49E;
+  letter-spacing: 0.1em;
+}
+
+.tv-cursor-glint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 228, 158, 0.34) 0%, rgba(111, 232, 255, 0.14) 38%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.2s ease;
+}
+
+.hero-tv-card:hover .tv-cursor-glint {
+  opacity: 0.95;
 }
 
 /* Asymmetric-offset mirror wave positions in 3D space */
@@ -1015,6 +1072,7 @@ body.shelby-archive {
   justify-content: flex-end;
   min-height: 330px;
   transform-style: preserve-3d;
+  cursor: pointer;
 }
 
 /* ARCHITECTURAL HOLO-ARCH CREST & DIAMOND AUREOLE BEHIND PORTRAIT */
@@ -1026,6 +1084,7 @@ body.shelby-archive {
   height: 295px;
   margin-left: -124px;
   transform: translate3d(0, 0, -24px);
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -1059,10 +1118,11 @@ body.shelby-archive {
   width: 176px;
   height: 176px;
   margin: -96px 0 0 -88px;
-  border: 1.5px solid rgba(212, 175, 55, 0.46);
+  border: 1.5px solid rgba(212, 175, 55, 0.5);
   background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), rgba(111, 232, 255, 0.04));
   will-change: transform;
   animation: heroCrestBreath 6.5s ease-in-out infinite;
+  transition: border-color 0.25s ease;
 }
 
 .hero-diamond-crest::after {
@@ -1070,6 +1130,38 @@ body.shelby-archive {
   position: absolute;
   inset: 14px;
   border: 1px dashed rgba(111, 232, 255, 0.34);
+}
+
+.hero-crest-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 214px;
+  height: 214px;
+  margin: -115px 0 0 -107px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  transform: rotate(22.5deg);
+  will-change: transform, opacity;
+  animation: heroReticlePulse 8s ease-in-out infinite alternate;
+}
+
+@keyframes heroReticlePulse {
+  0% { transform: rotate(22.5deg) scale(0.96); opacity: 0.45; }
+  100% { transform: rotate(67.5deg) scale(1.04); opacity: 0.85; }
+}
+
+.hero-center-beacon:hover .hero-diamond-crest {
+  border-color: rgba(255, 228, 158, 0.85);
+}
+
+.hero-center-beacon.is-crest-pulse .hero-diamond-crest {
+  animation: heroCrestFlare 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes heroCrestFlare {
+  0% { transform: rotate(45deg) scale(1); border-color: #FFD700; }
+  45% { transform: rotate(90deg) scale(1.16); border-color: #6FE8FF; }
+  100% { transform: rotate(45deg) scale(1); border-color: rgba(212, 175, 55, 0.5); }
 }
 
 @keyframes heroCrestBreath {
@@ -1139,10 +1231,9 @@ body.shelby-archive {
 .hero-stage-plinth {
   position: relative;
   z-index: 5;
-  width: min(318px, 86vw);
+  width: min(334px, 88vw);
   margin-top: -4px;
   transform: translate3d(0, 0, 58px);
-  pointer-events: none;
 }
 
 .plinth-horizon-line {
@@ -1150,12 +1241,17 @@ body.shelby-archive {
   height: 2px;
   background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.75) 14%, #FFE49E 50%, rgba(212, 175, 55, 0.75) 86%, transparent 100%);
   box-shadow: 0 0 14px rgba(255, 215, 0, 0.45);
+  transition: transform 0.3s ease;
+}
+
+.hero-stage-plinth.is-plinth-pulse .plinth-horizon-line {
+  transform: scaleX(1.1);
 }
 
 .plinth-deck {
-  width: 86%;
+  width: 92%;
   margin: 0 auto;
-  padding: 5px 14px;
+  padding: 6px 14px;
   background: linear-gradient(180deg, rgba(24, 19, 12, 0.96) 0%, rgba(10, 9, 7, 0.98) 100%);
   border: 1px solid rgba(212, 175, 55, 0.48);
   border-top: none;
@@ -1165,6 +1261,15 @@ body.shelby-archive {
   justify-content: space-between;
   gap: 8px;
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.75);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.22s ease, transform 0.22s ease, background 0.22s ease;
+}
+
+.plinth-deck:hover {
+  border-color: #FFD700;
+  background: linear-gradient(180deg, rgba(38, 29, 16, 0.98) 0%, rgba(14, 12, 8, 0.99) 100%);
+  transform: translateY(-1px);
 }
 
 .plinth-wing {
@@ -5294,6 +5399,12 @@ body.shelby-archive {
     margin: -70px 0 0 -66px;
   }
 
+  .hero-crest-reticle {
+    width: 160px;
+    height: 160px;
+    margin: -84px 0 0 -80px;
+  }
+
   .hero-portrait-riser {
     width: min(210px, 58vw);
   }
@@ -5329,6 +5440,19 @@ body.shelby-archive {
     width: 100%;
     transform: none !important;
     animation: none !important;
+  }
+
+  .tv-tilt-wrap {
+    transform: none !important;
+  }
+
+  .tv-cursor-glint {
+    display: none;
+  }
+
+  .hero-tv-card.is-channel-active .tv-ad-face {
+    border-color: #FFD700;
+    box-shadow: none !important;
   }
 
   .tv-ad-depth {

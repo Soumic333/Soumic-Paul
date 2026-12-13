@@ -82,11 +82,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
-     4B. SYMMETRIC 3D HOLO-BLUEPRINT PARALLAX (180Hz LOCKED)
+     4B. SYMMETRIC 3D HOLO-BLUEPRINT INTERACTIVE STAGE (180Hz LOCKED)
      ========================================================= */
   const heroStage = document.getElementById('heroAiEeeStage');
   const heroRig = document.getElementById('hero3dRig');
   const heroSection = document.getElementById('home');
+  const heroArchBackdrop = document.getElementById('heroArchBackdrop');
+  const heroKineticBg = document.getElementById('heroKineticBg');
+  const heroCenterBeacon = document.getElementById('heroCenterBeacon');
+  const heroStagePlinth = document.getElementById('heroStagePlinth');
+  const heroPlinthLink = document.getElementById('heroPlinthLink');
+  const heroPlinthReadout = document.getElementById('heroPlinthReadout');
+  const tvCards = heroRig ? Array.from(heroRig.querySelectorAll('.hero-tv-card')) : [];
+
   if (heroStage && heroRig) {
     let heroVisible = true;
     let heroPointer = false;
@@ -97,6 +105,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let heroRaf = null;
     let lastHeroTs = 0;
     let prevHeroTransform = '';
+    let prevArchTransform = '';
+    let prevKineticTransform = '';
+    let activeChannelIdx = 0;
+    let pauseScanUntil = 0;
 
     let hHoverPending = false;
     let hMouseX = 0;
@@ -114,14 +126,150 @@ document.addEventListener('DOMContentLoaded', () => {
         const rect = parallaxHost.getBoundingClientRect();
         const nx = ((hMouseX - rect.left) / (rect.width || 1) - 0.5) * 2;
         const ny = ((hMouseY - rect.top) / (rect.height || 1) - 0.5) * 2;
-        hTargetY = nx * 8.5;
-        hTargetX = -ny * 6.0;
+        hTargetY = nx * 9.5;
+        hTargetX = -ny * 6.5;
       });
     }, { passive: true });
 
     parallaxHost.addEventListener('mouseleave', () => {
       heroPointer = false;
     });
+
+    let plinthTimer = null;
+    const pulsePlinth = () => {
+      if (!heroStagePlinth) return;
+      heroStagePlinth.classList.remove('is-plinth-pulse');
+      void heroStagePlinth.offsetWidth;
+      heroStagePlinth.classList.add('is-plinth-pulse');
+      clearTimeout(plinthTimer);
+      plinthTimer = setTimeout(() => {
+        heroStagePlinth.classList.remove('is-plinth-pulse');
+      }, 360);
+    };
+
+    const setActiveChannel = (idx, pauseMs = 0) => {
+      if (!tvCards.length) return;
+      activeChannelIdx = ((idx % tvCards.length) + tvCards.length) % tvCards.length;
+      if (pauseMs > 0) pauseScanUntil = Date.now() + pauseMs;
+      tvCards.forEach((card, i) => {
+        card.classList.toggle('is-channel-active', i === activeChannelIdx);
+      });
+      const current = tvCards[activeChannelIdx];
+      const ch = current.dataset.ch || 'CH 01';
+      const title = current.dataset.title || 'AI EXPLORER';
+      const target = current.dataset.target || '#projects';
+      if (heroPlinthReadout) heroPlinthReadout.textContent = `${ch} \u2022 ${title} \u2192`;
+      if (heroPlinthLink) heroPlinthLink.setAttribute('href', target);
+    };
+
+    const scrollToHeroTarget = (targetId) => {
+      const targetEl = targetId ? document.querySelector(targetId) : null;
+      if (!targetEl) return;
+      const topPos = targetEl.getBoundingClientRect().top + window.pageYOffset - NAV_OFFSET;
+      window.scrollTo({ top: topPos, behavior: 'smooth' });
+      if (history.pushState) history.pushState(null, '', targetId);
+    };
+
+    // Interactive per-card 3D tilt, specular glint, spotlight sync & section jump
+    tvCards.forEach((card, idx) => {
+      const tiltWrap = card.querySelector('.tv-tilt-wrap');
+      const glint = card.querySelector('.tv-cursor-glint');
+      let cardPending = false;
+      let cx = 0;
+      let cy = 0;
+
+      card.addEventListener('pointerenter', () => {
+        setActiveChannel(idx, 5000);
+        pulsePlinth();
+      });
+
+      card.addEventListener('focus', () => {
+        setActiveChannel(idx, 5000);
+      });
+
+      card.addEventListener('mousemove', (e) => {
+        if (!isFinePointer || window.innerWidth <= 900 || prefersReduced || !tiltWrap) return;
+        cx = e.clientX;
+        cy = e.clientY;
+        if (cardPending) return;
+        cardPending = true;
+        requestAnimationFrame(() => {
+          cardPending = false;
+          const rect = card.getBoundingClientRect();
+          const lx = (cx - rect.left) / (rect.width || 1);
+          const ly = (cy - rect.top) / (rect.height || 1);
+          const rotY = (lx - 0.5) * 20;
+          const rotX = -(ly - 0.5) * 16;
+          tiltWrap.style.transform = `translate3d(0, -4px, 38px) scale(1.06) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
+          if (glint) {
+            glint.style.transform = `translate3d(${(lx * 185).toFixed(1)}px, ${(ly * 50).toFixed(1)}px, 0)`;
+          }
+        });
+      }, { passive: true });
+
+      card.addEventListener('mouseleave', () => {
+        if (tiltWrap) tiltWrap.style.transform = '';
+        pauseScanUntil = Date.now() + 2500;
+      });
+
+      card.addEventListener('click', () => {
+        setActiveChannel(idx, 6000);
+        pulsePlinth();
+        scrollToHeroTarget(card.dataset.target);
+      });
+    });
+
+    // Portrait crest interactive cycle burst
+    if (heroCenterBeacon) {
+      let crestTimer = null;
+      heroCenterBeacon.addEventListener('click', (e) => {
+        if (e.target.closest && e.target.closest('#heroPlinthLink')) return;
+        heroCenterBeacon.classList.remove('is-crest-pulse');
+        void heroCenterBeacon.offsetWidth;
+        heroCenterBeacon.classList.add('is-crest-pulse');
+        clearTimeout(crestTimer);
+        crestTimer = setTimeout(() => {
+          heroCenterBeacon.classList.remove('is-crest-pulse');
+        }, 600);
+        pulsePlinth();
+        setActiveChannel(activeChannelIdx + 1, 4500);
+      });
+    }
+
+    // Subtle magnetic lift on Hero action buttons
+    if (isFinePointer && !prefersReduced) {
+      const heroActionBtns = heroSection ? heroSection.querySelectorAll('.hero-ai-actions a') : [];
+      heroActionBtns.forEach((btn) => {
+        let btnPending = false;
+        let bx = 0;
+        let by = 0;
+        btn.addEventListener('mousemove', (e) => {
+          if (window.innerWidth <= 900) return;
+          bx = e.clientX;
+          by = e.clientY;
+          if (btnPending) return;
+          btnPending = true;
+          requestAnimationFrame(() => {
+            btnPending = false;
+            const r = btn.getBoundingClientRect();
+            const dx = ((bx - r.left) / (r.width || 1) - 0.5) * 9;
+            const dy = ((by - r.top) / (r.height || 1) - 0.5) * 6;
+            btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${(dy - 2).toFixed(1)}px, 0)`;
+          });
+        }, { passive: true });
+        btn.addEventListener('mouseleave', () => {
+          btn.style.transform = '';
+        });
+      });
+    }
+
+    // Broadcast channel auto-scanner (pauses when off-screen or user interacts)
+    if (tvCards.length > 1 && !prefersReduced) {
+      setInterval(() => {
+        if (!heroVisible || document.hidden || Date.now() < pauseScanUntil) return;
+        setActiveChannel(activeChannelIdx + 1, 0);
+      }, 2800);
+    }
 
     const renderHero3D = (ts = 0) => {
       if (!heroVisible || document.hidden || prefersReduced) {
@@ -142,14 +290,41 @@ document.addEventListener('DOMContentLoaded', () => {
         const lerp = 1 - Math.pow(1 - 0.085, dt60);
         hCurX += (hTargetX - hCurX) * lerp;
         hCurY += (hTargetY - hCurY) * lerp;
+
         const nextT = `rotateX(${hCurX.toFixed(2)}deg) rotateY(${hCurY.toFixed(2)}deg)`;
         if (nextT !== prevHeroTransform) {
           heroRig.style.transform = nextT;
           prevHeroTransform = nextT;
         }
-      } else if (prevHeroTransform !== '') {
-        heroRig.style.transform = '';
-        prevHeroTransform = '';
+
+        if (heroArchBackdrop) {
+          const archT = `translate3d(${(-hCurY * 1.1).toFixed(2)}px, ${(hCurX * 0.85).toFixed(2)}px, -24px)`;
+          if (archT !== prevArchTransform) {
+            heroArchBackdrop.style.transform = archT;
+            prevArchTransform = archT;
+          }
+        }
+
+        if (heroKineticBg) {
+          const kinT = `translate3d(${(-hCurY * 1.8).toFixed(2)}px, ${(hCurX * 1.2).toFixed(2)}px, 0)`;
+          if (kinT !== prevKineticTransform) {
+            heroKineticBg.style.transform = kinT;
+            prevKineticTransform = kinT;
+          }
+        }
+      } else {
+        if (prevHeroTransform !== '') {
+          heroRig.style.transform = '';
+          prevHeroTransform = '';
+        }
+        if (heroArchBackdrop && prevArchTransform !== '') {
+          heroArchBackdrop.style.transform = '';
+          prevArchTransform = '';
+        }
+        if (heroKineticBg && prevKineticTransform !== '') {
+          heroKineticBg.style.transform = '';
+          prevKineticTransform = '';
+        }
       }
 
       heroRaf = requestAnimationFrame(renderHero3D);
