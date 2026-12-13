@@ -2141,6 +2141,17 @@ body.shelby-archive {
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+#hudTimecode {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  width: 72px;
+  height: 13px;
+  line-height: 13px;
+  text-align: center;
+  overflow: hidden;
+  contain: strict;
+}
+
 .hud-rec-dot {
   width: 6px;
   height: 6px;
@@ -2912,12 +2923,9 @@ body.shelby-archive {
   right: -5%;
   width: 80%;
   height: 85%;
-  background: linear-gradient(220deg, rgba(212, 163, 89, 0.14) 0%, rgba(184, 138, 74, 0.05) 40%, transparent 72%);
-  clip-path: polygon(100% 0%, 0% 100%, 75% 100%, 100% 40%);
+  background: radial-gradient(ellipse at 92% 8%, rgba(212, 163, 89, 0.14) 0%, rgba(184, 138, 74, 0.04) 42%, transparent 72%);
   pointer-events: none;
   z-index: 1;
-  animation: projectorBeamBreathe 6s infinite alternate ease-in-out;
-  transform-origin: top right;
 }
 
 @keyframes projectorBeamBreathe {
@@ -2939,8 +2947,8 @@ body.shelby-archive {
   position: absolute;
   background: rgba(232, 217, 186, 0.7);
   border-radius: 50%;
-  box-shadow: 0 0 6px rgba(184, 138, 74, 0.9);
   pointer-events: none;
+  will-change: transform, opacity;
   animation: floatDustMote 12s infinite linear;
 }
 
@@ -3939,53 +3947,28 @@ body.shelby-archive {
   -webkit-user-select: none;
 }
 
-/* INFINITE 3D HORIZON WIREFRAME GRIDS (GPU COMPOSITED FLOOR & CEILING) */
+/* STATIC PERSPECTIVE HORIZON ACCENT GRIDS (Zero mask-image / 1037ms layerize choke) */
 .void-horizon-grid {
-  position: absolute;
-  left: -40%;
-  width: 180%;
-  height: 260px;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-  --grid-step: 46px;
-}
-
-.void-horizon-grid::before {
-  content: '';
   position: absolute;
   left: 0;
   right: 0;
-  top: -54px;
-  bottom: 0;
+  height: 110px;
+  pointer-events: none;
+  z-index: 1;
   background-image:
-    linear-gradient(to right, rgba(212, 175, 55, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(212, 175, 55, 0.14) 1px, transparent 1px);
+    linear-gradient(to right, rgba(212, 175, 55, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.08) 1px, transparent 1px);
   background-size: 46px 46px;
-  animation: voidGridWarp 5.5s linear infinite;
-  will-change: transform;
 }
 
 .void-horizon-grid.grid-floor {
-  bottom: -60px;
-  transform-origin: bottom center;
-  transform: rotateX(75deg);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 92%);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, transparent 92%);
+  bottom: 0;
+  opacity: 0.38;
 }
 
 .void-horizon-grid.grid-ceiling {
-  top: -60px;
-  transform-origin: top center;
-  transform: rotateX(-75deg);
-  opacity: 0.55;
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 10%, transparent 92%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 10%, transparent 92%);
-}
-
-@keyframes voidGridWarp {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, var(--grid-step, 46px), 0); }
+  top: 0;
+  opacity: 0.25;
 }
 
 /* INTERLOCKING 3D GYROSCOPE PORTAL RINGS + SINGULARITY CORE */
@@ -4068,42 +4051,10 @@ body.shelby-archive {
   }
 }
 
-/* EXPANDING DIMENSIONAL SHOCKWAVE PULSES FROM SINGULARITY */
-.void-pulse-wave {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 215, 0, 0.45);
-  transform: translate(-50%, -50%) scale(0.8);
-  animation: voidShockwave 5.4s cubic-bezier(0.16, 0.85, 0.35, 1) infinite;
-  pointer-events: none;
-}
-
-.void-pulse-wave.wave-2 {
-  animation-delay: 2.7s;
-}
-
-@keyframes voidShockwave {
-  0% {
-    transform: translate(-50%, -50%) scale(0.75);
-    opacity: 0.78;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(4.6);
-    opacity: 0;
-  }
-}
-
-/* FLOATING GEOMETRIC CRYSTALS & QUANTUM DUST */
+/* EXPANDING DIMENSIONAL SHOCKWAVE PULSES DISABLED FOR 180HZ GPU STABILITY */
+.void-pulse-wave,
 .void-debris-field {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 3;
-  overflow: hidden;
+  display: none;
 }
 
 .void-debris-shard {
@@ -4235,7 +4186,6 @@ body.shelby-archive {
   background: transparent;
   border: none;
   cursor: pointer;
-  transform-style: preserve-3d;
   transition: none;
   will-change: transform, opacity;
 }
@@ -4243,49 +4193,13 @@ body.shelby-archive {
 .orb-levitate-inner {
   position: relative;
   overflow: hidden;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 215, 0, 0.025) 0px,
-      rgba(255, 215, 0, 0.025) 1px,
-      transparent 1px,
-      transparent 5px
-    ),
-    linear-gradient(145deg, #18130D 0%, #0A0907 100%);
+  contain: layout style;
+  background: linear-gradient(145deg, #18130D 0%, #0A0907 100%);
   border: 1px solid rgba(212, 175, 55, 0.42);
   border-radius: 6px;
   padding: 20px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85), inset 0 0 18px rgba(212, 175, 55, 0.08);
-  animation: orbAntiGravity 5.2s ease-in-out infinite;
-  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.orb-levitate-inner::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 60%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #FFD700, transparent);
-  animation: orbEdgeTrace 3.8s linear infinite;
-  will-change: transform;
-  pointer-events: none;
-}
-
-@keyframes orbEdgeTrace {
-  0% { transform: translate3d(-100%, 0, 0); }
-  100% { transform: translate3d(266%, 0, 0); }
-}
-
-.surreal-orb-card:nth-child(2n) .orb-levitate-inner {
-  animation-delay: -1.4s;
-  animation-duration: 5.8s;
-}
-
-.surreal-orb-card:nth-child(3n) .orb-levitate-inner {
-  animation-delay: -2.8s;
-  animation-duration: 6.3s;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.72);
+  transition: border-color 0.3s ease;
 }
 
 @keyframes orbAntiGravity {
@@ -4299,8 +4213,7 @@ body.shelby-archive {
 
 .surreal-orb-card.is-orb-focus .orb-levitate-inner {
   border-color: #FFD700;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.95), 0 0 32px rgba(212, 175, 55, 0.32), inset 0 0 24px rgba(212, 175, 55, 0.14);
-  transform: scale(1.06);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.85);
 }
 
 .clip-pin {
@@ -5503,6 +5416,13 @@ body.shelby-archive {
   padding: 10px 6px;
   width: 100%;
   box-sizing: border-box;
+  contain: layout style;
+}
+
+.laurel-stat-card .stat-num {
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  min-width: 2.5ch;
 }
 
 .laurel-stat-card:hover {
@@ -5729,17 +5649,18 @@ body.shelby-archive {
   height: 180px;
   pointer-events: none;
   z-index: 1;
+  will-change: transform;
+  animation: tapeWaveSway 10s infinite alternate ease-in-out;
 }
 
 .tape-wave-svg {
   width: 100%;
   height: 100%;
-  animation: tapeWaveSway 10s infinite alternate ease-in-out;
 }
 
 @keyframes tapeWaveSway {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(10px); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, 10px, 0); }
 }
 
 /* LEFT: VINTAGE GOLDEN 35MM MOVIE CAMERA ON TRIPOD (ANIMATED) */
@@ -5758,14 +5679,29 @@ body.shelby-archive {
   height: 100%;
 }
 
-.camera-reel {
-  transform-origin: 75px 40px;
-  animation: cameraReelRotate 8s linear infinite;
+.camera-reel-wrap {
+  position: absolute;
+  top: 4.286%;
+  width: 28%;
+  height: 20%;
+  pointer-events: none;
+  transform-origin: center center;
   will-change: transform;
+  animation: cameraReelRotate 8s linear infinite;
 }
 
-.camera-reel.reel-right {
-  transform-origin: 125px 40px;
+.camera-reel-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.camera-reel-wrap.reel-left {
+  left: 23.5%;
+}
+
+.camera-reel-wrap.reel-right {
+  left: 48.5%;
   animation-duration: 7s;
 }
 
@@ -5775,7 +5711,14 @@ body.shelby-archive {
 }
 
 .camera-tally-light {
-  fill: #FF0000;
+  position: absolute;
+  left: 34.25%;
+  top: 24.82%;
+  width: 3.5%;
+  height: 2.5%;
+  border-radius: 50%;
+  background: #FF0000;
+  will-change: opacity;
   animation: tallyBlink 1.2s infinite;
 }
 
@@ -5812,16 +5755,33 @@ body.shelby-archive {
   height: 100%;
 }
 
-.spinning-reel.reel-upper {
-  transform-origin: 85px 85px;
-  animation: reelSpinUpper 9s linear infinite;
+.spinning-reel-wrap {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: center center;
   will-change: transform;
 }
 
-.spinning-reel.reel-lower {
-  transform-origin: 145px 190px;
+.spinning-reel-wrap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.spinning-reel-wrap.reel-upper {
+  left: 6.364%;
+  top: 5%;
+  width: 64.545%;
+  height: 50.714%;
+  animation: reelSpinUpper 9s linear infinite;
+}
+
+.spinning-reel-wrap.reel-lower {
+  left: 40%;
+  top: 47.5%;
+  width: 51.818%;
+  height: 40.714%;
   animation: reelSpinLower 7s linear infinite reverse;
-  will-change: transform;
 }
 
 @keyframes reelSpinUpper {
@@ -8213,6 +8173,7 @@ body.shelby-archive {
   position: relative;
   width: 100%;
   height: 360px;
+  perspective: 1350px;
   will-change: transform;
 }
 
@@ -8223,20 +8184,21 @@ body.shelby-archive {
   width: 340px;
   margin-left: -170px;
   margin-top: -128px;
-  background: linear-gradient(160deg, rgba(24, 19, 13, 0.98) 0%, rgba(11, 9, 7, 0.99) 100%);
+  contain: layout style;
+  background: linear-gradient(160deg, #18130D 0%, #0B0907 100%);
   border: 1px solid rgba(212, 175, 55, 0.36);
   border-radius: 5px;
   padding: 10px;
-  box-shadow: 0 22px 45px rgba(0, 0, 0, 0.85), 0 0 24px rgba(212, 175, 55, 0.12);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.72);
   cursor: pointer;
-  will-change: transform;
-  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+  will-change: transform, opacity;
+  transition: border-color 0.22s ease;
   overflow: hidden;
 }
 
 .bizcomp-deck-card.is-front {
   border-color: rgba(255, 224, 130, 0.88);
-  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.92), 0 0 38px rgba(212, 175, 55, 0.28);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.85);
 }
 
 .bizcomp-deck-card::after {
@@ -8750,45 +8712,25 @@ body.shelby-archive {
 
 .eng-horizon-grid {
   position: absolute;
-  left: -35%;
-  width: 170%;
-  height: 220px;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-  --grid-step: 44px;
-}
-
-.eng-horizon-grid::before {
-  content: '';
-  position: absolute;
   left: 0;
   right: 0;
-  top: -54px;
-  bottom: 0;
+  height: 110px;
+  pointer-events: none;
+  z-index: 1;
   background-image:
-    linear-gradient(to right, rgba(212, 175, 55, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(212, 175, 55, 0.14) 1px, transparent 1px);
+    linear-gradient(to right, rgba(212, 175, 55, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.08) 1px, transparent 1px);
   background-size: 44px 44px;
-  animation: voidGridWarp 5.5s linear infinite;
-  will-change: transform;
 }
 
 .eng-horizon-grid.grid-floor {
-  bottom: -55px;
-  transform-origin: bottom center;
-  transform: rotateX(75deg);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.92) 8%, transparent 90%);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.92) 8%, transparent 90%);
+  bottom: 0;
+  opacity: 0.36;
 }
 
 .eng-horizon-grid.grid-ceiling {
-  top: -55px;
-  transform-origin: top center;
-  transform: rotateX(-75deg);
-  opacity: 0.45;
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 8%, transparent 90%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 8%, transparent 90%);
+  top: 0;
+  opacity: 0.24;
 }
 
 .eng-gyro-halo {
@@ -9453,43 +9395,23 @@ body.shelby-archive {
 
 .cs3d-infinite-grid {
   position: absolute;
-  left: -40%;
-  width: 180%;
-  height: 360px;
-  overflow: hidden;
-  --grid-step: 52px;
-}
-
-.cs3d-infinite-grid::before {
-  content: '';
-  position: absolute;
   left: 0;
   right: 0;
-  top: -58px;
-  bottom: 0;
+  height: 140px;
   background-image:
-    linear-gradient(to right, rgba(212, 175, 55, 0.13) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(212, 175, 55, 0.13) 1px, transparent 1px);
+    linear-gradient(to right, rgba(212, 175, 55, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 55, 0.08) 1px, transparent 1px);
   background-size: 52px 52px;
-  animation: voidGridWarp 5.5s linear infinite;
-  will-change: transform;
 }
 
 .cs3d-infinite-grid.grid-floor {
-  bottom: -80px;
-  transform-origin: bottom center;
-  transform: rotateX(76deg);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 12%, transparent 90%);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.85) 12%, transparent 90%);
+  bottom: 0;
+  opacity: 0.34;
 }
 
 .cs3d-infinite-grid.grid-ceiling {
-  top: -80px;
-  transform-origin: top center;
-  transform: rotateX(-76deg);
-  opacity: 0.4;
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 12%, transparent 90%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 12%, transparent 90%);
+  top: 0;
+  opacity: 0.22;
 }
 
 .cs3d-ambient-core {

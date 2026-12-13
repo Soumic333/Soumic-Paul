@@ -351,6 +351,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastMemoTs = 0;
     let lastMemoOscTs = 0;
 
+    let prevMemoT1 = '';
+    let prevMemoT2 = '';
     const renderMemo3D = (timeMs) => {
       if (!isMemoVisible || document.hidden) {
         memoRafId = null;
@@ -372,8 +374,10 @@ document.addEventListener('DOMContentLoaded', () => {
         curRotX += (targetRotX - curRotX) * lerp;
         curRotY += (targetRotY - curRotY) * lerp;
 
-        stereoPhotoCard.style.transform = `rotateX(${curRotX.toFixed(2)}deg) rotateY(${(curRotY + 3).toFixed(2)}deg)`;
-        memoConsoleShell.style.transform = `rotateX(${(curRotX * 0.55).toFixed(2)}deg) rotateY(${(curRotY * 0.45 - 2).toFixed(2)}deg)`;
+        const t1 = `rotateX(${curRotX.toFixed(2)}deg) rotateY(${(curRotY + 3).toFixed(2)}deg)`;
+        const t2 = `rotateX(${(curRotX * 0.55).toFixed(2)}deg) rotateY(${(curRotY * 0.45 - 2).toFixed(2)}deg)`;
+        if (t1 !== prevMemoT1) { stereoPhotoCard.style.transform = t1; prevMemoT1 = t1; }
+        if (t2 !== prevMemoT2) { memoConsoleShell.style.transform = t2; prevMemoT2 = t2; }
       }
 
       phase += 0.065 * dt60;
@@ -461,24 +465,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const computeMobileOrbitRadius = () => Math.max(114, Math.min(182, window.innerWidth * 0.34));
     let dragAxis = null;
-    let isMobileOrbit = window.innerWidth <= 900;
+    const mobileOrbitMq = window.matchMedia('(max-width: 900px)');
+    let isMobileOrbit = mobileOrbitMq.matches;
     let orbitRadiusCached = isMobileOrbit ? computeMobileOrbitRadius() : 415;
+    const syncMobileOrbitMetrics = () => {
+      isMobileOrbit = window.innerWidth <= 900;
+      orbitRadiusCached = isMobileOrbit ? computeMobileOrbitRadius() : 415;
+    };
+    if (mobileOrbitMq.addEventListener) {
+      mobileOrbitMq.addEventListener('change', () => {
+        syncMobileOrbitMetrics();
+        renderSurrealOrbit(performance.now());
+      });
+    }
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => {
+        syncMobileOrbitMetrics();
+        renderSurrealOrbit(performance.now());
+      }).observe(surrealStage);
+    }
     let orbitResizeTimer = null;
     window.addEventListener('resize', () => {
       clearTimeout(orbitResizeTimer);
       orbitResizeTimer = setTimeout(() => {
-        isMobileOrbit = window.innerWidth <= 900;
-        orbitRadiusCached = isMobileOrbit ? computeMobileOrbitRadius() : 415;
-      }, 150);
+        syncMobileOrbitMetrics();
+        renderSurrealOrbit(performance.now());
+      }, 60);
     }, { passive: true });
 
     const renderSurrealOrbit = (nowTime = 0) => {
       const radius = orbitRadiusCached;
       const totalPitch = orbitPitch + passivePitchTilt;
-      surrealRing.style.transform = `rotateX(${totalPitch.toFixed(2)}deg)`;
-
-      if (voidGyroAssembly) {
-        voidGyroAssembly.style.transform = `translate(-50%, -50%) rotateX(${(totalPitch * 1.4).toFixed(2)}deg) rotateY(${(orbitYaw * 0.25).toFixed(2)}deg)`;
+      const ringT = `rotateX(${totalPitch.toFixed(2)}deg)`;
+      if (surrealRing._prevT !== ringT) {
+        surrealRing.style.transform = ringT;
+        surrealRing._prevT = ringT;
       }
 
       const arcAmp = isMobileOrbit ? 7 : 18;
@@ -505,21 +526,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let cardOpacity;
         if (isMobileOrbit) {
-          // Hide rear-hemisphere cards cleanly on narrow screens to prevent backdrop ghosting/dissolve
           cardOpacity = frontness <= -0.18
             ? 0
             : (frontness >= 0.45 ? 1 : Math.min(1, 0.45 + (frontness + 0.18) * 0.87));
-          card.style.pointerEvents = frontness <= -0.18 ? 'none' : '';
+          const pe = frontness <= -0.18 ? 'none' : '';
+          if (card._prevPe !== pe) { card.style.pointerEvents = pe; card._prevPe = pe; }
           const depthScale = 0.84 + Math.max(0, (frontness + 1) * 0.5) * 0.16;
           card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg) scale3d(${depthScale.toFixed(3)}, ${depthScale.toFixed(3)}, 1)`;
         } else {
           cardOpacity = Math.max(0.24, Math.min(1, (frontness + 1.15) / 1.82));
-          card.style.pointerEvents = '';
+          if (card._prevPe !== '') { card.style.pointerEvents = ''; card._prevPe = ''; }
           card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
         }
 
-        card.style.opacity = cardOpacity.toFixed(2);
-        card.style.zIndex = String(Math.round((frontness + 1) * 50));
+        const opStr = cardOpacity.toFixed(2);
+        if (card._prevOp !== opStr) {
+          card.style.opacity = opStr;
+          card._prevOp = opStr;
+        }
+        const zStr = String(Math.round((frontness + 1) * 50));
+        if (card._prevZ !== zStr) {
+          card.style.zIndex = zStr;
+          card._prevZ = zStr;
+        }
       });
 
       if (closestIdx !== prevClosestIdx) {
@@ -845,13 +874,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let isLeadershipVisible = false;
 
   if (leadershipSection && timecodeEl) {
-    const leadershipObserver = new IntersectionObserver((entries) => {
-      isLeadershipVisible = entries[0].isIntersecting;
-    }, { threshold: 0.05 });
-    leadershipObserver.observe(leadershipSection);
-
-    setInterval(() => {
-      if (!isLeadershipVisible || document.hidden) return;
+    let timecodeTimer = null;
+    const tickTimecode = () => {
+      if (document.hidden) return;
       timecodeFrames++;
       if (timecodeFrames >= 24) {
         timecodeFrames = 0;
@@ -867,7 +892,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const pad = (n) => String(n).padStart(2, '0');
       timecodeEl.textContent = `${pad(timecodeHours)}:${pad(timecodeMinutes)}:${pad(timecodeSeconds)}:${pad(timecodeFrames)}`;
-    }, 1000 / 24);
+    };
+    const syncTimecodeTimer = () => {
+      if (isLeadershipVisible && !document.hidden) {
+        if (!timecodeTimer) timecodeTimer = setInterval(tickTimecode, 1000 / 24);
+      } else if (timecodeTimer) {
+        clearInterval(timecodeTimer);
+        timecodeTimer = null;
+      }
+    };
+    const leadershipObserver = new IntersectionObserver((entries) => {
+      isLeadershipVisible = entries[0].isIntersecting;
+      syncTimecodeTimer();
+    }, { threshold: 0.05 });
+    leadershipObserver.observe(leadershipSection);
+    document.addEventListener('visibilitychange', syncTimecodeTimer);
   }
 
   function triggerClapperSnap() {
@@ -1985,8 +2024,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const elapsed = timestamp - cycleStartTime;
       const progress = Math.min(100, (elapsed / AUTOPLAY_CYCLE_MS) * 100);
 
-      if (countdownBar) {
-        countdownBar.style.transform = `scaleX(${(progress / 100).toFixed(4)})`;
+      if (countdownBar && (!runCertificateAutoplay._lastBarTs || timestamp - runCertificateAutoplay._lastBarTs >= 45)) {
+        runCertificateAutoplay._lastBarTs = timestamp;
+        countdownBar.style.transform = `scaleX(${(progress / 100).toFixed(3)})`;
       }
 
       if (elapsed >= AUTOPLAY_CYCLE_MS && !isTransitioning) {
@@ -2942,10 +2982,22 @@ document.addEventListener('keydown', event => {
       const depthAlpha = 0.34 + ((cosT + 1) * 0.5) * 0.66;
 
       const card = cardElements[i];
-      card.style.transform = `perspective(1350px) translate3d(${x.toFixed(1)}px, ${yArc.toFixed(1)}px, 0px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-      card.style.opacity = depthAlpha.toFixed(2);
-      card.style.pointerEvents = cosT > -0.25 ? 'auto' : 'none';
-      card.style.zIndex = String(Math.round((cosT + 1) * 100) + 10);
+      card.style.transform = `translate3d(${x.toFixed(1)}px, ${yArc.toFixed(1)}px, 0px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+      const opStr = depthAlpha.toFixed(2);
+      if (card._prevOp !== opStr) {
+        card.style.opacity = opStr;
+        card._prevOp = opStr;
+      }
+      const peStr = cosT > -0.25 ? 'auto' : 'none';
+      if (card._prevPe !== peStr) {
+        card.style.pointerEvents = peStr;
+        card._prevPe = peStr;
+      }
+      const zStr = String(Math.round((cosT + 1) * 100) + 10);
+      if (card._prevZ !== zStr) {
+        card.style.zIndex = zStr;
+        card._prevZ = zStr;
+      }
 
       if (cosT > bestDepth) {
         bestDepth = cosT;

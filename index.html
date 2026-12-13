@@ -7,6 +7,7 @@
   <meta name="description"
     content="Soumic Kundu Paul — Cinematic Portfolio. Electrical & Electronic Engineering undergraduate, AI filmmaker, and creative technologist." />
   <title>Soumic Paul — Cinematic Portfolio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2311110F'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='18' fill='%23D4AF37'%3ES%3C/text%3E%3C/svg%3E" />
   
   <!-- GOOGLE FONTS: Unified Cinema-Editorial System — Space Grotesk (Display & Labels), Manrope (Body, UI & Buttons), Cormorant Garamond (Restrained Italic Serif Accent) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -100,7 +101,7 @@
             </svg>
           </div>
 
-          <!-- LEFT: VINTAGE GOLDEN 35MM MOVIE CAMERA ON TRIPOD (ANIMATED) -->
+          <!-- LEFT: VINTAGE GOLDEN 35MM MOVIE CAMERA ON TRIPOD (GPU-COMPOSITED REELS) -->
           <div class="hero-moving-camera" aria-label="35mm Cinema Camera">
             <svg class="camera-prop-svg" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -121,31 +122,33 @@
               <!-- Camera Body -->
               <rect x="65" y="60" width="75" height="55" rx="5" fill="url(#cameraGoldGrad)" stroke="#FFE885" stroke-width="1.5" />
               <rect x="72" y="68" width="40" height="25" rx="3" fill="#1C160F" />
-              <!-- Rotating Film Mag Reel 1 -->
-              <g class="camera-reel reel-left">
-                <circle cx="75" cy="40" r="26" fill="url(#cameraGoldGrad)" stroke="#FFE885" stroke-width="1.5" />
-                <circle cx="75" cy="40" r="16" fill="#1A140D" />
-                <circle cx="75" cy="40" r="5" fill="url(#cameraGoldGrad)" />
-                <line x1="75" y1="24" x2="75" y2="56" stroke="url(#cameraGoldGrad)" stroke-width="2" />
-                <line x1="59" y1="40" x2="91" y2="40" stroke="url(#cameraGoldGrad)" stroke-width="2" />
-              </g>
-              <!-- Rotating Film Mag Reel 2 -->
-              <g class="camera-reel reel-right">
-                <circle cx="125" cy="40" r="26" fill="url(#cameraGoldGrad)" stroke="#FFE885" stroke-width="1.5" />
-                <circle cx="125" cy="40" r="16" fill="#1A140D" />
-                <circle cx="125" cy="40" r="5" fill="url(#cameraGoldGrad)" />
-                <line x1="125" y1="24" x2="125" y2="56" stroke="url(#cameraGoldGrad)" stroke-width="2" />
-                <line x1="109" y1="40" x2="141" y2="40" stroke="url(#cameraGoldGrad)" stroke-width="2" />
-              </g>
               <!-- Big Cine Anamorphic Lens -->
               <polygon points="140,75 185,62 185,102 140,88" fill="url(#cameraGoldGrad)" />
               <ellipse cx="185" cy="82" rx="5" ry="20" fill="#FFE885" />
               <ellipse cx="185" cy="82" rx="3" ry="16" fill="#0C1D36" />
-              <!-- Blinking Red Tally Light -->
-              <circle cx="72" cy="73" r="3.5" class="camera-tally-light" />
               <!-- Matte Box & Sunshade -->
               <polygon points="185,62 196,56 196,108 185,102" fill="url(#cameraGoldGrad)" />
             </svg>
+            <!-- Standalone composited HTML/SVG reels (zero Blink SVG re-layout) -->
+            <div class="camera-reel-wrap reel-left" aria-hidden="true">
+              <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="28" cy="28" r="26" fill="url(#cameraGoldGrad)" stroke="#FFE885" stroke-width="1.5" />
+                <circle cx="28" cy="28" r="16" fill="#1A140D" />
+                <circle cx="28" cy="28" r="5" fill="url(#cameraGoldGrad)" />
+                <line x1="28" y1="12" x2="28" y2="44" stroke="url(#cameraGoldGrad)" stroke-width="2" />
+                <line x1="12" y1="28" x2="44" y2="28" stroke="url(#cameraGoldGrad)" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="camera-reel-wrap reel-right" aria-hidden="true">
+              <svg viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="28" cy="28" r="26" fill="url(#cameraGoldGrad)" stroke="#FFE885" stroke-width="1.5" />
+                <circle cx="28" cy="28" r="16" fill="#1A140D" />
+                <circle cx="28" cy="28" r="5" fill="url(#cameraGoldGrad)" />
+                <line x1="28" y1="12" x2="28" y2="44" stroke="url(#cameraGoldGrad)" stroke-width="2" />
+                <line x1="12" y1="28" x2="44" y2="28" stroke="url(#cameraGoldGrad)" stroke-width="2" />
+              </svg>
+            </div>
+            <span class="camera-tally-light" aria-hidden="true"></span>
             <div class="camera-light-beam" aria-hidden="true"></div>
           </div>
 
@@ -160,7 +163,7 @@
             </div>
           </div>
 
-          <!-- RIGHT: DUAL GOLDEN MOVIE REELS (SPINNING CONTINUOUSLY) -->
+          <!-- RIGHT: DUAL GOLDEN MOVIE REELS (GPU-COMPOSITED SPINNING LAYERS) -->
           <div class="hero-moving-reels" aria-label="Spinning 35mm Film Reels">
             <svg class="reels-prop-svg" viewBox="0 0 220 280" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
@@ -174,32 +177,33 @@
               <!-- Winding Film Strip Connection between reels -->
               <path d="M 85 85 Q 140 135 150 185" stroke="#120F0B" stroke-width="12" />
               <path d="M 85 85 Q 140 135 150 185" stroke="#D4AF37" stroke-width="2" stroke-dasharray="6 4" />
-              <!-- Top Golden Reel (Spinning Clockwise) -->
-              <g class="spinning-reel reel-upper">
-                <circle cx="85" cy="85" r="68" fill="url(#reelsGoldGrad)" stroke="#FFE885" stroke-width="3" />
-                <circle cx="85" cy="85" r="48" fill="#161109" />
-                <!-- 5 Reel Spokes Holes -->
-                <circle cx="85" cy="55" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="113" cy="76" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="102" cy="110" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="68" cy="110" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="57" cy="76" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
-                <circle cx="85" cy="85" r="15" fill="url(#reelsGoldGrad)" />
-                <circle cx="85" cy="85" r="6" fill="#161109" />
-              </g>
-              <!-- Lower Golden Reel (Spinning Counter-Clockwise) -->
-              <g class="spinning-reel reel-lower">
-                <circle cx="145" cy="190" r="54" fill="url(#reelsGoldGrad)" stroke="#FFE885" stroke-width="2.5" />
-                <circle cx="145" cy="190" r="38" fill="#161109" />
-                <circle cx="145" cy="166" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="168" cy="182" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="158" cy="210" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="132" cy="210" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="122" cy="182" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
-                <circle cx="145" cy="190" r="12" fill="url(#reelsGoldGrad)" />
-                <circle cx="145" cy="190" r="5" fill="#161109" />
-              </g>
             </svg>
+            <div class="spinning-reel-wrap reel-upper" aria-hidden="true">
+              <svg viewBox="0 0 142 142" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="71" cy="71" r="68" fill="url(#reelsGoldGrad)" stroke="#FFE885" stroke-width="3" />
+                <circle cx="71" cy="71" r="48" fill="#161109" />
+                <circle cx="71" cy="41" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
+                <circle cx="99" cy="62" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
+                <circle cx="88" cy="96" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
+                <circle cx="54" cy="96" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
+                <circle cx="43" cy="62" r="14" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="2" />
+                <circle cx="71" cy="71" r="15" fill="url(#reelsGoldGrad)" />
+                <circle cx="71" cy="71" r="6" fill="#161109" />
+              </svg>
+            </div>
+            <div class="spinning-reel-wrap reel-lower" aria-hidden="true">
+              <svg viewBox="0 0 114 114" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="57" cy="57" r="54" fill="url(#reelsGoldGrad)" stroke="#FFE885" stroke-width="2.5" />
+                <circle cx="57" cy="57" r="38" fill="#161109" />
+                <circle cx="57" cy="33" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
+                <circle cx="80" cy="49" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
+                <circle cx="70" cy="77" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
+                <circle cx="44" cy="77" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
+                <circle cx="34" cy="49" r="11" fill="#0A0806" stroke="url(#reelsGoldGrad)" stroke-width="1.8" />
+                <circle cx="57" cy="57" r="12" fill="url(#reelsGoldGrad)" />
+                <circle cx="57" cy="57" r="5" fill="#161109" />
+              </svg>
+            </div>
             <span class="star-glint glint-reel-1">✦</span>
             <span class="star-glint glint-reel-2">✦</span>
           </div>
