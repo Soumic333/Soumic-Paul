@@ -81,12 +81,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // The orbit and the fixed links share one selection, including during a drag.
+  // The orbit and the six interest buttons share one local selection.
   const hero = document.querySelector('.hero-chapter');
   if (hero) {
+    // Stagger the two lines in reading order. Keep the surname in one piece.
+    if (!prefersReduced) {
+      let order = 0;
+      for (const word of hero.querySelectorAll('#hero-name > span')) {
+        const letters = [...word.textContent].map(char => {
+          const letter = document.createElement('span');
+          letter.className = 'name-letter';
+          letter.style.setProperty('--order', order++);
+          letter.textContent = char;
+          return letter;
+        });
+        word.replaceChildren(...letters);
+      }
+    }
+
     const stage = hero.querySelector('.orbit-stage');
     const plane = stage.querySelector('.orbit-disciplines');
-    const channels = [...hero.querySelectorAll('.hero-channels a')];
+    const channels = [...hero.querySelectorAll('.hero-channels button')];
     const tokens = channels.map(channel => {
       const token = document.createElement('div');
       token.className = 'orbit-token';
@@ -94,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
       plane.append(token);
       return token;
     });
-    const readout = hero.querySelector('.hero-tuner a');
+    const readout = hero.querySelector('.hero-tuner span');
     const [previous, next] = hero.querySelectorAll('.hero-tuner button');
     const motion = hero.querySelector('.orbit-motion');
     const step = Math.PI * 2 / channels.length;
@@ -108,47 +123,18 @@ document.addEventListener('DOMContentLoaded', () => {
     let frame = 0;
     let resumeAt = performance.now() + 1100;
 
-    // Size the stars to the full hero so they stay round in portrait and landscape.
-    const stars = hero.querySelector('.orbit-stars');
-    function paintStars() {
-      const width = stars.clientWidth;
-      const height = stars.clientHeight;
-      const scale = Math.min(devicePixelRatio, 2);
-      stars.width = width * scale;
-      stars.height = height * scale;
-      const sky = stars.getContext('2d');
-      sky.scale(scale, scale);
-      const count = width * height / 1100;
-      for (let i = 0; i < count; i++) {
-        const x = Math.random() * width;
-        const y = Math.random() * height;
-        const radius = Math.random() ** 5 * 1.05 + .35;
-        sky.fillStyle = i % 4 ? '#ffdea0' : '#a3f7ff';
-        sky.globalAlpha = Math.random() * .65 + .15;
-        if (x < width * .52 && y < height * .75) sky.globalAlpha *= .47;
-        sky.beginPath();
-        sky.arc(x, y, radius, 0, Math.PI * 2);
-        sky.fill();
-        if (i % 38 === 0) {
-          sky.fillRect(x - 4, y, 8, .6);
-          sky.fillRect(x, y - 4, .6, 8);
-        }
-      }
-    }
-    new ResizeObserver(paintStars).observe(stars);
-
     function select(index, announce = true) {
       const nextIndex = (index % channels.length + channels.length) % channels.length;
       if (current === nextIndex) return;
       current = nextIndex;
       channels.forEach((channel, i) => {
         channel.classList.toggle('is-tuned', current === i);
+        channel.setAttribute('aria-pressed', String(current === i));
         tokens[i].classList.toggle('is-tuned', current === i);
       });
       const selected = channels[current];
       readout.setAttribute('aria-live', announce ? 'polite' : 'off');
       readout.textContent = `0${current + 1} / ${selected.textContent.trim()}`;
-      readout.href = selected.getAttribute('href');
     }
 
     function renderOrbit() {
@@ -223,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.pointerType === 'mouse' && current !== index) tune(index);
       });
       channel.addEventListener('focus', () => tune(index));
+      channel.addEventListener('click', () => tune(index));
     });
     previous.addEventListener('click', () => tune(current - 1));
     next.addEventListener('click', () => tune(current + 1));
@@ -239,6 +226,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !visible && !paused) {
+          for (const effect of hero.querySelector('#hero-name').getAnimations({ subtree: true })) {
+            if (effect.playState === 'finished') effect.play();
+          }
+        }
         visible = entry.isIntersecting;
         startOrbit();
       });
@@ -248,6 +240,104 @@ document.addEventListener('DOMContentLoaded', () => {
     select(0, false);
     renderOrbit();
     syncMotion();
+  }
+
+  // One fixed backdrop for the portfolio and the circuit case study.
+  const space = document.querySelector('.portfolio-space');
+  if (space) {
+    const [far, near] = space.querySelectorAll('canvas');
+    const sky = far.getContext('2d');
+    const field = near.getContext('2d');
+    let width, height, stars;
+    let pointerX = 0, pointerY = 0, cameraX = 0, cameraY = 0;
+    let lastTime = 0;
+    let frame;
+    let lastScroll = -1;
+
+    function resizeSpace() {
+      width = space.clientWidth;
+      height = space.clientHeight;
+      const scale = Math.min(devicePixelRatio, 1.5);
+      far.width = width * scale;
+      far.height = height * scale;
+      sky.setTransform(scale, 0, 0, scale, 0, 0);
+      near.width = width;
+      near.height = height;
+      // Distant stars are painted once per resize.
+      for (let i = 0; i < width * height / 1020; i++) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const radius = Math.random() ** 5 * 1.1 + .35;
+        sky.fillStyle = i % 4 ? '#ffdea0' : '#a3f7ff';
+        sky.globalAlpha = Math.random() * .53 + .13;
+        sky.beginPath();
+        sky.arc(x, y, radius, 0, Math.PI * 2);
+        sky.fill();
+        if (i % 38 === 0) {
+          sky.fillRect(x - 4, y, 8, .6);
+          sky.fillRect(x, y - 4, .6, 8);
+        }
+      }
+      stars = Array.from({ length: width < 800 ? 68 : 160 }, () => ({
+        x: Math.random() - .5,
+        y: Math.random() - .5,
+        z: Math.random() + .15
+      }));
+      drawSpace(0);
+      positionPlanets();
+    }
+
+    function drawSpace(dt) {
+      cameraX += (pointerX - cameraX) * .08;
+      cameraY += (pointerY - cameraY) * .08;
+      field.clearRect(0, 0, width, height);
+      const scroll = prefersReduced ? 0 : window.scrollY;
+      stars.forEach((star, i) => {
+        // Perspective division moves nearby stars faster than distant ones.
+        star.z -= dt * .000024;
+        if (star.z < .15) star.z += 1;
+        const depth = 1 / star.z;
+        const x = width / 2 + (width * star.x + cameraX) * depth;
+        const y = height / 2 + (height * star.y + cameraY - scroll * .023) * depth;
+        field.globalAlpha = Math.min(.8, depth * .28);
+        field.fillStyle = i % 3 ? '#ffda8b' : '#8bf1ff';
+        field.beginPath();
+        field.arc(x, (y % height + height) % height, Math.min(2.1, depth * .67), 0, 2 * Math.PI);
+        field.fill();
+      });
+    }
+
+    function positionPlanets() {
+      lastScroll = window.scrollY;
+      const shift = prefersReduced ? 0 : Math.sin(lastScroll / 930) * 9;
+      space.style.setProperty('--planet-drift', shift + 'vh');
+      space.classList.toggle('show-planets', !hero || window.scrollY > hero.offsetHeight * .45);
+    }
+
+    function animateSpace(now) {
+      if (stars && now - lastTime >= 32) {
+        if (lastScroll !== window.scrollY) positionPlanets();
+        drawSpace(Math.min(now - lastTime, 64));
+        lastTime = now;
+      }
+      frame = requestAnimationFrame(animateSpace);
+    }
+
+    function syncSpace() {
+      cancelAnimationFrame(frame);
+      const paused = hero ? hero.classList.contains('is-paused') : prefersReduced;
+      if (!paused && !document.hidden) frame = requestAnimationFrame(animateSpace);
+    }
+
+    new ResizeObserver(resizeSpace).observe(space);
+    window.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || !width || !height) return;
+      pointerX = (event.clientX / width - .5) * 25;
+      pointerY = (event.clientY / height - .5) * 18;
+    }, { passive: true });
+    document.addEventListener('visibilitychange', syncSpace);
+    if (hero) hero.querySelector('.orbit-motion').addEventListener('click', syncSpace);
+    syncSpace();
   }
 
   /* =========================================================
@@ -412,7 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Delegated hover spark for primary interactive controls
       document.addEventListener('pointerover', (e) => {
-        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .hero-channels a, .hero-tuner button, .social-3d-card, .mailbox-door, .mailbox-send-btn, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
+        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .hero-channels button, .hero-tuner button, .social-3d-card, .mailbox-door, .mailbox-send-btn, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
         if (!target || (e.relatedTarget && target.contains(e.relatedTarget))) return;
         const rect = target.getBoundingClientRect();
         triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 6);
@@ -2331,132 +2421,6 @@ document.addEventListener('DOMContentLoaded', () => {
   displayCertificate(0, false, true);
 
   /* =========================================================
-     13. HIGH-PERFORMANCE AMBIENT SMOKE CANVAS
-     Pre-rendered radial sprite, pauses on hidden tab
-     ========================================================= */
-  const smokeCanvas = document.getElementById('ambient-smoke');
-  if (smokeCanvas && window.innerWidth > 900 && !prefersReduced) {
-    const ctx = smokeCanvas.getContext('2d');
-    const SMOKE_SCALE = 0.25;
-    let sWidth = (smokeCanvas.width = Math.max(240, Math.floor(window.innerWidth * SMOKE_SCALE)));
-    let sHeight = (smokeCanvas.height = Math.max(160, Math.floor(window.innerHeight * SMOKE_SCALE)));
-
-    let smokeResizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(smokeResizeTimer);
-      smokeResizeTimer = setTimeout(() => {
-        sWidth = smokeCanvas.width = Math.max(240, Math.floor(window.innerWidth * SMOKE_SCALE));
-        sHeight = smokeCanvas.height = Math.max(160, Math.floor(window.innerHeight * SMOKE_SCALE));
-      }, 150);
-    }, { passive: true });
-
-    // Pre-render one smoke puff sprite & tiny ember sprite once
-    const puffSprite = document.createElement('canvas');
-    puffSprite.width = 96;
-    puffSprite.height = 96;
-    const pCtx = puffSprite.getContext('2d');
-    const puffGrad = pCtx.createRadialGradient(48, 48, 0, 48, 48, 48);
-    puffGrad.addColorStop(0, 'rgba(184, 138, 74, 1)');
-    puffGrad.addColorStop(0.65, 'rgba(23, 21, 17, 0.3)');
-    puffGrad.addColorStop(1, 'rgba(23, 21, 17, 0)');
-    pCtx.fillStyle = puffGrad;
-    pCtx.fillRect(0, 0, 96, 96);
-
-    const emberSprite = document.createElement('canvas');
-    emberSprite.width = 12;
-    emberSprite.height = 12;
-    const eCtx = emberSprite.getContext('2d');
-    const eGrad = eCtx.createRadialGradient(6, 6, 0.5, 6, 6, 6);
-    eGrad.addColorStop(0, 'rgba(255, 215, 120, 1)');
-    eGrad.addColorStop(0.55, 'rgba(212, 163, 89, 0.45)');
-    eGrad.addColorStop(1, 'rgba(212, 163, 89, 0)');
-    eCtx.fillStyle = eGrad;
-    eCtx.fillRect(0, 0, 12, 12);
-
-    const smokeParticles = [];
-    const maxSmoke = 7;
-    for (let i = 0; i < maxSmoke; i++) {
-      smokeParticles.push({
-        x: Math.random() * sWidth,
-        y: Math.random() * sHeight,
-        radius: Math.random() * 24 + 16,
-        vx: (Math.random() - 0.5) * 0.1,
-        vy: -Math.random() * 0.14 - 0.04,
-        alpha: Math.random() * 0.045 + 0.015
-      });
-    }
-
-    const bgEmbers = Array.from({ length: 10 }, () => ({
-      x: Math.random() * sWidth,
-      y: Math.random() * sHeight,
-      vx: (Math.random() - 0.5) * 0.12,
-      vy: -Math.random() * 0.18 - 0.06,
-      r: Math.random() * 1.4 + 0.8,
-      alpha: Math.random() * 0.45 + 0.25,
-      osc: Math.random() * Math.PI * 2
-    }));
-
-    let smokeRafId = null;
-    let lastSmokeTs = 0;
-
-    function renderSmoke(ts = 0) {
-      if (document.hidden) {
-        smokeRafId = null;
-        lastSmokeTs = 0;
-        return;
-      }
-      const elapsed = lastSmokeTs ? (ts - lastSmokeTs) : 42;
-      if (lastSmokeTs && elapsed < 39) {
-        smokeRafId = requestAnimationFrame(renderSmoke);
-        return;
-      }
-      lastSmokeTs = ts;
-      const dt60 = Math.min(4, elapsed / 16.6667);
-      ctx.clearRect(0, 0, sWidth, sHeight);
-
-      for (let i = 0; i < smokeParticles.length; i++) {
-        const p = smokeParticles[i];
-        p.x += p.vx * dt60;
-        p.y += p.vy * dt60;
-
-        if (p.y < -p.radius * 2) {
-          p.y = sHeight + p.radius;
-          p.x = Math.random() * sWidth;
-        }
-        if (p.x < -p.radius) p.x = sWidth + p.radius;
-        if (p.x > sWidth + p.radius) p.x = -p.radius;
-
-        ctx.globalAlpha = p.alpha;
-        ctx.drawImage(puffSprite, p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2);
-      }
-
-      for (let i = 0; i < bgEmbers.length; i++) {
-        const emb = bgEmbers[i];
-        emb.osc += 0.02 * dt60;
-        emb.x += (emb.vx + Math.sin(emb.osc) * 0.08) * dt60;
-        emb.y += emb.vy * dt60;
-        if (emb.y < -4) { emb.y = sHeight + 4; emb.x = Math.random() * sWidth; }
-        if (emb.x < -4) emb.x = sWidth + 4;
-        if (emb.x > sWidth + 4) emb.x = -4;
-        ctx.globalAlpha = emb.alpha;
-        ctx.drawImage(emberSprite, emb.x - emb.r, emb.y - emb.r, emb.r * 2, emb.r * 2);
-      }
-
-      ctx.globalAlpha = 1;
-      smokeRafId = requestAnimationFrame(renderSmoke);
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !smokeRafId) {
-        lastSmokeTs = 0;
-        smokeRafId = requestAnimationFrame(renderSmoke);
-      }
-    });
-
-    smokeRafId = requestAnimationFrame(renderSmoke);
-  }
-
-  /* =========================================================
      13B. GENERATIVE AI COMMERCIALS — CINEMA PLAYER & NETFLIX RAIL ENGINE
      ========================================================= */
   const cinemaShell = document.getElementById('cinemaPlayerShell');
@@ -3632,114 +3596,6 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------------------------------------------------------
      16B. INNER 3D WORLD (case-study.html & teammates.html)
      --------------------------------------------------------- */
-  const cs3dWorldCanvas = document.getElementById('cs3dWorldCanvas');
-  let cachedWorldWinW = window.innerWidth;
-  if (cs3dWorldCanvas) {
-    const wCtx = cs3dWorldCanvas.getContext('2d');
-    const nodes = Array.from({ length: 60 }, () => ({
-      x: (Math.random() - 0.5) * 2,
-      y: (Math.random() - 0.5) * 2,
-      z: Math.random() * 0.92 + 0.08,
-      size: Math.random() * 2.0 + 0.7,
-      alpha: Math.random() * 0.52 + 0.25
-    }));
-    let ptrX = 0;
-    let ptrY = 0;
-    let scrollBoost = 0;
-    let lastScrollY = window.scrollY;
-    let worldRaf = null;
-    let worldW = window.innerWidth;
-    let worldH = window.innerHeight;
-
-    const resizeWorldCanvas = () => {
-      worldW = window.innerWidth;
-      worldH = window.innerHeight;
-      cachedWorldWinW = worldW;
-      cs3dWorldCanvas.width = Math.max(300, worldW);
-      cs3dWorldCanvas.height = Math.max(300, worldH);
-      if (wCtx) wCtx.setTransform(1, 0, 0, 1, 0, 0);
-    };
-    resizeWorldCanvas();
-    let worldResizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(worldResizeTimer);
-      worldResizeTimer = setTimeout(resizeWorldCanvas, 160);
-    }, { passive: true });
-
-    window.addEventListener('mousemove', (e) => {
-      ptrX = (e.clientX / (worldW || 1) - 0.5) * 2;
-      ptrY = (e.clientY / (worldH || 1) - 0.5) * 2;
-    }, { passive: true });
-
-    window.addEventListener('scroll', () => {
-      if (document.hidden) return;
-      const dy = Math.abs(window.scrollY - lastScrollY);
-      lastScrollY = window.scrollY;
-      scrollBoost = Math.min(0.022, dy * 0.0005);
-    }, { passive: true });
-
-    let lastWorldTs = 0;
-    const renderWorldSpace = (ts = 0) => {
-      if (document.hidden || prefersReduced) {
-        worldRaf = null;
-        lastWorldTs = 0;
-        return;
-      }
-      const elapsed = lastWorldTs ? (ts - lastWorldTs) : 16.667;
-      if (lastWorldTs && elapsed < 15.5) {
-        worldRaf = requestAnimationFrame(renderWorldSpace);
-        return;
-      }
-      lastWorldTs = ts;
-      const dt60 = Math.min(3, elapsed / 16.6667);
-
-      const w = worldW;
-      const h = worldH;
-      wCtx.clearRect(0, 0, w, h);
-
-      const cx = w * 0.5 + ptrX * 38;
-      const cy = h * 0.45 + ptrY * 28;
-      const speed = (0.0026 + scrollBoost) * dt60;
-      scrollBoost *= Math.pow(0.9, dt60);
-
-      for (let i = 0; i < nodes.length; i++) {
-        const s = nodes[i];
-        s.z -= speed;
-        if (s.z <= 0.04) {
-          s.z = 1;
-          s.x = (Math.random() - 0.5) * 2;
-          s.y = (Math.random() - 0.5) * 2;
-        }
-        const px = cx + (s.x / s.z) * (w * 0.42);
-        const py = cy + (s.y / s.z) * (h * 0.42);
-        if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
-        const r = Math.max(0.55, (1.15 - s.z) * s.size * 1.55);
-        const a = Math.min(0.9, (1 - s.z) * s.alpha * 1.3);
-        wCtx.fillStyle = `rgba(229, 192, 108, ${a.toFixed(2)})`;
-        wCtx.beginPath();
-        wCtx.arc(px, py, r, 0, Math.PI * 2);
-        wCtx.fill();
-      }
-      worldRaf = requestAnimationFrame(renderWorldSpace);
-    };
-
-    if (!prefersReduced) {
-      worldRaf = requestAnimationFrame(renderWorldSpace);
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && !worldRaf) {
-          lastWorldTs = 0;
-          worldRaf = requestAnimationFrame(renderWorldSpace);
-        }
-      });
-    }
-  } else {
-    let winResizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(winResizeTimer);
-      winResizeTimer = setTimeout(() => { cachedWorldWinW = window.innerWidth; }, 160);
-    }, { passive: true });
-  }
-
   // Universal 3D Card Pointer Tilt & Dynamic Specular Light Tracking (rAF-batched)
   const tiltNodes = document.querySelectorAll('[data-tilt-3d]');
   if (tiltNodes.length > 0 && !prefersReduced) {
@@ -3750,7 +3606,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let lastClientY = 0;
 
       el.addEventListener('mousemove', (e) => {
-        if (cachedWorldWinW <= 900) return;
+        if (window.innerWidth <= 900) return;
         lastClientX = e.clientX;
         lastClientY = e.clientY;
         if (tiltPending) return;
@@ -3784,7 +3640,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let gx = 0;
     let gy = 0;
     card.addEventListener('mousemove', (e) => {
-      if (cachedWorldWinW <= 900) return;
+      if (window.innerWidth <= 900) return;
       gx = e.clientX;
       gy = e.clientY;
       if (glarePending) return;
@@ -4605,402 +4461,6 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
-
-  /* ---------------------------------------------------------
-     16H. INTERACTIVE 3D DRAGGABLE CINEMA POPCORN BUCKET (GLOBAL)
-     --------------------------------------------------------- */
-  const initCinemaPopcorn3D = () => {
-    let widget = document.getElementById('cinemaPopcornWidget');
-    if (!widget) {
-      widget = document.createElement('div');
-      widget.id = 'cinemaPopcornWidget';
-      widget.className = 'pc3d-widget';
-      widget.setAttribute('aria-label', 'Interactive 3D Cinema Popcorn Bucket');
-      document.body.appendChild(widget);
-    }
-
-    // Keep the floating bucket clear of the hero links and dial.
-    if (homeChapter && 'IntersectionObserver' in window) {
-      const heroObserver = new IntersectionObserver(([entry]) => {
-        widget.style.visibility = entry.isIntersecting ? 'hidden' : '';
-      });
-      heroObserver.observe(homeChapter);
-    }
-
-    const MAX_KERNELS = 100;
-    const STORAGE_KEY = 'sp_cinema_popcorn_v2';
-    const KERNEL_SVG = `<svg viewBox="0 0 28 28" width="100%" height="100%" aria-hidden="true">
-      <path d="M9 12 C5 10, 4 5, 9 4 C11 2, 16 2, 18 5 C23 5, 24 10, 21 13 C24 16, 22 22, 17 22 C14 25, 9 24, 8 20 C4 19, 4 14, 9 12 Z"
-            fill="#FFF7DC" stroke="#B67C1A" stroke-width="1.3"/>
-      <circle cx="11" cy="9" r="3.4" fill="#FFFDF7"/>
-      <circle cx="17" cy="10" r="3.2" fill="#F4C752" opacity="0.88"/>
-      <circle cx="13.5" cy="15.5" r="3.8" fill="#F7D36A" opacity="0.92"/>
-      <circle cx="17.5" cy="17.5" r="2.6" fill="#FFFDF7"/>
-      <path d="M10.5 13.5 Q14 11.5 17 14" stroke="#B97B16" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-    </svg>`;
-
-    // Arranged bottom-to-top so eating removes peak kernels naturally first
-    const KERNEL_LAYOUTS = [
-      { kx: 8, ky: 11, kz: 16, kr: -18 },
-      { kx: 44, ky: 11, kz: 15, kr: 22 },
-      { kx: 26, ky: 12, kz: 8, kr: 8 },
-      { kx: 12, ky: 7, kz: 20, kr: -12 },
-      { kx: 40, ky: 7, kz: 19, kr: 16 },
-      { kx: 26, ky: 8, kz: 22, kr: -6 },
-      { kx: 16, ky: 2, kz: 14, kr: -24 },
-      { kx: 38, ky: 3, kz: 14, kr: 28 },
-      { kx: 26, ky: 1, kz: 18, kr: 10 },
-      { kx: 18, ky: -3, kz: 16, kr: -15 },
-      { kx: 34, ky: -2, kz: 17, kr: 20 },
-      { kx: 26, ky: -6, kz: 20, kr: -4 }
-    ];
-
-    const BITE_WORDS = ['CRUNCH!', 'BUTTERY!', '+1 POP!', 'DELICIOUS!', 'SHOWTIME!', 'YUM!'];
-
-    let remaining = MAX_KERNELS;
-    let savedX = null;
-    let savedY = null;
-
-    try {
-      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (parsed && typeof parsed === 'object') {
-        if (typeof parsed.remaining === 'number' && parsed.remaining >= 0 && parsed.remaining <= MAX_KERNELS) {
-          remaining = parsed.remaining;
-        }
-        if (typeof parsed.x === 'number' && Number.isFinite(parsed.x)) savedX = parsed.x;
-        if (typeof parsed.y === 'number' && Number.isFinite(parsed.y)) savedY = parsed.y;
-      }
-    } catch (_) {
-      // Ignore storage access restrictions
-    }
-
-    widget.innerHTML = `
-      <div class="pc3d-fx-layer" aria-hidden="true"></div>
-      <div class="pc3d-scene" role="button" tabindex="0" title="Click to eat popcorn • Drag anywhere">
-        <div class="pc3d-tub-wrap">
-          <div class="pc3d-pivot">
-            <div class="pc3d-floor-shadow"></div>
-            <div class="pc3d-photo-stack">
-              <div class="pc3d-depth-back">
-                <img src="assets/popcorn-bucket-empty.png" class="pc3d-img" alt="" draggable="false" />
-              </div>
-              <div class="pc3d-layer-empty">
-                <img src="assets/popcorn-bucket-empty.png" class="pc3d-img pc3d-img-main" alt="" draggable="false" />
-              </div>
-              <div class="pc3d-layer-full">
-                <img src="assets/popcorn-bucket-full.png" class="pc3d-img pc3d-img-main" alt="Interactive 3D Cinema Popcorn Bucket" draggable="false" />
-              </div>
-            </div>
-            <div class="pc3d-mound"></div>
-          </div>
-        </div>
-      </div>
-      <div class="pc3d-hud-pill">
-        <span class="pc3d-count-num">100</span>
-        <span class="pc3d-hud-label">EAT • DRAG</span>
-      </div>
-    `;
-
-    const fxLayer = widget.querySelector('.pc3d-fx-layer');
-    const scene = widget.querySelector('.pc3d-scene');
-    const tubWrap = widget.querySelector('.pc3d-tub-wrap');
-    const pivot = widget.querySelector('.pc3d-pivot');
-    const fullLayer = widget.querySelector('.pc3d-layer-full');
-    const mound = widget.querySelector('.pc3d-mound');
-    const hudPill = widget.querySelector('.pc3d-hud-pill');
-    const countNumEl = widget.querySelector('.pc3d-count-num');
-    const hudLabelEl = widget.querySelector('.pc3d-hud-label');
-
-    const initialPeakCount = remaining <= 0 ? 0 : Math.ceil((remaining / MAX_KERNELS) * KERNEL_LAYOUTS.length);
-    const kernelEls = KERNEL_LAYOUTS.map((cfg, idx) => {
-      const k = document.createElement('span');
-      k.className = 'pc3d-kernel';
-      k.style.setProperty('--kx', `${cfg.kx}px`);
-      k.style.setProperty('--ky', `${cfg.ky}px`);
-      k.style.setProperty('--kz', `${cfg.kz}px`);
-      k.style.setProperty('--kr', `${cfg.kr}deg`);
-      k.innerHTML = KERNEL_SVG;
-      if (idx >= initialPeakCount) k.classList.add('is-eaten');
-      mound.appendChild(k);
-      return k;
-    });
-
-    const saveState = () => {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ x: posX, y: posY, remaining }));
-      } catch (_) {
-        // Ignore quota errors
-      }
-    };
-
-    const syncHud = () => {
-      const visiblePeakCount = remaining <= 0 ? 0 : Math.ceil((remaining / MAX_KERNELS) * KERNEL_LAYOUTS.length);
-      kernelEls.forEach((k, idx) => {
-        k.classList.toggle('is-eaten', idx >= visiblePeakCount);
-      });
-      if (fullLayer) {
-        if (remaining <= 0) {
-          fullLayer.classList.add('is-empty-state');
-          fullLayer.style.clipPath = 'inset(35% 0 0 0)';
-        } else {
-          fullLayer.classList.remove('is-empty-state');
-          const topClip = ((MAX_KERNELS - remaining) / MAX_KERNELS) * 33;
-          fullLayer.style.clipPath = `inset(${topClip.toFixed(1)}% 0 0 0)`;
-        }
-      }
-      if (remaining > 0) {
-        hudPill.classList.remove('is-empty');
-        countNumEl.textContent = String(remaining);
-        hudLabelEl.textContent = 'EAT • DRAG';
-      } else {
-        hudPill.classList.add('is-empty');
-        countNumEl.textContent = '0';
-        hudLabelEl.textContent = 'TAP TO REFILL';
-      }
-    };
-
-    let posX = 0;
-    let posY = 0;
-
-    const clampWidgetPos = (rawX, rawY) => {
-      const w = widget.offsetWidth || 112;
-      const h = widget.offsetHeight || 138;
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const pad = vw <= 900 ? 10 : 18;
-      const topPad = 72;
-      return {
-        x: Math.max(pad, Math.min(vw - w - pad, rawX)),
-        y: Math.max(topPad, Math.min(vh - h - pad, rawY))
-      };
-    };
-
-    const applyWidgetPosition = () => {
-      widget.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0)`;
-    };
-
-    const initPlacement = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const w = widget.offsetWidth || 112;
-      const h = widget.offsetHeight || 138;
-      const pad = vw <= 900 ? 14 : 26;
-      const fallbackX = vw - w - pad;
-      const fallbackY = vh - h - pad;
-      const clamped = clampWidgetPos(savedX !== null ? savedX : fallbackX, savedY !== null ? savedY : fallbackY);
-      posX = clamped.x;
-      posY = clamped.y;
-      applyWidgetPosition();
-      widget.classList.add('is-ready');
-    };
-
-    syncHud();
-    requestAnimationFrame(initPlacement);
-
-    let resizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        const clamped = clampWidgetPos(posX, posY);
-        posX = clamped.x;
-        posY = clamped.y;
-        applyWidgetPosition();
-      }, 150);
-    }, { passive: true });
-
-    const spawnFlyKernel = (delayMs = 0) => {
-      if (prefersReduced || !fxLayer) return;
-      const start = () => {
-        if (fxLayer.childElementCount > 18) return;
-        const pop = document.createElement('span');
-        pop.className = 'pc3d-fly-pop';
-        const dx = (Math.random() - 0.5) * 68;
-        const rot = (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 140);
-        pop.style.setProperty('--dx', `${dx.toFixed(0)}px`);
-        pop.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
-        pop.innerHTML = KERNEL_SVG;
-        fxLayer.appendChild(pop);
-        setTimeout(() => pop.remove(), 600);
-      };
-      if (delayMs > 0) setTimeout(start, delayMs);
-      else start();
-    };
-
-    const spawnEatBurst = (labelText) => {
-      if (prefersReduced || !fxLayer) return;
-      spawnFlyKernel(0);
-
-      for (let i = 0; i < 5; i++) {
-        if (fxLayer.childElementCount > 24) break;
-        const crumb = document.createElement('span');
-        crumb.className = 'pc3d-crumb';
-        const angle = (-Math.PI * 0.85) + (i / 4) * (Math.PI * 0.7) + (Math.random() - 0.5) * 0.25;
-        const dist = 24 + Math.random() * 26;
-        crumb.style.setProperty('--cx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
-        crumb.style.setProperty('--cy', `${(Math.sin(angle) * dist - 14).toFixed(1)}px`);
-        fxLayer.appendChild(crumb);
-        setTimeout(() => crumb.remove(), 520);
-      }
-
-      const toast = document.createElement('span');
-      toast.className = 'pc3d-eat-toast';
-      toast.textContent = labelText;
-      fxLayer.appendChild(toast);
-      setTimeout(() => toast.remove(), 700);
-    };
-
-    const triggerBucketHop = (className, durationMs) => {
-      tubWrap.classList.remove('is-eating', 'is-refilling');
-      void tubWrap.offsetWidth;
-      tubWrap.classList.add(className);
-      setTimeout(() => tubWrap.classList.remove(className), durationMs);
-    };
-
-    let wordIdx = 0;
-    const handleConsumeOrRefill = () => {
-      if (remaining > 0) {
-        remaining -= 1;
-        triggerBucketHop('is-eating', 360);
-        const word = remaining === 0 ? 'BUCKET EMPTY!' : BITE_WORDS[wordIdx % BITE_WORDS.length];
-        wordIdx += 1;
-        spawnEatBurst(word);
-      } else {
-        remaining = MAX_KERNELS;
-        kernelEls.forEach((el, idx) => {
-          el.classList.remove('is-eaten', 'is-refill-pop');
-          el.style.animationDelay = `${idx * 22}ms`;
-        });
-        void mound.offsetWidth;
-        kernelEls.forEach((el) => {
-          el.classList.add('is-refill-pop');
-        });
-        triggerBucketHop('is-refilling', 500);
-        if (!prefersReduced) {
-          spawnFlyKernel(0);
-          spawnFlyKernel(70);
-          spawnFlyKernel(140);
-          const toast = document.createElement('span');
-          toast.className = 'pc3d-eat-toast';
-          toast.textContent = 'FRESH POP!';
-          fxLayer.appendChild(toast);
-          setTimeout(() => toast.remove(), 700);
-        }
-      }
-      syncHud();
-      saveState();
-    };
-
-    // Drag anywhere across viewport with reactive 3D tilt physics
-    let isDragging = false;
-    let dragMoved = 0;
-    let pointerStartX = 0;
-    let pointerStartY = 0;
-    let originX = 0;
-    let originY = 0;
-    let lastClientX = 0;
-    let lastClientY = 0;
-    let tiltVX = 0;
-    let tiltVY = 0;
-    let dragRafPending = false;
-    let hoverRafPending = false;
-    let hoverX = 0;
-    let hoverY = 0;
-
-    const flushDragFrame = () => {
-      dragRafPending = false;
-      applyWidgetPosition();
-      if (!prefersReduced && isDragging) {
-        const rotY = Math.max(-32, Math.min(8, -13 + tiltVX * 0.75));
-        const rotX = Math.max(-24, Math.min(8, -9 - tiltVY * 0.55));
-        const rotZ = Math.max(-14, Math.min(14, tiltVX * 0.45));
-        pivot.style.transform = `rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale3d(1.06, 1.06, 1.06)`;
-      }
-    };
-
-    scene.addEventListener('mousemove', (e) => {
-      if (isDragging || prefersReduced || window.innerWidth <= 900) return;
-      hoverX = e.clientX;
-      hoverY = e.clientY;
-      if (hoverRafPending) return;
-      hoverRafPending = true;
-      requestAnimationFrame(() => {
-        hoverRafPending = false;
-        if (isDragging) return;
-        const rect = scene.getBoundingClientRect();
-        const nx = ((hoverX - rect.left) / (rect.width || 1) - 0.5) * 2;
-        const ny = ((hoverY - rect.top) / (rect.height || 1) - 0.5) * 2;
-        pivot.style.transform = `rotateX(${(-9 - ny * 11).toFixed(1)}deg) rotateY(${(-13 + nx * 16).toFixed(1)}deg) scale3d(1.04, 1.04, 1.04)`;
-      });
-    }, { passive: true });
-
-    scene.addEventListener('mouseleave', () => {
-      if (!isDragging) pivot.style.transform = '';
-    });
-
-    widget.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      isDragging = true;
-      dragMoved = 0;
-      pointerStartX = e.clientX;
-      pointerStartY = e.clientY;
-      lastClientX = e.clientX;
-      lastClientY = e.clientY;
-      originX = posX;
-      originY = posY;
-      tiltVX = 0;
-      tiltVY = 0;
-      widget.classList.add('is-dragging');
-      if (widget.setPointerCapture) {
-        try { widget.setPointerCapture(e.pointerId); } catch (_) {}
-      }
-    });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!isDragging) return;
-      const dx = e.clientX - pointerStartX;
-      const dy = e.clientY - pointerStartY;
-      dragMoved = Math.max(dragMoved, Math.hypot(dx, dy));
-
-      if (dragMoved > 5) {
-        const clamped = clampWidgetPos(originX + dx, originY + dy);
-        posX = clamped.x;
-        posY = clamped.y;
-        tiltVX = Math.max(-22, Math.min(22, e.clientX - lastClientX));
-        tiltVY = Math.max(-22, Math.min(22, e.clientY - lastClientY));
-        lastClientX = e.clientX;
-        lastClientY = e.clientY;
-
-        if (!dragRafPending) {
-          dragRafPending = true;
-          requestAnimationFrame(flushDragFrame);
-        }
-      }
-    }, { passive: true });
-
-    const endDrag = () => {
-      if (!isDragging) return;
-      isDragging = false;
-      widget.classList.remove('is-dragging');
-      pivot.style.transform = '';
-      if (dragMoved <= 6) {
-        handleConsumeOrRefill();
-      } else {
-        saveState();
-      }
-    };
-
-    window.addEventListener('pointerup', endDrag);
-    window.addEventListener('pointercancel', endDrag);
-
-    scene.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        handleConsumeOrRefill();
-      }
-    });
-  };
-
-  initCinemaPopcorn3D();
 
   /* =========================================================
      18. CONTACT 3D INTERACTIVE MAILBOX & SOCIAL NODES

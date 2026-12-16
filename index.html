@@ -20,11 +20,11 @@
 <body class="shelby-archive">
   <!-- ATMOSPHERIC BACKGROUND EFFECTS -->
   <div class="film-grain" aria-hidden="true"></div>
-  <canvas id="ambient-smoke" class="ambient-smoke" aria-hidden="true"></canvas>
-  <div class="cinema-vignette" aria-hidden="true"></div>
-  <div class="ambient-glow amber-top-left" aria-hidden="true"></div>
-  <div class="ambient-glow amber-bottom-right" aria-hidden="true"></div>
-  
+  <div class="portfolio-space" aria-hidden="true">
+    <canvas></canvas>
+    <canvas></canvas>
+  </div>
+
   <!-- CINEMATIC FIREWORK PARTICLES & SPARKS CANVAS -->
   <canvas id="cinematicSparksCanvas" class="cinematic-sparks-canvas" aria-hidden="true"></canvas>
 
@@ -63,11 +63,14 @@
 
   <main id="top" class="archive-main">
     <section class="archive-chapter hero-chapter" id="home" aria-labelledby="hero-name">
-      <canvas class="orbit-stars" aria-hidden="true"></canvas>
       <div class="hero-intro">
         <div class="hero-copy">
           <p class="hero-kicker">Electrical engineering <span>×</span> AI film</p>
-          <h1 id="hero-name"><span>Soumic</span><br><span>Kundu</span> <em>Paul</em></h1>
+          <h1 id="hero-name" aria-label="Soumic Kundu Paul">
+            <span>Soumic</span><br><span>Kundu</span> <em>Paul<svg class="hero-signature" viewBox="0 0 200 24" aria-hidden="true">
+              <path pathLength="1" d="M3 17 Q74 -1 186 6 Q202 7 189 10 L122 17"/>
+            </svg></em>
+          </h1>
           <p class="hero-intro-text">I’m an EEE student at AUST. I build circuits, direct AI commercials and design pitch decks.</p>
           <div class="hero-actions">
             <a href="#projects" class="hero-btn-primary">Explore work <span aria-hidden="true">→</span></a>
@@ -81,7 +84,7 @@
             <div class="orbit-sun"></div>
             <div class="orbit-type">
               <div class="orbit-track"><span>Soumic Kundu <b>Paul</b> ✦ </span><span>Soumic Kundu <b>Paul</b> ✦ </span></div>
-              <div class="orbit-track orbit-roles"><span>Electrical engineering &nbsp; / &nbsp; AI filmmaker &nbsp; / &nbsp; Strategy &nbsp; / &nbsp;</span><span>Electrical engineering &nbsp; / &nbsp; AI filmmaker &nbsp; / &nbsp; Strategy &nbsp; / &nbsp;</span></div>
+              <div class="orbit-track orbit-roles"><span>Electrical engineering &nbsp; / &nbsp; AI advertising &nbsp; / &nbsp; Marketing &nbsp; / &nbsp;</span><span>Electrical engineering &nbsp; / &nbsp; AI advertising &nbsp; / &nbsp; Marketing &nbsp; / &nbsp;</span></div>
             </div>
             <div class="orbit-world">
               <div class="orbit-plane orbit-meridian"></div>
@@ -96,57 +99,57 @@
               <path class="play-icon" d="M3 2l11 6-11 6z"/>
             </svg>
           </button>
-          <div class="hero-tuner" role="group" aria-label="Browse disciplines">
-            <button type="button" aria-label="Previous discipline">‹</button>
-            <a href="#projects" aria-live="polite">01 / AI exploration</a>
-            <button type="button" aria-label="Next discipline">›</button>
+          <div class="hero-tuner" role="group" aria-label="Browse interests">
+            <button type="button" aria-label="Previous interest">‹</button>
+            <span aria-live="polite">01 / AI Explorar</span>
+            <button type="button" aria-label="Next interest">›</button>
           </div>
         </div>
       </div>
 
-      <div class="hero-channels" role="group" aria-label="Explore by discipline">
-        <a href="#projects" class="is-tuned">
+      <div class="hero-channels" role="group" aria-label="My interests">
+        <button type="button" class="is-tuned">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M14 3Q15 15 26 16Q15 17 14 29Q13 17 2 16Q13 15 14 3Z"/>
             <path stroke="var(--signal)" d="M25 2v9m-4.5-4.5h9M26 22v6m-3-3h6"/>
           </svg>
-          <span>AI exploration</span>
-        </a>
-        <a href="#aiCommercialsShowcase">
+          <span>AI Explorar</span>
+        </button>
+        <button type="button">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M3 12h26v16H3ZM3 12 2 7l25-5 1 5ZM8 11l3-6m5 4 3-5"/>
             <path stroke="var(--signal)" d="M13 16v8l7-4Z"/>
           </svg>
-          <span>AI filmmaking</span>
-        </a>
-        <a href="#skills">
+          <span>AI Advertising</span>
+        </button>
+        <button type="button">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M3 7h26v4H3ZM9 15h17v4H9ZM4 23h14v4H4Z"/>
             <path stroke="var(--signal)" d="M21 3v27M18 3h6"/>
           </svg>
-          <span>Video editing</span>
-        </a>
-        <a href="#skills">
+          <span>Video Editing</span>
+        </button>
+        <button type="button">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="m16 2 10 17-5 6H11l-5-6ZM16 2v12M10 29h12"/>
             <circle cx="16" cy="17" r="3" stroke="var(--signal)"/>
           </svg>
-          <span>Graphic design</span>
-        </a>
-        <a href="#bizcomp-slides">
+          <span>Graphic Design</span>
+        </button>
+        <button type="button">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M4 28V18h5v10Zm9 0V15h5v13Zm9 0V12h5v16Z"/>
             <path stroke="var(--signal)" d="m3 13 9-6 6 2 10-7m-6 0h6v6"/>
           </svg>
-          <span>Strategy</span>
-        </a>
-        <a href="#engineering">
+          <span>Marketing Enthusiast</span>
+        </button>
+        <button type="button">
           <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M6 6h20v20H6ZM11 2v4m5-4v4m5-4v4M11 26v4m5-4v4m5-4v4M2 11h4m-4 5h4m-4 5h4m20-10h4m-4 5h4m-4 5h4"/>
-            <path stroke="var(--signal)" d="M11 11h10v10H11Z"/>
+            <path d="M5 6h22v16H5zM5 22l-3 4h28l-3-4"/>
+            <path stroke="var(--signal)" d="m12 11-3 3 3 3m8-6 3 3-3 3m-3-7-2 8"/>
           </svg>
-          <span>VLSI &amp; circuits</span>
-        </a>
+          <span>Tech Enthusiast</span>
+        </button>
       </div>
     </section>
 
@@ -1980,7 +1983,6 @@
     </section>
 
     <section class="archive-chapter contact-chapter contact-3d-chapter" id="contact">
-      <div class="contact-grid-bg" aria-hidden="true"></div>
       <div class="chapter-badge">CONTACT // 3D TRANSMISSION VAULT</div>
 
       <div class="contact-dossier-inner">
@@ -2241,10 +2243,6 @@
     </div>
   </div>
 
-  <!-- INTERACTIVE 3D DRAGGABLE CINEMA POPCORN BUCKET -->
-  <div class="pc3d-widget" id="cinemaPopcornWidget" aria-label="Interactive 3D Cinema Popcorn Bucket"></div>
-
-  <!-- SCRIPTS -->
   <script src="script.js" defer></script>
 </body>
 

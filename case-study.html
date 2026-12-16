@@ -13,16 +13,11 @@
 
 <body class="shelby-archive teammates-page cs3d-world-body">
   <div class="film-grain" aria-hidden="true"></div>
-  <canvas id="ambient-smoke" class="ambient-smoke" aria-hidden="true"></canvas>
-  <canvas id="cinematicSparksCanvas" class="cinematic-sparks-canvas" aria-hidden="true"></canvas>
-
-  <!-- FULL-VIEWPORT 3D CIRCUIT SPACE BACKDROP -->
-  <div class="cs3d-universe-backdrop" aria-hidden="true">
-    <canvas id="cs3dWorldCanvas" class="cs3d-world-canvas"></canvas>
-    <div class="cs3d-infinite-grid grid-floor"></div>
-    <div class="cs3d-infinite-grid grid-ceiling"></div>
-    <div class="cs3d-ambient-core"></div>
+  <div class="portfolio-space" aria-hidden="true">
+    <canvas></canvas>
+    <canvas></canvas>
   </div>
+  <canvas id="cinematicSparksCanvas" class="cinematic-sparks-canvas" aria-hidden="true"></canvas>
 
   <!-- FLOATING 3D COMMAND HUD -->
   <header class="cs3d-hud-bar">
@@ -876,9 +871,6 @@
       <img src="" alt="Fullscreen Blueprint or Graphic" id="imageModalImg" class="fullscreen-img" decoding="async" />
     </div>
   </div>
-
-  <!-- INTERACTIVE 3D DRAGGABLE CINEMA POPCORN BUCKET -->
-  <div class="pc3d-widget" id="cinemaPopcornWidget" aria-label="Interactive 3D Cinema Popcorn Bucket"></div>
 
   <script src="script.js" defer></script>
 </body>
