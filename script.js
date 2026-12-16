@@ -81,23 +81,133 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Keep the portrait dial in sync with both direct links and the tuner.
-  const tuner = document.querySelector('.hero-tuner');
-  if (tuner) {
-    const needle = document.querySelector('.hero-needle');
-    const channels = [...document.querySelectorAll('.hero-channels a')];
-    const readout = tuner.querySelector('a');
-    let current = 0;
+  // The orbit and the fixed links share one selection, including during a drag.
+  const hero = document.querySelector('.hero-chapter');
+  if (hero) {
+    const stage = hero.querySelector('.orbit-stage');
+    const plane = stage.querySelector('.orbit-disciplines');
+    const channels = [...hero.querySelectorAll('.hero-channels a')];
+    const tokens = channels.map(channel => {
+      const token = document.createElement('div');
+      token.className = 'orbit-token';
+      token.append(channel.querySelector('svg').cloneNode(true));
+      plane.append(token);
+      return token;
+    });
+    const readout = hero.querySelector('.hero-tuner a');
+    const [previous, next] = hero.querySelectorAll('.hero-tuner button');
+    const motion = hero.querySelector('.orbit-motion');
+    const step = Math.PI * 2 / channels.length;
+    let current = -1;
+    let angle = prefersReduced ? 0 : -step * 1.4;
+    let target = 0;
+    let paused = prefersReduced;
+    let visible = true;
+    let drag = null;
+    let lastTime = 0;
+    let frame = 0;
+    let resumeAt = performance.now() + 1100;
+
+    // Paint a fixed star field once. Only the rings and type need to move.
+    const stars = stage.querySelector('canvas');
+    stars.width = 1200;
+    stars.height = 1040;
+    const sky = stars.getContext('2d');
+    for (let i = 0; i < 540; i++) {
+      const x = Math.random() * stars.width;
+      const y = Math.random() * stars.height;
+      const radius = Math.random() ** 4 * 1.9 + .45;
+      sky.fillStyle = i % 4 ? '#ffdea0' : '#a3f7ff';
+      sky.globalAlpha = Math.random() * .7 + .2;
+      sky.beginPath();
+      sky.arc(x, y, radius, 0, Math.PI * 2);
+      sky.fill();
+      if (i % 36 === 0) {
+        sky.fillRect(x - 9, y, 18, 1);
+        sky.fillRect(x, y - 9, 1, 18);
+      }
+    }
+
+    function select(index, announce = true) {
+      const nextIndex = (index % channels.length + channels.length) % channels.length;
+      if (current === nextIndex) return;
+      current = nextIndex;
+      channels.forEach((channel, i) => {
+        channel.classList.toggle('is-tuned', current === i);
+        tokens[i].classList.toggle('is-tuned', current === i);
+      });
+      const selected = channels[current];
+      readout.setAttribute('aria-live', announce ? 'polite' : 'off');
+      readout.textContent = `0${current + 1} / ${selected.textContent.trim()}`;
+      readout.href = selected.getAttribute('href');
+    }
+
+    function renderOrbit() {
+      tokens.forEach((token, index) => {
+        const phase = index * step - angle;
+        // Translation is in the inclined plane. Counter-rotate each face to the viewer.
+        token.style.setProperty('--phase', `${phase}rad`);
+        token.style.setProperty('--yaw', `${-22 * Math.sin(phase)}deg`);
+      });
+    }
+
+    function animateOrbit(now) {
+      frame = 0;
+      if (!visible || document.hidden || paused || drag) return;
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+      const browsing = readout.parentElement.matches(':hover, :focus-within') ||
+        channels[current].matches(':hover, :focus');
+      if (now > resumeAt && !browsing) {
+        target += dt * step / 6000;
+        select(Math.round(target / step), false);
+      }
+      if (Math.abs(target - angle) > .0001) {
+        angle += (target - angle) * (1 - Math.exp(-dt / 180));
+        renderOrbit();
+      }
+      startOrbit();
+    }
+
+    function startOrbit() {
+      if (!frame && visible && !paused && !document.hidden && !drag) {
+        frame = requestAnimationFrame(animateOrbit);
+      }
+    }
 
     function tune(index) {
-      channels[current].classList.remove('is-tuned');
-      current = (index + channels.length) % channels.length;
-      const channel = channels[current];
-      channel.classList.add('is-tuned');
-      needle.style.transform = `rotate(${-75 + 30 * current}deg)`;
-      readout.textContent = `0${current + 1} / ${channel.textContent.trim()}`;
-      readout.href = channel.getAttribute('href');
+      select(index);
+      // Pick the shortest route, including when stepping between 06 and 01.
+      const delta = current * step - target;
+      target += Math.atan2(Math.sin(delta), Math.cos(delta));
+      resumeAt = performance.now() + 5000;
+      if (paused) {
+        angle = target;
+        renderOrbit();
+      }
     }
+
+    stage.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      stage.setPointerCapture(event.pointerId);
+      drag = {
+        x: event.clientX, angle, width: stage.clientWidth,
+        token: tokens.indexOf(event.target.closest('.orbit-token'))
+      };
+    });
+    stage.addEventListener('pointermove', event => {
+      if (!drag || !stage.hasPointerCapture(event.pointerId)) return;
+      if (Math.abs(drag.x - event.clientX) > 5) drag.token = -1;
+      angle = target = drag.angle + (drag.x - event.clientX) * Math.PI * 2 / drag.width;
+      select(Math.round(angle / step));
+      renderOrbit();
+    });
+    stage.addEventListener('pointercancel', () => { drag = null; });
+    stage.addEventListener('lostpointercapture', () => {
+      tune(drag && drag.token >= 0 ? drag.token : current);
+      drag = null;
+      startOrbit();
+    });
 
     channels.forEach((channel, index) => {
       channel.addEventListener('pointermove', event => {
@@ -105,9 +215,30 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       channel.addEventListener('focus', () => tune(index));
     });
-    const [previous, next] = tuner.querySelectorAll('button');
     previous.addEventListener('click', () => tune(current - 1));
     next.addEventListener('click', () => tune(current + 1));
+
+    function syncMotion() {
+      hero.classList.toggle('is-paused', paused);
+      motion.setAttribute('aria-label', paused ? 'Play hero animations' : 'Pause hero animations');
+      startOrbit();
+    }
+    motion.addEventListener('click', () => {
+      paused = !paused;
+      if (!paused) resumeAt = 0;
+      syncMotion();
+    });
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        startOrbit();
+      });
+      observer.observe(hero);
+    }
+    document.addEventListener('visibilitychange', startOrbit);
+    select(0, false);
+    renderOrbit();
+    syncMotion();
   }
 
   /* =========================================================

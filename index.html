@@ -66,7 +66,7 @@
       <div class="hero-intro">
         <div class="hero-copy">
           <p class="hero-kicker">Electrical engineering <span>×</span> AI film</p>
-          <h1 id="hero-name">Soumic<br>Kundu <em>Paul</em></h1>
+          <h1 id="hero-name"><span>Soumic</span><br><span>Kundu</span> <em>Paul</em></h1>
           <p class="hero-intro-text">I’m an EEE student at AUST. I build circuits, direct AI commercials and design pitch decks.</p>
           <div class="hero-actions">
             <a href="#projects" class="hero-btn-primary">Explore work <span aria-hidden="true">→</span></a>
@@ -76,51 +76,26 @@
         </div>
 
         <div class="hero-portrait">
-          <svg class="hero-dial" viewBox="0 0 640 560" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="dialBrass" x2="0.25" y2="1">
-                <stop stop-color="#f3c96b"/>
-                <stop offset=".52" stop-color="#b77422"/>
-                <stop offset="1" stop-color="#321e0c"/>
-              </linearGradient>
-              <pattern id="dialEtching" width="5" height="5" patternUnits="userSpaceOnUse">
-                <path d="M0 0H5" stroke="#1b110a" stroke-width="1.1"/>
-              </pattern>
-              <g id="dialTrace" stroke="currentColor">
-                <path d="M0 338h67l60-60h52M0 352h75l45-45h45M0 366h82l21-21h31M0 380h82l42 42h50"/>
-                <circle cx="179" cy="278" r="4"/><circle cx="165" cy="307" r="4"/>
-                <circle cx="134" cy="345" r="4"/><circle cx="174" cy="422" r="4"/>
-              </g>
-              <g id="dialIndex">
-                <path d="M320 46v14" stroke="currentColor" stroke-width="2"/>
-                <circle cx="320" cy="40" r="3" fill="currentColor"/>
-              </g>
-            </defs>
-            <g transform="translate(320 319)">
-              <circle r="246" stroke="currentColor" opacity=".42"/>
-              <circle r="228" stroke="currentColor" stroke-width="12" stroke-dasharray="1 5" pathLength="864"/>
-              <circle r="211" stroke="currentColor" opacity=".65"/>
-              <circle r="198" fill="url(#dialBrass)"/>
-              <circle r="198" fill="url(#dialEtching)"/>
-              <circle r="188" stroke="#fff2bc" opacity=".38"/>
-            </g>
-            <g opacity=".65">
-              <use href="#dialTrace"/><use href="#dialTrace" transform="translate(640) scale(-1 1)"/>
-              <path stroke="currentColor" d="M42 104h22m-11-11v22m524-11h22m-11-11v22M320 12v32M28 456h21m-10-10v20m551-10h21m-10-10v20"/>
-            </g>
-            <use href="#dialIndex" transform="rotate(-75 320 319)"/>
-            <use href="#dialIndex" transform="rotate(-45 320 319)"/>
-            <use href="#dialIndex" transform="rotate(-15 320 319)"/>
-            <use href="#dialIndex" transform="rotate(15 320 319)"/>
-            <use href="#dialIndex" transform="rotate(45 320 319)"/>
-            <use href="#dialIndex" transform="rotate(75 320 319)"/>
-            <g class="hero-needle">
-              <path d="M320 30v83" stroke="#74edf7" stroke-width="2"/>
-              <circle cx="320" cy="40" r="6" fill="#74edf7"/>
-              <path d="M284 76a246 246 0 0 1 72 0" stroke="#74edf7" stroke-width="4"/>
-            </g>
-          </svg>
-          <img src="assets/soumic.png" alt="Soumic Kundu Paul" fetchpriority="high">
+          <div class="orbit-stage" aria-hidden="true">
+            <canvas class="orbit-stars"></canvas>
+            <div class="orbit-sun"></div>
+            <div class="orbit-type">
+              <div class="orbit-track"><span>Soumic Kundu <b>Paul</b> ✦ </span><span>Soumic Kundu <b>Paul</b> ✦ </span></div>
+              <div class="orbit-track orbit-roles"><span>Electrical engineering &nbsp; / &nbsp; AI filmmaker &nbsp; / &nbsp; Strategy &nbsp; / &nbsp;</span><span>Electrical engineering &nbsp; / &nbsp; AI filmmaker &nbsp; / &nbsp; Strategy &nbsp; / &nbsp;</span></div>
+            </div>
+            <div class="orbit-world">
+              <div class="orbit-plane orbit-meridian"></div>
+              <div class="orbit-plane orbit-equator"></div>
+              <div class="orbit-plane orbit-disciplines"></div>
+              <img src="assets/soumic.png" alt="" fetchpriority="high" draggable="false">
+            </div>
+          </div>
+          <button type="button" class="orbit-motion" aria-label="Pause hero animations">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path class="pause-icon" d="M3 2h3v12H3zm7 0h3v12h-3z"/>
+              <path class="play-icon" d="M3 2l11 6-11 6z"/>
+            </svg>
+          </button>
           <div class="hero-tuner" role="group" aria-label="Browse disciplines">
             <button type="button" aria-label="Previous discipline">‹</button>
             <a href="#projects" aria-live="polite">01 / AI exploration</a>
