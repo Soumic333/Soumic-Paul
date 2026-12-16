@@ -38,37 +38,66 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  /* =========================================================
-     4. SCROLL SPY: ACTIVE NAV LINK & CHAPTER READOUT
-     Uses IntersectionObserver for 60fps performance
-     ========================================================= */
-  const navLinks = document.querySelectorAll('.nav-content nav a');
-  const chapters = document.querySelectorAll('.archive-chapter');
+  const header = document.querySelector('.nav-wrap');
+  const chapters = [...document.querySelectorAll('.archive-chapter')];
+
+  if (header) {
+    const menu = header.querySelector('.mobile-menu-btn');
+    const nav = header.querySelector('nav');
+    const links = [...nav.querySelectorAll('a')];
+    const progress = header.querySelector('.nav-progress');
+    let active = links[0];
+    let scheduled = false;
+
+    function updateNavigation() {
+      scheduled = false;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const fraction = max > 0 ? Math.max(0, Math.min(1, scrollY / max)) : 0;
+      progress.style.setProperty('--progress', fraction);
+      const section = fraction >= .999 ? chapters.at(-1) :
+        chapters.findLast(el => el.getBoundingClientRect().top <= window.innerHeight * .34);
+      const current = links.find(link => link.hash === '#' + section?.id) || links[0];
+      if (active === current) return;
+      active.removeAttribute('aria-current');
+      current.setAttribute('aria-current', 'location');
+      active = current;
+    }
+
+    function scheduleNavigation() {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(updateNavigation);
+    }
+
+    window.addEventListener('scroll', scheduleNavigation, { passive: true });
+    window.addEventListener('resize', scheduleNavigation);
+    new ResizeObserver(scheduleNavigation).observe(document.querySelector('.archive-main'));
+    updateNavigation();
+
+    function setMenu(open) {
+      header.classList.toggle('menu-open', open);
+      menu.setAttribute('aria-expanded', String(open));
+    }
+    menu.addEventListener('click', () => setMenu(!header.classList.contains('menu-open')));
+    header.addEventListener('click', event => {
+      if (event.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('pointerdown', event => {
+      if (header.classList.contains('menu-open') && !header.contains(event.target)) setMenu(false);
+    });
+    header.addEventListener('focusout', event => {
+      if (event.relatedTarget && !header.contains(event.relatedTarget)) setMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && header.classList.contains('menu-open')) {
+        setMenu(false);
+        menu.focus();
+      }
+    });
+    window.matchMedia('(max-width: 1100px)').addEventListener('change', () => setMenu(false));
+  }
 
   if (chapters.length > 0) {
-    const navObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const currentId = entry.target.getAttribute('id');
-
-          // Highlight current navigation link
-          navLinks.forEach(link => {
-            const href = link.getAttribute('href').replace('#', '');
-            if (href === currentId) {
-              link.classList.add('active');
-            } else {
-              link.classList.remove('active');
-            }
-          });
-        }
-      });
-    }, {
-      rootMargin: '-20% 0px -55% 0px',
-      threshold: 0
-    });
-
-    chapters.forEach(chapter => navObserver.observe(chapter));
-
     // Pause CSS infinite @keyframes in off-screen sections for rock-solid Chrome 180Hz rendering
     const perfTargets = document.querySelectorAll('.archive-chapter, #gazetteWrapper, .site-footer');
     if (perfTargets.length > 0 && 'IntersectionObserver' in window) {
@@ -351,27 +380,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* =========================================================
-     5. MOBILE MENU ACCESSIBILITY & DRAWER
-     ========================================================= */
-  const mobileBtn = document.querySelector('.mobile-menu-btn');
-  const navWrap = document.querySelector('.nav-wrap');
-
-  if (mobileBtn && navWrap) {
-    mobileBtn.addEventListener('click', () => {
-      const isOpen = navWrap.classList.toggle('menu-open');
-      mobileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    });
-
-    const mobileLinks = navWrap.querySelectorAll('.nav-content a');
-    mobileLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        navWrap.classList.remove('menu-open');
-        mobileBtn.setAttribute('aria-expanded', 'false');
-      });
-    });
-  }
-
-  /* =========================================================
      6. CINEMATIC FIREWORK PARTICLES & SPARKS ENGINE
      Industrial furnace sparks, cursor trails & radial bursts
      ========================================================= */
@@ -512,7 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Delegated hover spark for primary interactive controls
       document.addEventListener('pointerover', (e) => {
-        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .hero-channels button, .hero-tuner button, .social-3d-card, .mailbox-door, .mailbox-send-btn, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
+        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .hero-channels button, .hero-tuner button, .social-links a, .spacebox, .relay-launch, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
         if (!target || (e.relatedTarget && target.contains(e.relatedTarget))) return;
         const rect = target.getBoundingClientRect();
         triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 6);
@@ -4472,246 +4480,105 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  /* =========================================================
-     18. CONTACT 3D INTERACTIVE MAILBOX & SOCIAL NODES
-     ========================================================= */
-  const initContactMailbox3D = () => {
-    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const contactSection = document.getElementById('contact');
-    const mbViewport = document.getElementById('mailboxViewport');
-    const mbRig = document.getElementById('mailbox3dRig');
-    const mbBody = document.getElementById('mailboxBody');
-    const mbDoorBtn = document.getElementById('mailboxDoorBtn');
-    const mbToggleBtn = document.getElementById('mailboxToggleDoorBtn');
-    const mbFlagBtn = document.getElementById('mailboxFlagBtn');
-    const mbCopyBtn = document.getElementById('mailboxCopyBtn');
-    const mbForm = document.getElementById('mailboxComposeForm');
-    const mbSubject = document.getElementById('mailboxSubjectInput');
-    const mbMsg = document.getElementById('mailboxMsgInput');
-    const mbStatus = document.getElementById('mailboxStatusNote');
-    const presetChips = contactSection ? contactSection.querySelectorAll('.compose-chip') : [];
-    const socialCards = contactSection ? contactSection.querySelectorAll('.social-3d-card') : [];
+  // The spacebox previews a draft. Only the visitor's email app can send it.
+  const contact = document.querySelector('#contact');
+  if (contact) {
+    const box = contact.querySelector('.spacebox');
+    const model = box.querySelector('.relay-model');
+    const caption = box.querySelector('.relay-caption');
+    const form = contact.querySelector('.relay-form');
+    const address = form.querySelector('a[href^="mailto:"]');
+    const copy = form.querySelector('#mailboxCopyBtn');
+    const subject = form.querySelector('input');
+    const message = form.querySelector('textarea');
+    const topics = form.querySelectorAll('[data-subject]');
+    const status = form.querySelector('[role="status"]');
+    const hint = status.textContent;
+    let open = false;
+    let frame = 0;
+    let animation;
 
-    if (!contactSection || !mbRig || !mbBody) return;
+    function setBox(next) {
+      if (next === open) return;
+      open = next;
+      box.setAttribute('aria-pressed', String(open));
+      box.setAttribute('aria-label', open ? 'Close the 3D spacebox' : 'Open the 3D spacebox');
+      caption.textContent = open ? 'Close spacebox' : 'Open spacebox';
 
-    let isOpen = false;
-    let isSending = false;
-    let mbYaw = -24;
-    let mbPitch = -10;
-    let targetYaw = -24;
-    let targetPitch = -10;
-    let draggingMb = false;
-    let dragDist = 0;
-    let startX = 0;
-    let startY = 0;
-    let startYaw = -24;
-    let startPitch = -10;
-    let prevMbTransform = '';
-    let suppressMailboxClick = false;
-
-    const applyMailboxRig = (scaleMobile = window.innerWidth <= 900) => {
-      const nextT = scaleMobile
-        ? `rotateX(${mbPitch.toFixed(1)}deg) rotateY(${mbYaw.toFixed(1)}deg) scale(0.88)`
-        : `rotateX(${mbPitch.toFixed(1)}deg) rotateY(${mbYaw.toFixed(1)}deg)`;
-      if (nextT !== prevMbTransform) {
-        mbRig.style.transform = nextT;
-        prevMbTransform = nextT;
+      // A 5 × 5 sheet of rendered poses lets the hinge reverse mid-motion.
+      cancelAnimationFrame(animation);
+      const from = frame;
+      const to = open ? 24 : 0;
+      const start = performance.now();
+      function play(now) {
+        const t = prefersReduced ? 1 : Math.min(1, Math.max(0, now - start) / (Math.abs(to - from) * 36));
+        frame = Math.round(from + (to - from) * (1 - Math.cos(t * Math.PI)) / 2);
+        model.style.backgroundPosition = `${(frame % 5) * 25}% ${Math.floor(frame / 5) * 25}%`;
+        if (t < 1) animation = requestAnimationFrame(play);
       }
-    };
-
-    const syncDoorState = (open, statusText) => {
-      isOpen = open;
-      mbBody.classList.toggle('is-mailbox-open', isOpen);
-      if (mbDoorBtn) mbDoorBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      if (mbToggleBtn) mbToggleBtn.textContent = isOpen ? 'CLOSE DOOR' : 'OPEN DOOR';
-      if (isOpen && mbFlagBtn) mbFlagBtn.classList.add('is-flag-up');
-      if (statusText && mbStatus) mbStatus.textContent = statusText;
-    };
-
-    if (mbDoorBtn) {
-      mbDoorBtn.addEventListener('click', (e) => {
-        if (suppressMailboxClick) {
-          e.preventDefault();
-          return;
-        }
-        syncDoorState(!isOpen, !isOpen
-          ? 'Mailbox open — golden dispatch letter ejected.'
-          : 'Mailbox sealed — tap to reopen or send a dispatch.');
-      });
+      if (from !== to) play(start);
     }
 
-    if (mbToggleBtn) {
-      mbToggleBtn.addEventListener('click', () => {
-        syncDoorState(!isOpen, !isOpen
-          ? 'Mailbox open — golden dispatch letter ejected.'
-          : 'Mailbox closed.');
+    box.addEventListener('click', () => setBox(!open));
+    function reflectTopic() {
+      topics.forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.subject === subject.value));
       });
     }
-
-    if (mbFlagBtn) {
-      mbFlagBtn.addEventListener('click', (e) => {
-        if (suppressMailboxClick) {
-          e.preventDefault();
-          return;
-        }
-        const up = mbFlagBtn.classList.toggle('is-flag-up');
-        if (mbStatus) {
-          mbStatus.textContent = up
-            ? 'Signal flag raised — incoming message alert active.'
-            : 'Signal flag lowered.';
-        }
-      });
-    }
-
-    if (mbViewport) {
-      mbViewport.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
-        draggingMb = true;
-        dragDist = 0;
-        startX = e.clientX;
-        startY = e.clientY;
-        startYaw = mbYaw;
-        startPitch = mbPitch;
-        if (mbViewport.setPointerCapture) {
-          try { mbViewport.setPointerCapture(e.pointerId); } catch (_) {}
-        }
-      });
-
-      mbViewport.addEventListener('pointermove', (e) => {
-        if (!draggingMb) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        dragDist = Math.max(dragDist, Math.hypot(dx, dy));
-        if (dragDist > 5) {
-          mbYaw = Math.max(-62, Math.min(28, startYaw + dx * 0.35));
-          mbPitch = Math.max(-28, Math.min(12, startPitch - dy * 0.25));
-          targetYaw = mbYaw;
-          targetPitch = mbPitch;
-          applyMailboxRig();
-        }
-      }, { passive: true });
-
-      const endMbDrag = () => {
-        if (!draggingMb) return;
-        if (dragDist > 6) {
-          suppressMailboxClick = true;
-          setTimeout(() => { suppressMailboxClick = false; }, 60);
-        }
-        draggingMb = false;
-      };
-      mbViewport.addEventListener('pointerup', endMbDrag);
-      mbViewport.addEventListener('pointercancel', endMbDrag);
-
-      // Gentle hover tilt on desktop when not dragging
-      let mbHoverPending = false;
-      let hx = 0;
-      let hy = 0;
-      mbViewport.addEventListener('mousemove', (e) => {
-        if (draggingMb || !isFinePointer || window.innerWidth <= 900 || prefersReduced) return;
-        hx = e.clientX;
-        hy = e.clientY;
-        if (mbHoverPending) return;
-        mbHoverPending = true;
-        requestAnimationFrame(() => {
-          mbHoverPending = false;
-          if (draggingMb) return;
-          const r = mbViewport.getBoundingClientRect();
-          const nx = ((hx - r.left) / (r.width || 1) - 0.5) * 2;
-          const ny = ((hy - r.top) / (r.height || 1) - 0.5) * 2;
-          mbYaw = Math.max(-50, Math.min(18, -24 + nx * 16));
-          mbPitch = Math.max(-24, Math.min(8, -10 - ny * 10));
-          applyMailboxRig(false);
-        });
-      }, { passive: true });
-
-      mbViewport.addEventListener('mouseleave', () => {
-        if (draggingMb || window.innerWidth <= 900) return;
-        mbYaw = targetYaw;
-        mbPitch = targetPitch;
-        applyMailboxRig(false);
-      });
-    }
-
-    presetChips.forEach((chip) => {
-      chip.addEventListener('click', () => {
-        presetChips.forEach((c) => c.classList.remove('is-selected'));
-        chip.classList.add('is-selected');
-        if (mbSubject) mbSubject.value = chip.dataset.subject || 'Portfolio Inquiry';
-        if (!isOpen) syncDoorState(true, 'Mailbox ready — write a note or click Drop & Send.');
+    topics.forEach(button => {
+      button.addEventListener('click', () => {
+        subject.value = button.dataset.subject;
+        subject.dispatchEvent(new Event('input', { bubbles: true }));
       });
     });
+    form.addEventListener('focusin', event => {
+      if (event.target === subject || event.target === message) setBox(true);
+    });
+    form.addEventListener('input', event => {
+      event.target.setCustomValidity('');
+      status.textContent = hint;
+      reflectTopic();
+      setBox(true);
+    });
 
-    if (mbCopyBtn) {
-      let copyTimer = null;
-      mbCopyBtn.addEventListener('click', async () => {
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText('soumic44@gmail.com');
-          }
-          mbCopyBtn.textContent = 'COPIED ✓';
-          if (mbStatus) mbStatus.textContent = 'Address soumic44@gmail.com copied to clipboard.';
-          clearTimeout(copyTimer);
-          copyTimer = setTimeout(() => {
-            mbCopyBtn.textContent = 'COPY';
-          }, 2000);
-        } catch (_) {
-          if (mbStatus) mbStatus.textContent = 'Direct email: soumic44@gmail.com';
+    let copyTimer;
+    copy.addEventListener('click', async () => {
+      clearTimeout(copyTimer);
+      const label = copy.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(address.textContent.trim());
+        label.textContent = 'Copied';
+        status.textContent = 'Email address copied.';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(address);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = 'Copy the highlighted address from your browser.';
+      }
+      copyTimer = setTimeout(() => {
+        label.textContent = 'Copy';
+        status.textContent = hint;
+      }, 3500);
+    });
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      for (const field of [subject, message]) {
+        if (!field.value.trim()) {
+          field.setCustomValidity('Please enter some text.');
+          field.reportValidity();
+          return;
         }
-      });
-    }
-
-    if (mbForm) {
-      mbForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (isSending) return;
-        isSending = true;
-
-        const subj = (mbSubject && mbSubject.value.trim()) || 'Portfolio Inquiry';
-        const msg = (mbMsg && mbMsg.value.trim()) || 'Hi Soumic, reaching out from your interactive portfolio.';
-
-        if (!isOpen) syncDoorState(true);
-        if (mbStatus) mbStatus.textContent = 'Dropping mail into 3D vault...';
-
-        setTimeout(() => {
-          mbBody.classList.add('is-mail-sending');
-        }, 140);
-
-        setTimeout(() => {
-          syncDoorState(false, 'Mail sealed & signal raised — launching mail client.');
-          mbBody.classList.remove('is-mail-sending');
-          if (mbFlagBtn) mbFlagBtn.classList.add('is-flag-up');
-          isSending = false;
-          window.location.href = `mailto:soumic44@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(msg)}`;
-        }, 560);
-      });
-    }
-
-    // 3D Social icon card pointer tilt on desktop
-    if (isFinePointer && !prefersReduced) {
-      socialCards.forEach((card) => {
-        let sPending = false;
-        let sx = 0;
-        let sy = 0;
-        card.addEventListener('mousemove', (e) => {
-          if (window.innerWidth <= 900) return;
-          sx = e.clientX;
-          sy = e.clientY;
-          if (sPending) return;
-          sPending = true;
-          requestAnimationFrame(() => {
-            sPending = false;
-            const r = card.getBoundingClientRect();
-            const rotY = (((sx - r.left) / (r.width || 1)) - 0.5) * 18;
-            const rotX = -(((sy - r.top) / (r.height || 1)) - 0.5) * 14;
-            card.style.transform = `translate3d(0, -5px, 24px) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
-          });
-        }, { passive: true });
-        card.addEventListener('mouseleave', () => {
-          card.style.transform = '';
-        });
-      });
-    }
-  };
-
-  initContactMailbox3D();
+      }
+      clearTimeout(copyTimer);
+      copy.querySelector('span').textContent = 'Copy';
+      setBox(false);
+      status.textContent = 'No email app? Copy the address above and use your preferred inbox.';
+      const title = encodeURIComponent(subject.value.trim());
+      const body = encodeURIComponent(message.value.trim());
+      window.location.href = `${address.href}?subject=${title}&body=${body}`;
+    });
+  }
 });

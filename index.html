@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0" />
   <meta name="description"
     content="Soumic Kundu Paul — Cinematic Portfolio. Electrical & Electronic Engineering undergraduate, AI filmmaker, and creative technologist." />
-  <title>Soumic Paul — Cinematic Portfolio</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2311110F'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='bold' font-size='18' fill='%23D4AF37'%3ES%3C/text%3E%3C/svg%3E" />
+  <title>Soumic Kundu Paul's Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="assets/monogram.svg" />
   
   <!-- GOOGLE FONTS: Unified Cinema-Editorial System — Space Grotesk (Display & Labels), Manrope (Body, UI & Buttons), Cormorant Garamond (Restrained Italic Serif Accent) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,35 +30,39 @@
 
 
 
-  <!-- NAVIGATION — CLEAN, CLEAR, CONVENTIONAL (8 SECTIONS) -->
   <header class="nav-wrap">
     <div class="nav-container">
-      <a class="brand" href="#home" aria-label="Soumic Paul Portfolio">
-        <span class="brand-crest">S</span>
-        <span class="brand-title">SOUMIC PAUL <span class="brand-sub">EEE &bull; AI FILM &bull; STRATEGY</span></span>
+      <a class="brand" href="#home" aria-label="Soumic Kundu Paul’s portfolio home">
+        <svg class="brand-crest" viewBox="0 0 60 52" aria-hidden="true">
+          <circle cx="30" cy="26" r="21" fill="#14120e" stroke="#a58143"/>
+          <ellipse cx="30" cy="26" rx="30" ry="10" transform="rotate(-32 30 26)" stroke="#ecc36a" fill="none"/>
+          <circle cx="30" cy="26" r="17.5" fill="#14120e"/>
+          <path d="M29 18H19v7h9v8H17m16 3V18h10v8H33" fill="none" stroke="#ffdb8a" stroke-width="3.2"/>
+          <circle class="brand-moon" cx="30" cy="5" r="2.8" fill="#79f4ff"/>
+        </svg>
+        <span class="brand-title">Soumic Paul<span class="brand-sub">EEE &bull; AI Film &bull; Strategy</span></span>
       </a>
-      
-      <button class="mobile-menu-btn" aria-label="Toggle navigation menu">
-        <span></span>
-        <span></span>
-        <span></span>
+      <button type="button" class="mobile-menu-btn" aria-controls="portfolio-nav" aria-expanded="false" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
       </button>
-      
-      <div class="nav-content">
-        <nav>
-          <a href="#home"><span class="nav-dot"></span>Home</a>
-          <a href="#about"><span class="nav-dot"></span>About</a>
-          <a href="#projects"><span class="nav-dot"></span>AI Production</a>
-          <a href="#engineering"><span class="nav-dot"></span>Circuit Lab</a>
-          <a href="#bizcomp-slides"><span class="nav-dot"></span>Bizcomp Slides</a>
-          <a href="#education"><span class="nav-dot"></span>Education</a>
-          <a href="#leadership"><span class="nav-dot"></span>Leadership</a>
-          <a href="#skills"><span class="nav-dot"></span>Skills</a>
-          <a href="#certificates"><span class="nav-dot"></span>Certificates</a>
-          <a href="#contact"><span class="nav-dot"></span>Contact</a>
+      <div class="nav-content" id="portfolio-nav">
+        <nav aria-label="Portfolio">
+          <a href="#home" aria-current="location">Home</a>
+          <a href="#about">About</a>
+          <a href="#projects">AI Production</a>
+          <a href="#engineering">Circuit Lab</a>
+          <a href="#bizcomp-slides">Bizcomp Slides</a>
+          <a href="#education">Education</a>
+          <a href="#leadership">Leadership</a>
+          <a href="#skills">Skills</a>
+          <a href="#certificates">Certificates</a>
+          <a href="#contact" class="nav-contact">Contact
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8zM11 13 21 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </a>
         </nav>
       </div>
     </div>
+    <div class="nav-progress" aria-hidden="true"></div>
   </header>
 
   <main id="top" class="archive-main">
@@ -1982,190 +1986,77 @@
       </div>
     </section>
 
-    <section class="archive-chapter contact-chapter contact-3d-chapter" id="contact">
-      <div class="chapter-badge">CONTACT // 3D TRANSMISSION VAULT</div>
-
+    <section class="archive-chapter contact-chapter" id="contact" aria-labelledby="contact-title">
       <div class="contact-dossier-inner">
-        <div class="closing-slate">
-          <p class="slate-label">TRANSMIT AN INQUIRY // INTERACTIVE 3D DISPATCH</p>
-          <h2 class="slate-heading">EVERY STORY BEGINS WITH A CONVERSATION.</h2>
-          <p class="slate-sub">Open to AI film productions, creative technology inquiries, and electrical engineering collaborations.</p>
-        </div>
-
-        <div class="contact-3d-stage" id="contact3dStage">
-          <!-- LEFT: INTERACTIVE 3D GOLD & OBSIDIAN MAILBOX -->
-          <div class="contact-mailbox-panel">
-            <div class="mailbox-3d-viewport" id="mailboxViewport">
-              <div class="mailbox-3d-rig" id="mailbox3dRig">
-                <!-- SHADOW / GROUND PLATE -->
-                <div class="mailbox-ground-plate" aria-hidden="true"></div>
-
-                <!-- VERTICAL MOUNTING POST -->
-                <div class="mailbox-post" aria-hidden="true">
-                  <span class="post-face front"></span>
-                  <span class="post-face side"></span>
-                </div>
-
-                <!-- 3D MAILBOX BODY ASSEMBLY -->
-                <div class="mailbox-body" id="mailboxBody">
-                  <!-- SIDE SIGNAL FLAG (ROTATES UP/DOWN ON INTERACTION) -->
-                  <button type="button" class="mailbox-flag-arm" id="mailboxFlagBtn" aria-label="Toggle mailbox signal flag" title="Flip signal flag">
-                    <span class="flag-rod"></span>
-                    <span class="flag-pennant">SIGNAL</span>
-                  </button>
-
-                  <!-- ROOF ARCH + BACK + SIDES -->
-                  <div class="mailbox-shell-back" aria-hidden="true"></div>
-                  <div class="mailbox-shell-side left" aria-hidden="true"></div>
-                  <div class="mailbox-shell-side right" aria-hidden="true"></div>
-                  <div class="mailbox-shell-roof" aria-hidden="true">
-                    <span class="roof-plate">SOUMIC // MAIL VAULT</span>
-                  </div>
-
-                  <!-- GLOWING INTERIOR CAVITY -->
-                  <div class="mailbox-cavity" aria-hidden="true">
-                    <div class="cavity-glow"></div>
-                  </div>
-
-                  <!-- POP-OUT 3D GOLDEN ENVELOPE -->
-                  <div class="mailbox-letter" id="mailboxLetter" aria-hidden="true">
-                    <div class="letter-flap"></div>
-                    <div class="letter-lines">
-                      <span>TO: soumic44@gmail.com</span>
-                      <strong>READY TO TRANSMIT</strong>
-                    </div>
-                  </div>
-
-                  <!-- HINGED 3D FRONT DOOR -->
-                  <button type="button" class="mailbox-door" id="mailboxDoorBtn" aria-expanded="false" aria-label="Open interactive 3D mailbox">
-                    <span class="door-handle"></span>
-                    <span class="door-crest">US-EEE // AIRMAIL</span>
-                    <span class="door-slot-hint">TAP TO OPEN</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- INTERACTIVE DISPATCH CONSOLE BELOW 3D MAILBOX -->
-            <div class="mailbox-console" id="mailboxConsole">
-              <div class="mailbox-address-bar">
-                <a href="mailto:soumic44@gmail.com" class="mailbox-direct-link" title="Open default email client">
-                  <svg viewBox="0 0 24 24" class="mb-inline-svg" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <polyline points="3,6 12,13 21,6" />
-                  </svg>
-                  <span>soumic44@gmail.com</span>
-                </a>
-                <button type="button" class="mailbox-copy-btn" id="mailboxCopyBtn" aria-label="Copy email address">COPY</button>
-              </div>
-
-              <form class="mailbox-compose-form" id="mailboxComposeForm">
-                <div class="compose-presets" aria-label="Quick topic presets">
-                  <button type="button" class="compose-chip is-selected" data-subject="Engineering Collaboration Inquiry">EEE / Hardware</button>
-                  <button type="button" class="compose-chip" data-subject="AI Video &amp; Creative Direction Inquiry">AI Production</button>
-                  <button type="button" class="compose-chip" data-subject="General Hello &amp; Portfolio Inquiry">Say Hello</button>
-                </div>
-                <input type="text" class="compose-input" id="mailboxSubjectInput" value="Engineering Collaboration Inquiry" placeholder="Subject..." aria-label="Email subject" />
-                <textarea class="compose-textarea" id="mailboxMsgInput" rows="2" placeholder="Write a quick message to drop into Soumic's 3D mailbox..." aria-label="Message content"></textarea>
-                <div class="compose-actions">
-                  <button type="button" class="mailbox-toggle-btn" id="mailboxToggleDoorBtn">OPEN DOOR</button>
-                  <button type="submit" class="mailbox-send-btn" id="mailboxSendBtn">
-                    <span>DROP &amp; SEND</span>
-                    <span aria-hidden="true">&rarr;</span>
-                  </button>
-                </div>
-                <p class="mailbox-status-note" id="mailboxStatusNote" aria-live="polite">Tap the 3D mailbox door or flag, or compose a message above.</p>
-              </form>
-            </div>
-          </div>
-
-          <!-- RIGHT: 3D SOCIAL MEDIA ICON CARDS -->
-          <div class="contact-social-panel">
-            <div class="social-panel-hdr">
-              <span class="social-panel-kicker">VERIFIED CHANNELS // 3D NODES</span>
-              <h3 class="social-panel-title">CONNECT ACROSS PLATFORMS</h3>
-            </div>
-
-            <div class="contact-social-3d-grid" id="contactSocialGrid">
-              <!-- LINKEDIN -->
-              <a href="https://www.linkedin.com/in/soumic-paul-88691528b?utm_source=share_via&utm_content=profile&utm_medium=member_android"
-                 class="social-3d-card card-linkedin" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-                <div class="social-3d-depth" aria-hidden="true"></div>
-                <div class="social-3d-face">
-                  <div class="social-icon-orb" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="social-svg-icon">
-                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
-                      <rect x="2" y="9" width="4" height="12" />
-                      <circle cx="4" cy="4" r="2" />
-                    </svg>
-                  </div>
-                  <div class="social-3d-meta">
-                    <strong class="social-3d-name">LinkedIn</strong>
-                    <span class="social-3d-handle">Soumic Paul &bull; Profile</span>
-                  </div>
-                  <span class="social-3d-arrow" aria-hidden="true">&#8599;</span>
-                </div>
+        <p class="contact-eyebrow">Contact</p>
+        <h2 id="contact-title">Let’s make <em>contact.</em></h2>
+        <p class="contact-intro">Have an idea for a circuit, a film or a campaign? I’d love to hear it.</p>
+        <div class="contact-deck">
+          <div class="contact-station">
+            <button class="spacebox" type="button" aria-pressed="false" aria-label="Open the 3D spacebox">
+              <span class="relay-orbit" aria-hidden="true"></span>
+              <span class="relay-pad" aria-hidden="true"></span>
+              <span class="relay-model" aria-hidden="true"></span>
+              <span class="relay-caption">Open spacebox</span>
+            </button>
+            <!-- Social brand marks from Simple Icons -->
+            <div class="social-links" role="group" aria-label="Social profiles and résumé">
+              <a href="https://www.linkedin.com/in/soumic-paul-88691528b" target="_blank" rel="noreferrer">
+                <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                LinkedIn
               </a>
-
-              <!-- GITHUB -->
-              <a href="https://github.com/Soumic333"
-                 class="social-3d-card card-github" target="_blank" rel="noreferrer" aria-label="GitHub">
-                <div class="social-3d-depth" aria-hidden="true"></div>
-                <div class="social-3d-face">
-                  <div class="social-icon-orb" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="social-svg-icon">
-                      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22" />
-                    </svg>
-                  </div>
-                  <div class="social-3d-meta">
-                    <strong class="social-3d-name">GitHub</strong>
-                    <span class="social-3d-handle">@Soumic333 &bull; Code</span>
-                  </div>
-                  <span class="social-3d-arrow" aria-hidden="true">&#8599;</span>
-                </div>
+              <a href="https://github.com/Soumic333" target="_blank" rel="noreferrer">
+                <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                GitHub
               </a>
-
-              <!-- FACEBOOK -->
-              <a href="https://www.facebook.com/soumic.paul.106"
-                 class="social-3d-card card-facebook" target="_blank" rel="noreferrer" aria-label="Facebook">
-                <div class="social-3d-depth" aria-hidden="true"></div>
-                <div class="social-3d-face">
-                  <div class="social-icon-orb" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="social-svg-icon">
-                      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                    </svg>
-                  </div>
-                  <div class="social-3d-meta">
-                    <strong class="social-3d-name">Facebook</strong>
-                    <span class="social-3d-handle">soumic.paul.106</span>
-                  </div>
-                  <span class="social-3d-arrow" aria-hidden="true">&#8599;</span>
-                </div>
+              <a href="https://www.facebook.com/soumic.paul.106" target="_blank" rel="noreferrer">
+                <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>
+                Facebook
               </a>
-
-              <!-- CURRICULUM VITAE (PDF) -->
-              <a href="assets/Soumic_Kundu_Paul_AUST_CV.pdf"
-                 class="social-3d-card card-cv is-highlight" target="_blank" rel="noreferrer" aria-label="Curriculum Vitae PDF">
-                <div class="social-3d-depth" aria-hidden="true"></div>
-                <div class="social-3d-face">
-                  <div class="social-icon-orb" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="social-svg-icon">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                      <polyline points="14 2 14 8 20 8" />
-                      <line x1="16" y1="13" x2="8" y2="13" />
-                      <line x1="16" y1="17" x2="8" y2="17" />
-                      <polyline points="10 9 9 9 8 9" />
-                    </svg>
-                  </div>
-                  <div class="social-3d-meta">
-                    <strong class="social-3d-name">Curriculum Vitae</strong>
-                    <span class="social-3d-handle">AUST EEE &bull; Resume PDF</span>
-                  </div>
-                  <span class="social-3d-arrow" aria-hidden="true">&#8599;</span>
-                </div>
+              <a href="assets/Soumic_Kundu_Paul_AUST_CV.pdf" target="_blank" rel="noreferrer" aria-label="Résumé PDF">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                  <path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13h8m-8 4h6"/>
+                </svg>
+                Résumé
               </a>
             </div>
           </div>
+
+          <form class="relay-form" id="mailboxComposeForm">
+            <div class="relay-address">
+              <a href="mailto:soumic44@gmail.com">
+                <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/>
+                </svg>
+                soumic44@gmail.com
+              </a>
+              <button type="button" id="mailboxCopyBtn" aria-label="Copy email address">
+                <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/>
+                </svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <fieldset>
+              <legend>Choose a topic</legend>
+              <div class="relay-topics">
+                <button type="button" aria-pressed="true" data-subject="Engineering collaboration">Engineering</button>
+                <button type="button" aria-pressed="false" data-subject="AI advertising project">AI Advertising</button>
+                <button type="button" aria-pressed="false" data-subject="Hello, Soumic!">Say hello</button>
+              </div>
+            </fieldset>
+            <label>Subject
+              <input id="mailboxSubjectInput" value="Engineering collaboration" maxlength="140" required>
+            </label>
+            <label>Message
+              <textarea id="mailboxMsgInput" rows="3" placeholder="Tell me a little about your idea…" required></textarea>
+            </label>
+            <button type="submit" class="relay-launch">
+              Open email draft
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8zM11 13 21 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </button>
+            <p class="relay-status" role="status">Review and send the draft in your email app.</p>
+          </form>
         </div>
 
         <div class="film-closing-credits">
