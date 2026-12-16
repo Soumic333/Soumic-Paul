@@ -4287,26 +4287,6 @@ body.shelby-archive {
 }
 
 /* 3D ORBIT STAGE & ANTI-GRAVITY FLOATING CARDS */
-.dispatch-controls {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  position: relative;
-  z-index: 6;
-}
-.dispatch-controls button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid #987039;
-  background: #14110c;
-  color: #ffda88;
-  font-size: 20px;
-  cursor: pointer;
-}
-.dispatch-controls button:is(:hover,:focus-visible) { color: #8bebff; border-color: currentColor; }
-
 .surreal-orbit-stage {
   position: relative;
   z-index: 5;

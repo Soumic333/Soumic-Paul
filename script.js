@@ -741,12 +741,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Each card is tangent to the circle. Leave a gap between adjacent edges.
     const computeMobileOrbitRadius = () => (surrealRing.offsetWidth / 2 + 10) / Math.tan(Math.PI / totalNodes);
-    surrealVoid.querySelectorAll('[data-step]').forEach(button => {
-      button.addEventListener('click', () => {
-        const current = Math.round(-(targetYaw ?? orbitYaw) / stepDeg);
-        focusNodeByIndex(current + Number(button.dataset.step));
-      });
-    });
     let dragAxis = null;
     const mobileOrbitMq = window.matchMedia('(max-width: 900px)');
     let isMobileOrbit = mobileOrbitMq.matches;
