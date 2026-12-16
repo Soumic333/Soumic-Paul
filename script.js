@@ -733,7 +733,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let dragStartX = 0;
     let dragStartY = 0;
     let lastX = 0;
-    let startYaw = 0;
     let pauseOrbitUntil = 0;
     let isHoveringCard = false;
     let prevClosestIdx = -1;
@@ -742,19 +741,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Each card is tangent to the circle. Leave a gap between adjacent edges.
     const computeMobileOrbitRadius = () => (surrealRing.offsetWidth / 2 + 10) / Math.tan(Math.PI / totalNodes);
-    const count = surrealVoid.querySelector('.dispatch-count');
-    const pause = surrealVoid.querySelector('.dispatch-pause');
-    let paused = prefersReduced;
-    function syncPause() {
-      pause.classList.toggle('is-paused', paused);
-      pause.setAttribute('aria-label', paused ? 'Resume rotation' : 'Pause rotation');
-    }
-    syncPause();
-    pause.addEventListener('click', () => {
-      paused = !paused;
-      if (!paused) pauseOrbitUntil = 0;
-      syncPause();
-    });
     surrealVoid.querySelectorAll('[data-step]').forEach(button => {
       button.addEventListener('click', () => {
         const current = Math.round(-(targetYaw ?? orbitYaw) / stepDeg);
@@ -793,9 +779,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let wave = 0;
     const renderSurrealOrbit = () => {
       const radius = orbitRadiusCached;
-      if (isMobileOrbit && surrealRing._yaw === orbitYaw && surrealRing._radius === radius) return;
-      surrealRing._yaw = orbitYaw;
-      surrealRing._radius = radius;
       const ringT = isMobileOrbit
         ? `translateZ(-${radius}px)`
         : `rotateX(${(orbitPitch + passivePitchTilt).toFixed(2)}deg)`;
@@ -804,6 +787,7 @@ document.addEventListener('DOMContentLoaded', () => {
         surrealRing._prevT = ringT;
       }
 
+      const motionScale = isMobileOrbit ? 0.35 : 1;
       let closestIdx = 0;
       let highestFrontness = -2;
 
@@ -820,12 +804,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // On small screens keep solid, evenly spaced faces. The rear faces
         // are culled by CSS, so no opacity threshold can cut through a card.
         let pose = `rotateY(${angleDeg.toFixed(3)}deg) translateZ(${radius}px)`;
-        if (!isMobileOrbit) {
-          const y = Math.sin(rad * 2 + wave) * 18;
-          const pulse = Math.cos(rad * 3 - wave) * 16;
-          const tilt = Math.sin(rad + wave * 0.5) * -5.2;
-          pose += ` translate3d(0,${y.toFixed(1)}px,${pulse.toFixed(1)}px) rotateZ(${tilt.toFixed(2)}deg)`;
-        }
+        const y = Math.sin(rad * 2 + wave) * 18 * motionScale;
+        const pulse = Math.cos(rad * 3 - wave) * 16 * motionScale;
+        const tilt = Math.sin(rad + wave * 0.5) * -5.2 * motionScale;
+        pose += ` translate3d(0,${y.toFixed(1)}px,${pulse.toFixed(1)}px) rotateZ(${tilt.toFixed(2)}deg)`;
         card.style.transform = pose;
         const opacity = isMobileOrbit ? '' : Math.max(0.24, Math.min(1, (frontness + 1.15) / 1.82)).toFixed(2);
         if (card._prevOp !== opacity) {
@@ -841,7 +823,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (closestIdx !== prevClosestIdx) {
         prevClosestIdx = closestIdx;
-        count.textContent = [closestIdx + 1, totalNodes].map(n => String(n).padStart(2, '0')).join(' / ');
         surrealCards.forEach((card, i) => {
           card.classList.toggle('is-orb-focus', i === closestIdx);
         });
@@ -885,13 +866,12 @@ document.addEventListener('DOMContentLoaded', () => {
           velYaw *= Math.pow(0.9, dt60);
         } else {
           velYaw = 0;
-          if (!isHoveringCard && now > pauseOrbitUntil && !paused) {
-            if (isMobileOrbit) focusNodeByIndex(prevClosestIdx + 1);
-            else orbitYaw -= 0.16 * dt60;
+          if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
+            orbitYaw -= 0.16 * dt60;
           }
         }
       }
-      if (!paused && !isMobileOrbit) wave += dt60 * .02;
+      if (!prefersReduced) wave += dt60 * .02;
       renderSurrealOrbit();
       voidRafId = requestAnimationFrame(animateVoidLoop);
     };
@@ -905,10 +885,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const voidObserver = new IntersectionObserver((entries) => {
       isVoidVisible = entries[0].isIntersecting;
-      if (isVoidVisible) {
-        if (isMobileOrbit) pauseOrbitUntil = performance.now() + 4800;
-        startVoidLoop();
-      }
+      if (isVoidVisible) startVoidLoop();
     }, { threshold: 0.05 });
     voidObserver.observe(surrealVoid || surrealStage);
 
@@ -950,7 +927,6 @@ document.addEventListener('DOMContentLoaded', () => {
       dragStartX = e.clientX;
       dragStartY = e.clientY;
       lastX = e.clientX;
-      startYaw = orbitYaw;
       lastVoidMoveTs = performance.now();
       velYaw = 0;
       surrealStage.classList.add('is-dragging');
@@ -993,15 +969,7 @@ document.addEventListener('DOMContentLoaded', () => {
       isDraggingVoid = false;
       dragAxis = null;
       isHoveringCard = false;
-      if (isMobileOrbit) {
-        const distance = lastX - dragStartX;
-        const startIndex = Math.round(-startYaw / stepDeg);
-        const nearest = Math.round(-orbitYaw / stepDeg);
-        // A short deliberate swipe advances one face, a longer drag settles
-        // on the nearest one without skipping past the card under the finger.
-        focusNodeByIndex(Math.abs(distance) > 28 && nearest === startIndex
-          ? startIndex - Math.sign(distance) : nearest);
-      }
+      if (hasMovedVoid) pauseOrbitUntil = 0;
       passivePitchTilt = 0;
       surrealStage.classList.remove('is-dragging');
     };
@@ -4520,7 +4488,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const gmail = contact.querySelector('.relay-launch');
     const app = contact.querySelector('.relay-app');
     const topics = contact.querySelectorAll('[data-subject]');
-    const greeting = contact.querySelector('.relay-greeting');
+    const message = contact.querySelector('#relay-message');
     const status = contact.querySelector('[role="status"]');
     const hint = status.textContent;
     const copy = contact.querySelector('#mailboxCopyBtn');
@@ -4532,19 +4500,19 @@ document.addEventListener('DOMContentLoaded', () => {
       closeTimer = setTimeout(() => box.classList.remove('is-opening'), 2400);
     }
 
-    function prepareDraft(topic) {
-      const {subject, message} = topic.dataset;
-      const body = 'Hi Soumic,\r\n\r\n' + message + '\r\n\r\n';
-      for (const button of topics) button.setAttribute('aria-pressed', String(button === topic));
-      greeting.textContent = message;
+    function prepareDraft() {
+      const subject = contact.querySelector('[data-subject][aria-pressed="true"]').dataset.subject;
+      const body = message.value;
       const params = new URLSearchParams({view: 'cm', fs: '1', to: email, su: subject, body});
       gmail.search = params.toString();
       app.href = box.href = address.href + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     }
 
-    prepareDraft(topics[0]);
+    prepareDraft();
+    message.addEventListener('input', prepareDraft);
     topics.forEach(topic => topic.addEventListener('click', () => {
-      prepareDraft(topic);
+      for (const button of topics) button.setAttribute('aria-pressed', String(button === topic));
+      prepareDraft();
       liftLetter();
     }));
     for (const link of [box, gmail, app]) link.addEventListener('click', liftLetter);

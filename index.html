@@ -521,9 +521,7 @@
         </div>
         <div class="dispatch-controls" role="group" aria-label="Milestone navigation">
           <button type="button" aria-label="Previous milestone" data-step="-1">←</button>
-          <span class="dispatch-count">01 / 06</span>
           <button type="button" aria-label="Next milestone" data-step="1">→</button>
-          <button type="button" class="dispatch-pause" aria-label="Pause rotation"></button>
         </div>
 
       </div>
@@ -2055,19 +2053,19 @@
             <fieldset>
               <legend>What’s on your mind?</legend>
               <div class="relay-topics">
-                <button type="button" aria-pressed="true" data-subject="Hello from your portfolio" data-message="I saw your portfolio and wanted to say hello.">Say hello</button>
-                <button type="button" aria-pressed="false" data-subject="Engineering collaboration" data-message="I’d like to work with you on an engineering project. Could we talk about the design?">Engineering</button>
-                <button type="button" aria-pressed="false" data-subject="AI advertising project" data-message="I’m planning an ad campaign and would love to discuss a film for our brand.">AI Advertising</button>
+                <button type="button" aria-pressed="true" data-subject="Hello from your portfolio">Say hello</button>
+                <button type="button" aria-pressed="false" data-subject="Engineering collaboration">Engineering</button>
+                <button type="button" aria-pressed="false" data-subject="AI advertising project">AI Advertising</button>
               </div>
             </fieldset>
-            <div class="relay-postcard" aria-live="polite">
+            <div class="relay-postcard">
               <svg class="relay-postmark" viewBox="0 0 100 64" aria-hidden="true" fill="none" stroke="currentColor">
                 <circle cx="65" cy="32" r="30"/><circle cx="65" cy="32" r="25" stroke-dasharray="2 3"/>
                 <path d="M2 23q12 -7 24 0t23 0M2 32q12 -7 24 0t23 0M2 41q12 -7 24 0t23 0"/>
                 <path d="M53 31l29-13-11 29-5-12zM66 35l16-17" stroke-width="2" stroke-linejoin="round"/>
               </svg>
-              <p>Hi Soumic,</p>
-              <p class="relay-greeting">I saw your portfolio and wanted to say hello.</p>
+              <label for="relay-message">Your message</label>
+              <textarea id="relay-message" rows="4" placeholder="Write your message here…"></textarea>
             </div>
             <div class="relay-actions">
               <a class="relay-launch" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=soumic44@gmail.com" target="_blank" rel="noopener noreferrer">

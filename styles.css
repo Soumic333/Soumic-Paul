@@ -4294,10 +4294,6 @@ body.shelby-archive {
   gap: 12px;
   position: relative;
   z-index: 6;
-  color: #ffe5b1;
-  font: 600 12px var(--font-display);
-  letter-spacing: .12em;
-  font-variant-numeric: tabular-nums;
 }
 .dispatch-controls button {
   width: 44px;
@@ -4308,22 +4304,6 @@ body.shelby-archive {
   color: #ffda88;
   font-size: 20px;
   cursor: pointer;
-}
-.dispatch-pause::before {
-  content: "";
-  display: block;
-  margin: auto;
-  width: 4px;
-  height: 14px;
-  border-inline: 4px solid;
-  box-sizing: content-box;
-}
-.dispatch-pause.is-paused::before {
-  width: 0;
-  height: 0;
-  border: 8px solid transparent;
-  border-right: 0;
-  border-left: 12px solid;
 }
 .dispatch-controls button:is(:hover,:focus-visible) { color: #8bebff; border-color: currentColor; }
 
@@ -4836,8 +4816,22 @@ body.shelby-archive {
   color: #ffe9c1;
   font: italic 600 24px/1.23 'Hero Serif', var(--font-serif);
 }
-.relay-postmark { width: 84px; float: right; color: #91eaf1; transform: rotate(-12deg); }
-.relay-greeting { margin-top: 10px; font: 500 15px/1.65 var(--font-sans); }
+.relay-postmark { margin-bottom: 9px; width: 64px; float: right; color: #91eaf1; transform: rotate(-12deg); }
+#relay-message {
+  display: block;
+  clear: both;
+  width: 100%;
+  padding: 10px;
+  resize: vertical;
+  background: #080f11;
+  border: 1px solid #526063;
+  border-radius: 4px;
+  color: #fff0d3;
+  caret-color: var(--signal);
+  font: 500 16px/1.5 var(--font-sans);
+}
+#relay-message::placeholder { color: #b3b4ae; }
+#relay-message:focus { outline: 2px solid var(--signal); }
 .relay-actions { display: flex; gap: 12px; margin-top: 22px; }
 .relay-actions a {
   flex: 1;
@@ -4885,7 +4879,6 @@ body.shelby-archive {
   .relay-actions { gap: 7px; }
   .relay-actions a { font-size: 13px; }
   .relay-postmark { width: 60px; }
-  .relay-greeting { font-size: 14px; }
   .relay-topics button { padding: 10px 9px; font-size: 12px; }
   .relay-address a { font-size: 15px; }
   .relay-address a svg { display: none; }
