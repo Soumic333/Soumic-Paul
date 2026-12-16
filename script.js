@@ -733,14 +733,34 @@ document.addEventListener('DOMContentLoaded', () => {
     let dragStartX = 0;
     let dragStartY = 0;
     let lastX = 0;
-    let lastY = 0;
+    let startYaw = 0;
     let pauseOrbitUntil = 0;
     let isHoveringCard = false;
     let prevClosestIdx = -1;
     let isVoidVisible = false;
     let voidRafId = null;
 
-    const computeMobileOrbitRadius = () => Math.max(114, Math.min(182, window.innerWidth * 0.34));
+    // Each card is tangent to the circle. Leave a gap between adjacent edges.
+    const computeMobileOrbitRadius = () => (surrealRing.offsetWidth / 2 + 10) / Math.tan(Math.PI / totalNodes);
+    const count = surrealVoid.querySelector('.dispatch-count');
+    const pause = surrealVoid.querySelector('.dispatch-pause');
+    let paused = prefersReduced;
+    function syncPause() {
+      pause.classList.toggle('is-paused', paused);
+      pause.setAttribute('aria-label', paused ? 'Resume rotation' : 'Pause rotation');
+    }
+    syncPause();
+    pause.addEventListener('click', () => {
+      paused = !paused;
+      if (!paused) pauseOrbitUntil = 0;
+      syncPause();
+    });
+    surrealVoid.querySelectorAll('[data-step]').forEach(button => {
+      button.addEventListener('click', () => {
+        const current = Math.round(-(targetYaw ?? orbitYaw) / stepDeg);
+        focusNodeByIndex(current + Number(button.dataset.step));
+      });
+    });
     let dragAxis = null;
     const mobileOrbitMq = window.matchMedia('(max-width: 900px)');
     let isMobileOrbit = mobileOrbitMq.matches;
@@ -752,13 +772,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mobileOrbitMq.addEventListener) {
       mobileOrbitMq.addEventListener('change', () => {
         syncMobileOrbitMetrics();
-        renderSurrealOrbit(performance.now());
+        renderSurrealOrbit();
       });
     }
     if ('ResizeObserver' in window) {
       new ResizeObserver(() => {
         syncMobileOrbitMetrics();
-        renderSurrealOrbit(performance.now());
+        renderSurrealOrbit();
       }).observe(surrealStage);
     }
     let orbitResizeTimer = null;
@@ -766,22 +786,23 @@ document.addEventListener('DOMContentLoaded', () => {
       clearTimeout(orbitResizeTimer);
       orbitResizeTimer = setTimeout(() => {
         syncMobileOrbitMetrics();
-        renderSurrealOrbit(performance.now());
+        renderSurrealOrbit();
       }, 60);
     }, { passive: true });
 
-    const renderSurrealOrbit = (nowTime = 0) => {
+    let wave = 0;
+    const renderSurrealOrbit = () => {
       const radius = orbitRadiusCached;
-      const totalPitch = orbitPitch + passivePitchTilt;
-      const ringT = `rotateX(${totalPitch.toFixed(2)}deg)`;
+      if (isMobileOrbit && surrealRing._yaw === orbitYaw && surrealRing._radius === radius) return;
+      surrealRing._yaw = orbitYaw;
+      surrealRing._radius = radius;
+      const ringT = isMobileOrbit
+        ? `translateZ(-${radius}px)`
+        : `rotateX(${(orbitPitch + passivePitchTilt).toFixed(2)}deg)`;
       if (surrealRing._prevT !== ringT) {
         surrealRing.style.transform = ringT;
         surrealRing._prevT = ringT;
       }
-
-      const arcAmp = isMobileOrbit ? 7 : 18;
-      const pulseAmp = isMobileOrbit ? 6 : 16;
-      const tiltAmp = isMobileOrbit ? 2.4 : 5.2;
 
       let closestIdx = 0;
       let highestFrontness = -2;
@@ -796,30 +817,20 @@ document.addEventListener('DOMContentLoaded', () => {
           closestIdx = i;
         }
 
-        const waveT = nowTime * 0.0012;
-        const floatArcY = Math.sin(rad * 2 + waveT) * arcAmp;
-        const radialPulse = radius + Math.cos(rad * 3 - waveT) * pulseAmp;
-        const tiltZ = Math.sin(rad + waveT * 0.5) * -tiltAmp;
-
-        let cardOpacity;
-        if (isMobileOrbit) {
-          cardOpacity = frontness <= -0.18
-            ? 0
-            : (frontness >= 0.45 ? 1 : Math.min(1, 0.45 + (frontness + 0.18) * 0.87));
-          const pe = frontness <= -0.18 ? 'none' : '';
-          if (card._prevPe !== pe) { card.style.pointerEvents = pe; card._prevPe = pe; }
-          const depthScale = 0.84 + Math.max(0, (frontness + 1) * 0.5) * 0.16;
-          card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg) scale3d(${depthScale.toFixed(3)}, ${depthScale.toFixed(3)}, 1)`;
-        } else {
-          cardOpacity = Math.max(0.24, Math.min(1, (frontness + 1.15) / 1.82));
-          if (card._prevPe !== '') { card.style.pointerEvents = ''; card._prevPe = ''; }
-          card.style.transform = `rotateY(${angleDeg.toFixed(2)}deg) translateZ(${radialPulse.toFixed(1)}px) translateY(${floatArcY.toFixed(1)}px) rotateZ(${tiltZ.toFixed(2)}deg)`;
+        // On small screens keep solid, evenly spaced faces. The rear faces
+        // are culled by CSS, so no opacity threshold can cut through a card.
+        let pose = `rotateY(${angleDeg.toFixed(3)}deg) translateZ(${radius}px)`;
+        if (!isMobileOrbit) {
+          const y = Math.sin(rad * 2 + wave) * 18;
+          const pulse = Math.cos(rad * 3 - wave) * 16;
+          const tilt = Math.sin(rad + wave * 0.5) * -5.2;
+          pose += ` translate3d(0,${y.toFixed(1)}px,${pulse.toFixed(1)}px) rotateZ(${tilt.toFixed(2)}deg)`;
         }
-
-        const opStr = cardOpacity.toFixed(2);
-        if (card._prevOp !== opStr) {
-          card.style.opacity = opStr;
-          card._prevOp = opStr;
+        card.style.transform = pose;
+        const opacity = isMobileOrbit ? '' : Math.max(0.24, Math.min(1, (frontness + 1.15) / 1.82)).toFixed(2);
+        if (card._prevOp !== opacity) {
+          card.style.opacity = opacity;
+          card._prevOp = opacity;
         }
         const zStr = String(Math.round((frontness + 1) * 50));
         if (card._prevZ !== zStr) {
@@ -830,6 +841,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (closestIdx !== prevClosestIdx) {
         prevClosestIdx = closestIdx;
+        count.textContent = [closestIdx + 1, totalNodes].map(n => String(n).padStart(2, '0')).join(' / ');
         surrealCards.forEach((card, i) => {
           card.classList.toggle('is-orb-focus', i === closestIdx);
         });
@@ -841,6 +853,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const desiredMod = -normalizedIdx * stepDeg;
       const currentMod = orbitYaw;
       const diff = ((desiredMod - currentMod) % 360 + 540) % 360 - 180;
+      velYaw = 0;
       targetYaw = currentMod + diff;
       pauseOrbitUntil = performance.now() + 4800;
     };
@@ -858,7 +871,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (targetYaw !== null) {
         const delta = targetYaw - orbitYaw;
-        orbitYaw += delta * (1 - Math.pow(1 - 0.11, dt60));
+        orbitYaw += prefersReduced ? delta : delta * (1 - Math.pow(1 - 0.11, dt60));
         if (Math.abs(delta) < 0.12) {
           orbitYaw = targetYaw;
           targetYaw = null;
@@ -872,12 +885,14 @@ document.addEventListener('DOMContentLoaded', () => {
           velYaw *= Math.pow(0.9, dt60);
         } else {
           velYaw = 0;
-          if (!isHoveringCard && now > pauseOrbitUntil && !prefersReduced) {
-            orbitYaw -= 0.16 * dt60;
+          if (!isHoveringCard && now > pauseOrbitUntil && !paused) {
+            if (isMobileOrbit) focusNodeByIndex(prevClosestIdx + 1);
+            else orbitYaw -= 0.16 * dt60;
           }
         }
       }
-      renderSurrealOrbit(now);
+      if (!paused && !isMobileOrbit) wave += dt60 * .02;
+      renderSurrealOrbit();
       voidRafId = requestAnimationFrame(animateVoidLoop);
     };
 
@@ -890,7 +905,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const voidObserver = new IntersectionObserver((entries) => {
       isVoidVisible = entries[0].isIntersecting;
-      if (isVoidVisible) startVoidLoop();
+      if (isVoidVisible) {
+        if (isMobileOrbit) pauseOrbitUntil = performance.now() + 4800;
+        startVoidLoop();
+      }
     }, { threshold: 0.05 });
     voidObserver.observe(surrealVoid || surrealStage);
 
@@ -932,7 +950,7 @@ document.addEventListener('DOMContentLoaded', () => {
       dragStartX = e.clientX;
       dragStartY = e.clientY;
       lastX = e.clientX;
-      lastY = e.clientY;
+      startYaw = orbitYaw;
       lastVoidMoveTs = performance.now();
       velYaw = 0;
       surrealStage.classList.add('is-dragging');
@@ -975,7 +993,15 @@ document.addEventListener('DOMContentLoaded', () => {
       isDraggingVoid = false;
       dragAxis = null;
       isHoveringCard = false;
-      pauseOrbitUntil = 0;
+      if (isMobileOrbit) {
+        const distance = lastX - dragStartX;
+        const startIndex = Math.round(-startYaw / stepDeg);
+        const nearest = Math.round(-orbitYaw / stepDeg);
+        // A short deliberate swipe advances one face, a longer drag settles
+        // on the nearest one without skipping past the card under the finger.
+        focusNodeByIndex(Math.abs(distance) > 28 && nearest === startIndex
+          ? startIndex - Math.sign(distance) : nearest);
+      }
       passivePitchTilt = 0;
       surrealStage.classList.remove('is-dragging');
     };
@@ -984,11 +1010,20 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('pointercancel', endVoidDrag);
 
     surrealCards.forEach((card, i) => {
-      card.addEventListener('mouseenter', () => {
-        isHoveringCard = true;
+      card.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'mouse') isHoveringCard = true;
       });
-      card.addEventListener('mouseleave', () => {
+      card.addEventListener('pointerleave', () => {
         isHoveringCard = false;
+      });
+      card.addEventListener('focus', () => {
+        if (card.matches(':focus-visible')) focusNodeByIndex(i);
+      });
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          focusNodeByIndex(i);
+        }
       });
       card.addEventListener('click', () => {
         if (hasMovedVoid) return;
@@ -996,7 +1031,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    renderSurrealOrbit(0);
+    renderSurrealOrbit();
   }
 
   /* =========================================================
@@ -1065,7 +1100,7 @@ document.addEventListener('DOMContentLoaded', () => {
       role: "Assistant Director – Administration",
       tenure: "JAN 2025 – PRESENT",
       scene: "01",
-      take: "EXEC // DIR",
+      take: "ADMIN",
       roll: "2025-SP",
       spec: { shutter: "1/1000s", aperture: "f/1.4", focal: "50mm PRIME" },
       img: "assets/AUST_RC.png",
@@ -1073,12 +1108,12 @@ document.addEventListener('DOMContentLoaded', () => {
       imgAlt: "AUST Robotics Club Official Insignia",
       index: "REC // 01",
       seal: "OFFICIAL DISPATCH RECORD",
-      narrative: "Oversee high-stakes administrative operations, coordinate cross-team engineering workflows, govern schedules, and drive large-scale organizational initiatives across the university.",
+      narrative: "I coordinate engineering teams, schedules and event logistics for the AUST Robotics Club.",
       points: [
-        "Led end-to-end planning and flawless execution of 2 major national robotics events.",
-        "Coordinated 200+ event participants and 70+ operational volunteers on the ground.",
-        "Managed vendor negotiations, equipment procurement, and comprehensive event logistics.",
-        "Engineered cross-functional frameworks for prompt conflict resolution and execution."
+        "Led planning and delivery for two national robotics events.",
+        "Coordinated 200+ participants and 70+ volunteers.",
+        "Negotiated with vendors and sourced equipment.",
+        "Set up a process for teams to resolve conflicts during events."
       ],
       citation: "REF: ARC-ADM-2025-SP"
     },
@@ -1095,11 +1130,11 @@ document.addEventListener('DOMContentLoaded', () => {
       imgAlt: "Tickify Brand Emblem",
       index: "REC // 02",
       seal: "CAMPUS LIAISON DOSSIER",
-      narrative: "Representing Tickify within the university ecosystem — driving strategic awareness, successfully onboarding student creators, and channeling vital user feedback directly back to the engineering team.",
+      narrative: "I help student creators get started with Tickify and bring their feedback to the engineering team.",
       points: [
-        "Spearheading campus-wide outreach to onboard engineering & tech creator cohorts.",
-        "Formulating viral promotional blueprints for university events and student festivals.",
-        "Synthesizing bi-weekly user friction telemetry for core product leads."
+        "Introduce engineering and technology students to Tickify.",
+        "Plan promotions for campus events and festivals.",
+        "Report recurring user issues to product leads."
       ],
       citation: "REF: TCK-AMB-2026-SP"
     },
@@ -1108,7 +1143,7 @@ document.addEventListener('DOMContentLoaded', () => {
       role: "National Round Qualifier",
       tenure: "2025 // NATIONAL STAGE",
       scene: "03",
-      take: "NAT-FINALS",
+      take: "NATIONAL",
       roll: "2025-NAT",
       spec: { shutter: "1/1000s", aperture: "f/2.8", focal: "85mm TELE" },
       img: "assets/HSBC_Logo.svg",
@@ -1116,11 +1151,11 @@ document.addEventListener('DOMContentLoaded', () => {
       imgAlt: "HSBC Business Case Official Emblem",
       index: "REC // 03",
       seal: "STRATEGIC COMPETITION RECORD",
-      narrative: "Competed in Bangladesh's foremost undergraduate business strategy arena, formulating high-impact turnaround blueprints under strict time-lock constraints.",
+      narrative: "I represented AUST in the HSBC Business Case Competition, developing a business turnaround plan under a six-hour deadline.",
       points: [
-        "Synthesized multi-tiered financial models and corporate risk mitigation frameworks under 6-hour pressure windows.",
-        "Architected boardroom-grade pitch decks delivered before senior banking executives and management consultants.",
-        "Advanced through rigorous university preliminaries to represent AUST on the national qualifying stage."
+        "Built financial models and assessed risks to the proposed strategy.",
+        "Prepared pitch decks for banking executives and management consultants.",
+        "Advanced through the university preliminaries to the national qualifying round."
       ],
       citation: "REF: HSBC-BC-2025-NAT"
     }
@@ -1133,13 +1168,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const lensFocalSpec = document.getElementById('lensFocalSpec');
   const clapperArmTop = document.getElementById('clapperArmTop');
   const filmClapperboard = document.getElementById('filmClapperboard');
-  const lensOuterBezel = document.getElementById('lensOuterBezel');
-    const lensStreak = document.getElementById('lensAnamorphicStreak');
+  const lensStreak = document.getElementById('lensAnamorphicStreak');
   const cineLensBarrel = document.getElementById('cineLensBarrel');
   const clapperSticksAssembly = document.getElementById('clapperSticksAssembly');
 
-  let bezelRotation = 0;
-  let distanceRotation = 0;
+
 
   // Running 24 FPS Cinema Timecode (only ticks when Leadership section is in view)
   let timecodeFrames = 18;
@@ -1150,7 +1183,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const leadershipSection = document.getElementById('leadership');
   let isLeadershipVisible = false;
 
-  if (leadershipSection && timecodeEl) {
+  if (leadershipSection && timecodeEl && !prefersReduced) {
     let timecodeTimer = null;
     const tickTimecode = () => {
       if (document.hidden) return;
@@ -1198,7 +1231,7 @@ document.addEventListener('DOMContentLoaded', () => {
       filmClapperboard.classList.add('board-vibrate');
     }
   }
-  window.triggerClapperSnap = triggerClapperSnap;
+
 
   function renderLeadershipRecord(recIndex) {
     const data = leadershipRecords[recIndex];
@@ -1272,7 +1305,7 @@ document.addEventListener('DOMContentLoaded', () => {
       void slateValRoll.offsetWidth;
       slateValRoll.classList.add('val-pop');
     }
-    if (slateValDirector) slateValDirector.innerText = `SOUMIC PAUL // ${data.role}`;
+    if (slateValDirector) slateValDirector.innerText = data.role;
     if (slateValDate) slateValDate.innerText = data.tenure;
 
     if (slateNarrativeText) {
@@ -1283,53 +1316,51 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (slateCitation) slateCitation.innerText = data.citation;
   }
-  window.renderLeadershipRecord = renderLeadershipRecord;
+  if (clapperTabs.length) {
+    const panel = document.getElementById('leadership-panel');
+    let activeScene = 0;
+    function selectScene(index) {
+      if (index === activeScene) return;
+      activeScene = index;
+      clapperTabs.forEach((tab, i) => {
+        tab.classList.toggle('active', i === index);
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+      });
+      panel.setAttribute('aria-labelledby', clapperTabs[index].id);
+      renderLeadershipRecord(index);
+    }
 
-  // Global scene switch caller for robust click response
-  let activeSceneIndex = 0;
-  window.switchLeadershipScene = function(index) {
-    if (typeof index !== 'number' || index < 0 || index >= leadershipRecords.length) return;
-    activeSceneIndex = index;
-    const tabs = document.querySelectorAll('.clapper-scene-tab');
-    tabs.forEach((t, i) => {
-      if (i === index) {
-        t.classList.add('active');
-        t.setAttribute('aria-selected', 'true');
-      } else {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      }
-    });
-    renderLeadershipRecord(index);
-  };
-
-  window.triggerLensInteraction = function() {
-    renderLeadershipRecord(activeSceneIndex);
-  };
-
-  // Scene tab click handling
-  if (clapperTabs.length > 0) {
     clapperTabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => {
-        window.switchLeadershipScene(index);
-      });
-
-      // Keyboard arrow navigation
-      tab.addEventListener('keydown', (e) => {
-        let targetIndex = -1;
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-          targetIndex = (index + 1) % clapperTabs.length;
-        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-          targetIndex = (index - 1 + clapperTabs.length) % clapperTabs.length;
-        }
-
-        if (targetIndex !== -1) {
-          e.preventDefault();
-          clapperTabs[targetIndex].focus();
-          window.switchLeadershipScene(targetIndex);
-        }
+      tab.addEventListener('click', () => selectScene(index));
+      tab.addEventListener('keydown', event => {
+        const n = clapperTabs.length;
+        const keyTargets = {
+          ArrowLeft: (index + n - 1) % n,
+          ArrowUp: (index + n - 1) % n,
+          ArrowRight: (index + 1) % n,
+          ArrowDown: (index + 1) % n,
+          Home: 0,
+          End: n - 1
+        };
+        const next = keyTargets[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        selectScene(next);
+        clapperTabs[next].focus();
       });
     });
+
+    cineLensBarrel.addEventListener('click', () => selectScene((activeScene + 1) % clapperTabs.length));
+    clapperSticksAssembly.addEventListener('click', triggerClapperSnap);
+    for (const control of [cineLensBarrel, clapperSticksAssembly]) {
+      control.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          control.click();
+        }
+      });
+    }
   }
 
   /* =========================================================
@@ -4480,66 +4511,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // The spacebox previews a draft. Only the visitor's email app can send it.
-  const contact = document.querySelector('#contact');
+  // Let the visitor choose a mail client. No messages pass through the site.
+  const contact = document.getElementById('contact');
   if (contact) {
     const box = contact.querySelector('.spacebox');
-    const model = box.querySelector('.relay-model');
-    const caption = box.querySelector('.relay-caption');
-    const form = contact.querySelector('.relay-form');
-    const address = form.querySelector('a[href^="mailto:"]');
-    const copy = form.querySelector('#mailboxCopyBtn');
-    const subject = form.querySelector('input');
-    const message = form.querySelector('textarea');
-    const topics = form.querySelectorAll('[data-subject]');
-    const status = form.querySelector('[role="status"]');
+    const address = contact.querySelector('.relay-address a');
+    const email = address.textContent.trim();
+    const gmail = contact.querySelector('.relay-launch');
+    const app = contact.querySelector('.relay-app');
+    const topics = contact.querySelectorAll('[data-subject]');
+    const greeting = contact.querySelector('.relay-greeting');
+    const status = contact.querySelector('[role="status"]');
     const hint = status.textContent;
-    let open = false;
-    let frame = 0;
-    let animation;
+    const copy = contact.querySelector('#mailboxCopyBtn');
+    let closeTimer;
 
-    function setBox(next) {
-      if (next === open) return;
-      open = next;
-      box.setAttribute('aria-pressed', String(open));
-      box.setAttribute('aria-label', open ? 'Close the 3D spacebox' : 'Open the 3D spacebox');
-      caption.textContent = open ? 'Close spacebox' : 'Open spacebox';
-
-      // A 5 × 5 sheet of rendered poses lets the hinge reverse mid-motion.
-      cancelAnimationFrame(animation);
-      const from = frame;
-      const to = open ? 24 : 0;
-      const start = performance.now();
-      function play(now) {
-        const t = prefersReduced ? 1 : Math.min(1, Math.max(0, now - start) / (Math.abs(to - from) * 36));
-        frame = Math.round(from + (to - from) * (1 - Math.cos(t * Math.PI)) / 2);
-        model.style.backgroundPosition = `${(frame % 5) * 25}% ${Math.floor(frame / 5) * 25}%`;
-        if (t < 1) animation = requestAnimationFrame(play);
-      }
-      if (from !== to) play(start);
+    function liftLetter() {
+      clearTimeout(closeTimer);
+      box.classList.add('is-opening');
+      closeTimer = setTimeout(() => box.classList.remove('is-opening'), 2400);
     }
 
-    box.addEventListener('click', () => setBox(!open));
-    function reflectTopic() {
-      topics.forEach(button => {
-        button.setAttribute('aria-pressed', String(button.dataset.subject === subject.value));
-      });
+    function prepareDraft(topic) {
+      const {subject, message} = topic.dataset;
+      const body = 'Hi Soumic,\r\n\r\n' + message + '\r\n\r\n';
+      for (const button of topics) button.setAttribute('aria-pressed', String(button === topic));
+      greeting.textContent = message;
+      const params = new URLSearchParams({view: 'cm', fs: '1', to: email, su: subject, body});
+      gmail.search = params.toString();
+      app.href = box.href = address.href + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
     }
-    topics.forEach(button => {
-      button.addEventListener('click', () => {
-        subject.value = button.dataset.subject;
-        subject.dispatchEvent(new Event('input', { bubbles: true }));
-      });
-    });
-    form.addEventListener('focusin', event => {
-      if (event.target === subject || event.target === message) setBox(true);
-    });
-    form.addEventListener('input', event => {
-      event.target.setCustomValidity('');
-      status.textContent = hint;
-      reflectTopic();
-      setBox(true);
-    });
+
+    prepareDraft(topics[0]);
+    topics.forEach(topic => topic.addEventListener('click', () => {
+      prepareDraft(topic);
+      liftLetter();
+    }));
+    for (const link of [box, gmail, app]) link.addEventListener('click', liftLetter);
 
     let copyTimer;
     copy.addEventListener('click', async () => {
@@ -4561,24 +4569,6 @@ document.addEventListener('DOMContentLoaded', () => {
         label.textContent = 'Copy';
         status.textContent = hint;
       }, 3500);
-    });
-
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      for (const field of [subject, message]) {
-        if (!field.value.trim()) {
-          field.setCustomValidity('Please enter some text.');
-          field.reportValidity();
-          return;
-        }
-      }
-      clearTimeout(copyTimer);
-      copy.querySelector('span').textContent = 'Copy';
-      setBox(false);
-      status.textContent = 'No email app? Copy the address above and use your preferred inbox.';
-      const title = encodeURIComponent(subject.value.trim());
-      const body = encodeURIComponent(message.value.trim());
-      window.location.href = `${address.href}?subject=${title}&body=${body}`;
     });
   }
 });

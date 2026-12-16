@@ -428,7 +428,7 @@
             <span>VERIFIED HIGHLIGHTS &amp; PRODUCTIONS</span>
           </div>
           <h3 class="gazette-paper-title surreal-void-title" data-text="MILESTONE DISPATCHES">MILESTONE DISPATCHES</h3>
-          <p class="void-orbit-hint">&#8635; DRAG TO ORBIT &bull; CLICK ANY CARD TO FOCUS</p>
+          <p class="void-orbit-hint">Swipe or drag to rotate &bull; Select a card to focus</p>
         </div>
 
         <!-- 3D ORBIT STAGE -->
@@ -518,6 +518,12 @@
               </div>
             </article>
           </div>
+        </div>
+        <div class="dispatch-controls" role="group" aria-label="Milestone navigation">
+          <button type="button" aria-label="Previous milestone" data-step="-1">←</button>
+          <span class="dispatch-count">01 / 06</span>
+          <button type="button" aria-label="Next milestone" data-step="1">→</button>
+          <button type="button" class="dispatch-pause" aria-label="Pause rotation"></button>
         </div>
 
       </div>
@@ -1226,10 +1232,10 @@
       <div class="cine-projector-beam" aria-hidden="true"></div>
       <div class="cine-anamorphic-glow" aria-hidden="true"></div>
 
-      <div class="chapter-badge">LEADERSHIP // CINEMATIC PRODUCTION SLATE</div>
+      <div class="chapter-badge">LEADERSHIP // 03 SCENES</div>
 
       <div class="section-heading-centered">
-        <p class="section-kicker">OPERATIONAL COMMAND &amp; CASE STRATEGY</p>
+        <p class="section-kicker">ROBOTICS &bull; CAMPUS OUTREACH &bull; CASE STRATEGY</p>
         <h2 class="section-title">Investigating leadership through a <em>cinematic lens.</em></h2>
         <div class="brass-rule"></div>
       </div>
@@ -1239,25 +1245,25 @@
         
         <!-- SCENE SELECTOR TABS -->
         <div class="clapper-scene-nav" role="tablist" aria-label="Select leadership production scene">
-          <button class="clapper-scene-tab active" role="tab" aria-selected="true" data-index="0" onclick="switchLeadershipScene(0)">
+          <button class="clapper-scene-tab active" role="tab" aria-selected="true" id="scene-0" aria-controls="leadership-panel" tabindex="0">
             <span class="scene-tab-tag">SCENE 01</span>
             <span class="scene-tab-title">AUST ROBOTICS CLUB</span>
           </button>
-          <button class="clapper-scene-tab" role="tab" aria-selected="false" data-index="1" onclick="switchLeadershipScene(1)">
+          <button class="clapper-scene-tab" role="tab" aria-selected="false" id="scene-1" aria-controls="leadership-panel" tabindex="-1">
             <span class="scene-tab-tag">SCENE 02</span>
             <span class="scene-tab-title">TICKIFY</span>
           </button>
-          <button class="clapper-scene-tab" role="tab" aria-selected="false" data-index="2" onclick="switchLeadershipScene(2)">
+          <button class="clapper-scene-tab" role="tab" aria-selected="false" id="scene-2" aria-controls="leadership-panel" tabindex="-1">
             <span class="scene-tab-tag">SCENE 03</span>
             <span class="scene-tab-title">HSBC BUSINESS CASE</span>
           </button>
         </div>
 
-        <div class="clapper-experience-grid">
+        <div class="clapper-experience-grid" id="leadership-panel" role="tabpanel" aria-labelledby="scene-0">
           
           <!-- LEFT: CINEMATIC CAMERA LENS VIEWING MECHANISM (GENUINE LOGOS, NO COLOR BLENDING) -->
           <div class="lens-viewfinder-column">
-            <div class="cine-lens-barrel" id="cineLensBarrel" onclick="triggerLensInteraction()" title="50mm Cine Prime Lens // Click to Rack Focus & Pulse Iris">
+            <div class="cine-lens-barrel" id="cineLensBarrel" role="button" tabindex="0" aria-label="Show next leadership scene">
               
               <!-- OUTER CINE GEAR TRACK (FOLLOW FOCUS MOTOR RIBS) -->
               <div class="lens-gear-track" id="lensGearTrack"></div>
@@ -1328,7 +1334,7 @@
             </div>
             
             <div class="lens-instruction-pill">
-              <span class="rec-pulse-dot"></span> OPTICAL FOCUS LOCK // 24 FPS
+              <span class="rec-pulse-dot"></span> Tap the lens for the next scene
             </div>
           </div>
 
@@ -1337,7 +1343,7 @@
             <div class="film-clapperboard" id="filmClapperboard">
               
               <!-- TOP HINGED CLAPPER STICKS ASSEMBLY -->
-              <div class="clapper-sticks-assembly" id="clapperSticksAssembly" onclick="triggerClapperSnap()" title="Click to clap the slate!">
+              <div class="clapper-sticks-assembly" id="clapperSticksAssembly" role="button" tabindex="0" aria-label="Clap the slate">
                 <!-- LEFT METAL HINGE BRACKET WITH 3 RIVETS -->
                 <div class="clapper-hinge-bracket">
                   <span class="hinge-rivet rivet-1"></span>
@@ -1361,7 +1367,7 @@
                 
                 <!-- PRODUCTION HEADER ROW -->
                 <div class="slate-grid-row slate-row-production">
-                  <div class="slate-label">PRODUCTION</div>
+                  <div class="slate-label">PROJECT</div>
                   <div class="slate-value slate-val-prod" id="slateValProd">AUST ROBOTICS CLUB</div>
                 </div>
 
@@ -1373,7 +1379,7 @@
                   </div>
                   <div class="slate-cell slate-cell-take">
                     <div class="slate-label">TAKE</div>
-                    <div class="slate-value" id="slateValTake">DIR // ADMIN</div>
+                    <div class="slate-value" id="slateValTake">ADMIN</div>
                   </div>
                   <div class="slate-cell slate-cell-roll">
                     <div class="slate-label">ROLL</div>
@@ -1383,8 +1389,8 @@
 
                 <!-- DIRECTOR ROW -->
                 <div class="slate-grid-row slate-row-director">
-                  <div class="slate-label">DIRECTOR</div>
-                  <div class="slate-value" id="slateValDirector">SOUMIC PAUL // Assistant Director – Administration</div>
+                  <div class="slate-label">ROLE</div>
+                  <div class="slate-value" id="slateValDirector">Assistant Director – Administration</div>
                 </div>
 
                 <!-- DATE ROW (CAMERA ROW REMOVED PER USER INSTRUCTION) -->
@@ -1396,14 +1402,14 @@
                 <!-- EXECUTIVE DOSSIER NARRATIVE & VERIFIED POINTS SECTION -->
                 <div class="slate-dossier-narrative" id="slateDossierNarrative">
                   <p class="slate-narrative-text" id="slateNarrativeText">
-                    Oversee high-stakes administrative operations, coordinate cross-team engineering workflows, govern schedules, and drive large-scale organizational initiatives across the university.
+                    I coordinate engineering teams, schedules and event logistics for the AUST Robotics Club.
                   </p>
 
                   <ul class="slate-verified-points" id="slateVerifiedPoints">
-                    <li>Led end-to-end planning and flawless execution of 2 major national robotics events.</li>
-                    <li>Coordinated 200+ event participants and 70+ operational volunteers on the ground.</li>
-                    <li>Managed vendor negotiations, equipment procurement, and comprehensive event logistics.</li>
-                    <li>Engineered cross-functional frameworks for prompt conflict resolution and execution.</li>
+                    <li>Led planning and delivery for two national robotics events.</li>
+                    <li>Coordinated 200+ participants and 70+ volunteers.</li>
+                    <li>Negotiated with vendors and sourced equipment.</li>
+                    <li>Set up a process for teams to resolve conflicts during events.</li>
                   </ul>
 
                   <div class="slate-meta-footer">
@@ -1993,12 +1999,21 @@
         <p class="contact-intro">Have an idea for a circuit, a film or a campaign? I’d love to hear it.</p>
         <div class="contact-deck">
           <div class="contact-station">
-            <button class="spacebox" type="button" aria-pressed="false" aria-label="Open the 3D spacebox">
+            <a class="spacebox" href="mailto:soumic44@gmail.com" aria-label="Open email app to write to Soumic">
               <span class="relay-orbit" aria-hidden="true"></span>
               <span class="relay-pad" aria-hidden="true"></span>
-              <span class="relay-model" aria-hidden="true"></span>
-              <span class="relay-caption">Open spacebox</span>
-            </button>
+              <span class="relay-model" aria-hidden="true">
+                <span class="mail-rotor">
+                  <span class="mail-face"></span>
+                  <span class="mail-face mail-back"></span>
+                  <span class="mail-wall"></span>
+                  <span class="mail-wall mail-left"></span>
+                  <span class="mail-slot"></span>
+                  <span class="mail-letter"></span>
+                </span>
+              </span>
+              <span class="relay-caption">Open email app</span>
+            </a>
             <!-- Social brand marks from Simple Icons -->
             <div class="social-links" role="group" aria-label="Social profiles and résumé">
               <a href="https://www.linkedin.com/in/soumic-paul-88691528b" target="_blank" rel="noreferrer">
@@ -2022,7 +2037,7 @@
             </div>
           </div>
 
-          <form class="relay-form" id="mailboxComposeForm">
+          <div class="relay-note">
             <div class="relay-address">
               <a href="mailto:soumic44@gmail.com">
                 <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -2038,25 +2053,31 @@
               </button>
             </div>
             <fieldset>
-              <legend>Choose a topic</legend>
+              <legend>What’s on your mind?</legend>
               <div class="relay-topics">
-                <button type="button" aria-pressed="true" data-subject="Engineering collaboration">Engineering</button>
-                <button type="button" aria-pressed="false" data-subject="AI advertising project">AI Advertising</button>
-                <button type="button" aria-pressed="false" data-subject="Hello, Soumic!">Say hello</button>
+                <button type="button" aria-pressed="true" data-subject="Hello from your portfolio" data-message="I saw your portfolio and wanted to say hello.">Say hello</button>
+                <button type="button" aria-pressed="false" data-subject="Engineering collaboration" data-message="I’d like to work with you on an engineering project. Could we talk about the design?">Engineering</button>
+                <button type="button" aria-pressed="false" data-subject="AI advertising project" data-message="I’m planning an ad campaign and would love to discuss a film for our brand.">AI Advertising</button>
               </div>
             </fieldset>
-            <label>Subject
-              <input id="mailboxSubjectInput" value="Engineering collaboration" maxlength="140" required>
-            </label>
-            <label>Message
-              <textarea id="mailboxMsgInput" rows="3" placeholder="Tell me a little about your idea…" required></textarea>
-            </label>
-            <button type="submit" class="relay-launch">
-              Open email draft
-              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8zM11 13 21 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
-            </button>
-            <p class="relay-status" role="status">Review and send the draft in your email app.</p>
-          </form>
+            <div class="relay-postcard" aria-live="polite">
+              <svg class="relay-postmark" viewBox="0 0 100 64" aria-hidden="true" fill="none" stroke="currentColor">
+                <circle cx="65" cy="32" r="30"/><circle cx="65" cy="32" r="25" stroke-dasharray="2 3"/>
+                <path d="M2 23q12 -7 24 0t23 0M2 32q12 -7 24 0t23 0M2 41q12 -7 24 0t23 0"/>
+                <path d="M53 31l29-13-11 29-5-12zM66 35l16-17" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+              <p>Hi Soumic,</p>
+              <p class="relay-greeting">I saw your portfolio and wanted to say hello.</p>
+            </div>
+            <div class="relay-actions">
+              <a class="relay-launch" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=soumic44@gmail.com" target="_blank" rel="noopener noreferrer">
+                Write in Gmail
+                <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8zM11 13 21 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              </a>
+              <a class="relay-app" href="mailto:soumic44@gmail.com">Use email app</a>
+            </div>
+            <p class="relay-status" role="status">You can edit the draft before sending.</p>
+          </div>
         </div>
 
         <div class="film-closing-credits">
