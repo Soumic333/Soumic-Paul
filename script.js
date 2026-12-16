@@ -108,25 +108,34 @@ document.addEventListener('DOMContentLoaded', () => {
     let frame = 0;
     let resumeAt = performance.now() + 1100;
 
-    // Paint a fixed star field once. Only the rings and type need to move.
-    const stars = stage.querySelector('canvas');
-    stars.width = 1200;
-    stars.height = 1040;
-    const sky = stars.getContext('2d');
-    for (let i = 0; i < 540; i++) {
-      const x = Math.random() * stars.width;
-      const y = Math.random() * stars.height;
-      const radius = Math.random() ** 4 * 1.9 + .45;
-      sky.fillStyle = i % 4 ? '#ffdea0' : '#a3f7ff';
-      sky.globalAlpha = Math.random() * .7 + .2;
-      sky.beginPath();
-      sky.arc(x, y, radius, 0, Math.PI * 2);
-      sky.fill();
-      if (i % 36 === 0) {
-        sky.fillRect(x - 9, y, 18, 1);
-        sky.fillRect(x, y - 9, 1, 18);
+    // Size the stars to the full hero so they stay round in portrait and landscape.
+    const stars = hero.querySelector('.orbit-stars');
+    function paintStars() {
+      const width = stars.clientWidth;
+      const height = stars.clientHeight;
+      const scale = Math.min(devicePixelRatio, 2);
+      stars.width = width * scale;
+      stars.height = height * scale;
+      const sky = stars.getContext('2d');
+      sky.scale(scale, scale);
+      const count = width * height / 1100;
+      for (let i = 0; i < count; i++) {
+        const x = Math.random() * width;
+        const y = Math.random() * height;
+        const radius = Math.random() ** 5 * 1.05 + .35;
+        sky.fillStyle = i % 4 ? '#ffdea0' : '#a3f7ff';
+        sky.globalAlpha = Math.random() * .65 + .15;
+        if (x < width * .52 && y < height * .75) sky.globalAlpha *= .47;
+        sky.beginPath();
+        sky.arc(x, y, radius, 0, Math.PI * 2);
+        sky.fill();
+        if (i % 38 === 0) {
+          sky.fillRect(x - 4, y, 8, .6);
+          sky.fillRect(x, y - 4, .6, 8);
+        }
       }
     }
+    new ResizeObserver(paintStars).observe(stars);
 
     function select(index, announce = true) {
       const nextIndex = (index % channels.length + channels.length) % channels.length;
