@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       window.scrollTo({
         top: topPos,
-        behavior: 'smooth'
+        behavior: prefersReduced ? 'instant' : 'smooth'
       });
 
       if (history.pushState) {
@@ -81,271 +81,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  /* =========================================================
-     4B. SYMMETRIC 3D HOLO-BLUEPRINT INTERACTIVE STAGE (180Hz LOCKED)
-     ========================================================= */
-  const heroStage = document.getElementById('heroAiEeeStage');
-  const heroRig = document.getElementById('hero3dRig');
-  const heroSection = document.getElementById('home');
-  const heroArchBackdrop = document.getElementById('heroArchBackdrop');
-  const heroKineticBg = document.getElementById('heroKineticBg');
-  const heroCenterBeacon = document.getElementById('heroCenterBeacon');
-  const heroStagePlinth = document.getElementById('heroStagePlinth');
-  const heroPlinthLink = document.getElementById('heroPlinthLink');
-  const heroPlinthReadout = document.getElementById('heroPlinthReadout');
-  const tvCards = heroRig ? Array.from(heroRig.querySelectorAll('.hero-tv-card')) : [];
+  // Keep the portrait dial in sync with both direct links and the tuner.
+  const tuner = document.querySelector('.hero-tuner');
+  if (tuner) {
+    const needle = document.querySelector('.hero-needle');
+    const channels = [...document.querySelectorAll('.hero-channels a')];
+    const readout = tuner.querySelector('a');
+    let current = 0;
 
-  if (heroStage && heroRig) {
-    let heroVisible = true;
-    let heroPointer = false;
-    let hTargetX = 0;
-    let hTargetY = 0;
-    let hCurX = 0;
-    let hCurY = 0;
-    let heroRaf = null;
-    let lastHeroTs = 0;
-    let prevHeroTransform = '';
-    let prevArchTransform = '';
-    let prevKineticTransform = '';
-    let activeChannelIdx = 0;
-    let pauseScanUntil = 0;
+    function tune(index) {
+      channels[current].classList.remove('is-tuned');
+      current = (index + channels.length) % channels.length;
+      const channel = channels[current];
+      channel.classList.add('is-tuned');
+      needle.style.transform = `rotate(${-75 + 30 * current}deg)`;
+      readout.textContent = `0${current + 1} / ${channel.textContent.trim()}`;
+      readout.href = channel.getAttribute('href');
+    }
 
-    let hHoverPending = false;
-    let hMouseX = 0;
-    let hMouseY = 0;
-    const parallaxHost = heroSection || heroStage;
-    parallaxHost.addEventListener('mousemove', (e) => {
-      if (window.innerWidth <= 900 || prefersReduced) return;
-      hMouseX = e.clientX;
-      hMouseY = e.clientY;
-      if (hHoverPending) return;
-      hHoverPending = true;
-      requestAnimationFrame(() => {
-        hHoverPending = false;
-        heroPointer = true;
-        const rect = parallaxHost.getBoundingClientRect();
-        const nx = ((hMouseX - rect.left) / (rect.width || 1) - 0.5) * 2;
-        const ny = ((hMouseY - rect.top) / (rect.height || 1) - 0.5) * 2;
-        hTargetY = nx * 9.5;
-        hTargetX = -ny * 6.5;
+    channels.forEach((channel, index) => {
+      channel.addEventListener('pointermove', event => {
+        if (event.pointerType === 'mouse' && current !== index) tune(index);
       });
-    }, { passive: true });
-
-    parallaxHost.addEventListener('mouseleave', () => {
-      heroPointer = false;
+      channel.addEventListener('focus', () => tune(index));
     });
-
-    let plinthTimer = null;
-    const pulsePlinth = () => {
-      if (!heroStagePlinth) return;
-      heroStagePlinth.classList.remove('is-plinth-pulse');
-      void heroStagePlinth.offsetWidth;
-      heroStagePlinth.classList.add('is-plinth-pulse');
-      clearTimeout(plinthTimer);
-      plinthTimer = setTimeout(() => {
-        heroStagePlinth.classList.remove('is-plinth-pulse');
-      }, 360);
-    };
-
-    const setActiveChannel = (idx, pauseMs = 0) => {
-      if (!tvCards.length) return;
-      activeChannelIdx = ((idx % tvCards.length) + tvCards.length) % tvCards.length;
-      if (pauseMs > 0) pauseScanUntil = Date.now() + pauseMs;
-      tvCards.forEach((card, i) => {
-        card.classList.toggle('is-channel-active', i === activeChannelIdx);
-      });
-      const current = tvCards[activeChannelIdx];
-      const ch = current.dataset.ch || 'CH 01';
-      const title = current.dataset.title || 'AI EXPLORER';
-      const target = current.dataset.target || '#projects';
-      if (heroPlinthReadout) heroPlinthReadout.textContent = `${ch} \u2022 ${title} \u2192`;
-      if (heroPlinthLink) heroPlinthLink.setAttribute('href', target);
-    };
-
-    const scrollToHeroTarget = (targetId) => {
-      const targetEl = targetId ? document.querySelector(targetId) : null;
-      if (!targetEl) return;
-      const topPos = targetEl.getBoundingClientRect().top + window.pageYOffset - NAV_OFFSET;
-      window.scrollTo({ top: topPos, behavior: 'smooth' });
-      if (history.pushState) history.pushState(null, '', targetId);
-    };
-
-    // Interactive per-card 3D tilt, specular glint, spotlight sync & section jump
-    tvCards.forEach((card, idx) => {
-      const tiltWrap = card.querySelector('.tv-tilt-wrap');
-      const glint = card.querySelector('.tv-cursor-glint');
-      let cardPending = false;
-      let cx = 0;
-      let cy = 0;
-
-      card.addEventListener('pointerenter', () => {
-        setActiveChannel(idx, 5000);
-        pulsePlinth();
-      });
-
-      card.addEventListener('focus', () => {
-        setActiveChannel(idx, 5000);
-      });
-
-      card.addEventListener('mousemove', (e) => {
-        if (!isFinePointer || window.innerWidth <= 900 || prefersReduced || !tiltWrap) return;
-        cx = e.clientX;
-        cy = e.clientY;
-        if (cardPending) return;
-        cardPending = true;
-        requestAnimationFrame(() => {
-          cardPending = false;
-          const rect = card.getBoundingClientRect();
-          const lx = (cx - rect.left) / (rect.width || 1);
-          const ly = (cy - rect.top) / (rect.height || 1);
-          const rotY = (lx - 0.5) * 20;
-          const rotX = -(ly - 0.5) * 16;
-          tiltWrap.style.transform = `translate3d(0, -4px, 38px) scale(1.06) rotateX(${rotX.toFixed(1)}deg) rotateY(${rotY.toFixed(1)}deg)`;
-          if (glint) {
-            glint.style.transform = `translate3d(${(lx * Math.max(160, rect.width - 24)).toFixed(1)}px, ${(ly * 54).toFixed(1)}px, 0)`;
-          }
-        });
-      }, { passive: true });
-
-      card.addEventListener('mouseleave', () => {
-        if (tiltWrap) tiltWrap.style.transform = '';
-        pauseScanUntil = Date.now() + 2500;
-      });
-
-      card.addEventListener('click', () => {
-        setActiveChannel(idx, 6000);
-        pulsePlinth();
-        scrollToHeroTarget(card.dataset.target);
-      });
-    });
-
-    // Portrait crest interactive cycle burst
-    if (heroCenterBeacon) {
-      let crestTimer = null;
-      heroCenterBeacon.addEventListener('click', (e) => {
-        if (e.target.closest && e.target.closest('#heroPlinthLink')) return;
-        heroCenterBeacon.classList.remove('is-crest-pulse');
-        void heroCenterBeacon.offsetWidth;
-        heroCenterBeacon.classList.add('is-crest-pulse');
-        clearTimeout(crestTimer);
-        crestTimer = setTimeout(() => {
-          heroCenterBeacon.classList.remove('is-crest-pulse');
-        }, 600);
-        pulsePlinth();
-        setActiveChannel(activeChannelIdx + 1, 4500);
-      });
-    }
-
-    // Subtle magnetic lift on Hero action buttons
-    if (isFinePointer && !prefersReduced) {
-      const heroActionBtns = heroSection ? heroSection.querySelectorAll('.hero-ai-actions a') : [];
-      heroActionBtns.forEach((btn) => {
-        let btnPending = false;
-        let bx = 0;
-        let by = 0;
-        btn.addEventListener('mousemove', (e) => {
-          if (window.innerWidth <= 900) return;
-          bx = e.clientX;
-          by = e.clientY;
-          if (btnPending) return;
-          btnPending = true;
-          requestAnimationFrame(() => {
-            btnPending = false;
-            const r = btn.getBoundingClientRect();
-            const dx = ((bx - r.left) / (r.width || 1) - 0.5) * 9;
-            const dy = ((by - r.top) / (r.height || 1) - 0.5) * 6;
-            btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${(dy - 2).toFixed(1)}px, 0)`;
-          });
-        }, { passive: true });
-        btn.addEventListener('mouseleave', () => {
-          btn.style.transform = '';
-        });
-      });
-    }
-
-    // Broadcast channel auto-scanner (pauses when off-screen or user interacts)
-    if (tvCards.length > 1 && !prefersReduced) {
-      setInterval(() => {
-        if (!heroVisible || document.hidden || Date.now() < pauseScanUntil) return;
-        setActiveChannel(activeChannelIdx + 1, 0);
-      }, 2800);
-    }
-
-    const renderHero3D = (ts = 0) => {
-      if (!heroVisible || document.hidden || prefersReduced) {
-        heroRaf = null;
-        lastHeroTs = 0;
-        return;
-      }
-      const dtMs = lastHeroTs ? (ts - lastHeroTs) : 16.667;
-      lastHeroTs = ts;
-      const dt60 = Math.min(3, dtMs / 16.6667);
-
-      if (window.innerWidth > 900) {
-        if (!heroPointer) {
-          const t = ts * 0.001;
-          hTargetY = Math.sin(t) * 4.8;
-          hTargetX = Math.cos(t * 0.8) * 2.4;
-        }
-        const lerp = 1 - Math.pow(1 - 0.085, dt60);
-        hCurX += (hTargetX - hCurX) * lerp;
-        hCurY += (hTargetY - hCurY) * lerp;
-
-        const nextT = `rotateX(${hCurX.toFixed(2)}deg) rotateY(${hCurY.toFixed(2)}deg)`;
-        if (nextT !== prevHeroTransform) {
-          heroRig.style.transform = nextT;
-          prevHeroTransform = nextT;
-        }
-
-        if (heroArchBackdrop) {
-          const archT = `translate3d(${(-hCurY * 1.1).toFixed(2)}px, ${(hCurX * 0.85).toFixed(2)}px, -24px)`;
-          if (archT !== prevArchTransform) {
-            heroArchBackdrop.style.transform = archT;
-            prevArchTransform = archT;
-          }
-        }
-
-        if (heroKineticBg) {
-          const kinT = `translate3d(${(-hCurY * 1.8).toFixed(2)}px, ${(hCurX * 1.2).toFixed(2)}px, 0)`;
-          if (kinT !== prevKineticTransform) {
-            heroKineticBg.style.transform = kinT;
-            prevKineticTransform = kinT;
-          }
-        }
-      } else {
-        if (prevHeroTransform !== '') {
-          heroRig.style.transform = '';
-          prevHeroTransform = '';
-        }
-        if (heroArchBackdrop && prevArchTransform !== '') {
-          heroArchBackdrop.style.transform = '';
-          prevArchTransform = '';
-        }
-        if (heroKineticBg && prevKineticTransform !== '') {
-          heroKineticBg.style.transform = '';
-          prevKineticTransform = '';
-        }
-      }
-
-      heroRaf = requestAnimationFrame(renderHero3D);
-    };
-
-    const startHero3D = () => {
-      if (!heroRaf && heroVisible && !document.hidden && !prefersReduced) {
-        lastHeroTs = 0;
-        heroRaf = requestAnimationFrame(renderHero3D);
-      }
-    };
-
-    if (heroSection && 'IntersectionObserver' in window) {
-      const heroObs = new IntersectionObserver((entries) => {
-        heroVisible = entries[0].isIntersecting;
-        if (heroVisible) startHero3D();
-      }, { threshold: 0.05 });
-      heroObs.observe(heroSection);
-    }
-    document.addEventListener('visibilitychange', startHero3D);
-    startHero3D();
+    const [previous, next] = tuner.querySelectorAll('button');
+    previous.addEventListener('click', () => tune(current - 1));
+    next.addEventListener('click', () => tune(current + 1));
   }
 
   /* =========================================================
@@ -510,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Delegated hover spark for primary interactive controls
       document.addEventListener('pointerover', (e) => {
-        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .hero-tv-card, .social-3d-card, .mailbox-door, .mailbox-send-btn, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
+        const target = e.target.closest && e.target.closest('.archive-btn, .hero-btn-primary, .hero-btn-secondary, .hero-btn-ghost, .hero-channels a, .hero-tuner button, .social-3d-card, .mailbox-door, .mailbox-send-btn, .clapper-scene-tab, .clapper-sticks-assembly, .case-file-dossier');
         if (!target || (e.relatedTarget && target.contains(e.relatedTarget))) return;
         const rect = target.getBoundingClientRect();
         triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 6);
@@ -4717,6 +4479,14 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(widget);
     }
 
+    // Keep the floating bucket clear of the hero links and dial.
+    if (homeChapter && 'IntersectionObserver' in window) {
+      const heroObserver = new IntersectionObserver(([entry]) => {
+        widget.style.visibility = entry.isIntersecting ? 'hidden' : '';
+      });
+      heroObserver.observe(homeChapter);
+    }
+
     const MAX_KERNELS = 100;
     const STORAGE_KEY = 'sp_cinema_popcorn_v2';
     const KERNEL_SVG = `<svg viewBox="0 0 28 28" width="100%" height="100%" aria-hidden="true">
@@ -5096,6 +4866,7 @@ document.addEventListener('DOMContentLoaded', () => {
      18. CONTACT 3D INTERACTIVE MAILBOX & SOCIAL NODES
      ========================================================= */
   const initContactMailbox3D = () => {
+    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     const contactSection = document.getElementById('contact');
     const mbViewport = document.getElementById('mailboxViewport');
     const mbRig = document.getElementById('mailbox3dRig');
