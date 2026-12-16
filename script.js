@@ -121,7 +121,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let drag = null;
     let lastTime = 0;
     let frame = 0;
-    let resumeAt = performance.now() + 1100;
+    let introEndsAt = performance.now() + 1100;
+    let pointerInside = false;
+
+    // A tap can leave both :hover and :focus stuck after the finger lifts.
+    // Track actual pointer presence separately from keyboard focus.
+    for (const control of [readout.parentElement, ...channels]) {
+      control.addEventListener('pointerenter', () => { pointerInside = true; });
+      control.addEventListener('pointerleave', () => { pointerInside = false; });
+      control.addEventListener('pointercancel', () => { pointerInside = false; });
+    }
 
     function select(index, announce = true) {
       const nextIndex = (index % channels.length + channels.length) % channels.length;
@@ -151,9 +160,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!visible || document.hidden || paused || drag) return;
       const dt = Math.min(now - lastTime, 50);
       lastTime = now;
-      const browsing = readout.parentElement.matches(':hover, :focus-within') ||
-        channels[current].matches(':hover, :focus');
-      if (now > resumeAt && !browsing) {
+      const keyboardFocus = document.activeElement;
+      const browsing = pointerInside || (keyboardFocus?.matches(':focus-visible') &&
+        (keyboardFocus === channels[current] || keyboardFocus === previous || keyboardFocus === next));
+      if (now > introEndsAt && !browsing) {
         target += dt * step / 6000;
         select(Math.round(target / step), false);
       }
@@ -175,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Pick the shortest route, including when stepping between 06 and 01.
       const delta = current * step - target;
       target += Math.atan2(Math.sin(delta), Math.cos(delta));
-      resumeAt = performance.now() + 5000;
+      introEndsAt = 0;
       if (paused) {
         angle = target;
         renderOrbit();
@@ -205,8 +215,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     channels.forEach((channel, index) => {
-      channel.addEventListener('pointermove', event => {
-        if (event.pointerType === 'mouse' && current !== index) tune(index);
+      channel.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'touch') tune(index);
       });
       channel.addEventListener('focus', () => tune(index));
       channel.addEventListener('click', () => tune(index));
@@ -221,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     motion.addEventListener('click', () => {
       paused = !paused;
-      if (!paused) resumeAt = 0;
+      if (!paused) introEndsAt = 0;
       syncMotion();
     });
     if ('IntersectionObserver' in window) {

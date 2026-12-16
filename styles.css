@@ -1018,22 +1018,22 @@ body.shelby-archive {
   text-shadow: 0 1px 5px #050406;
 }
 
-.hero-channels button:is(.is-tuned, :hover, :focus-visible) {
+.hero-channels button.is-tuned {
   --glow: var(--signal);
   color: var(--signal);
 }
 
-.hero-channels button:is(.is-tuned, :hover, :focus-visible)::before {
+.hero-channels button.is-tuned::before {
   transform: translateY(-13%) translateZ(54px);
 }
 
-.hero-channels button:is(.is-tuned, :hover, :focus-visible)::after {
+.hero-channels button.is-tuned::after {
   transform: translateY(-50%) rotateX(76deg) scale(1.35);
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-channels button:is(.is-tuned, :hover, :focus-visible)::before {
+  .hero-channels button.is-tuned::before {
     animation: turn-model 1.55s steps(24) alternate infinite;
   }
 }
