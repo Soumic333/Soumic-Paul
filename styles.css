@@ -8688,7 +8688,7 @@ body.shelby-archive {
   }
 }
 
-/* Main portfolio: exploded piezoelectric floor tile */
+/* Main portfolio: Circuit Lab gallery */
 .archive-main .archive-chapter.engineering-chapter {
   background:
     radial-gradient(ellipse at 75% 43%, #0c65714a, transparent 42%),
@@ -8699,409 +8699,69 @@ body.shelby-archive {
   padding-block: clamp(30px, 3.5vw, 56px);
 }
 
-.engineering-chapter .section-heading-centered { margin-bottom: 10px; }
-.lab-project {
-  --ice: #8cf7fa;
-  --gold: #ffd684;
-  --line: #d9b57350;
+.lab-gallery {
   display: grid;
-  grid-template-columns: 44fr 56fr;
-  grid-template-areas: "story instrument" "links instrument" "resources resources";
+  /* Match the heights of the 16:9 photo and 2:1 diagram without cropping. */
+  grid-template-columns: minmax(0, 8fr) minmax(0, 9fr);
+  gap: clamp(16px, 2vw, 28px);
   max-width: 1200px;
-  margin-inline: auto;
+  margin: 0 auto;
+}
+
+.lab-gallery button {
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  column-gap: 3%;
-  color: #f6e8ce;
-}
-
-.lab-project :is(button, a) {
-  cursor: pointer;
-  font-family: var(--font-display);
-  text-decoration: none;
-  color: inherit;
-  touch-action: manipulation;
-}
-
-.lab-project :is(button, a):focus-visible {
-  outline: 2px solid var(--ice);
-  outline-offset: 4px;
-}
-
-.lab-story {
-  grid-area: story;
-  align-self: end;
-  padding-top: 22px;
-}
-
-#lab-title {
-  font: 700 clamp(34px, 3.85vw, 58px)/1.04 'Hero Grotesk', var(--font-display);
-  letter-spacing: -.05em;
-}
-#lab-title em {
-  font: italic 600 1.1em/1.08 'Hero Serif', var(--font-serif);
-  color: var(--gold);
-  letter-spacing: -.035em;
-}
-.lab-story p {
-  font-size: clamp(14px, 1.12vw, 16px);
-  color: #cfc7b8;
-  line-height: 1.75;
-  max-width: 49ch;
-  margin-top: 20px;
-}
-
-.lab-flow, .lab-links, .lab-console, .lab-resources > * {
-  display: flex;
-  align-items: center;
-}
-
-.lab-flow {
-  margin-block: 30px;
-  max-width: 410px;
-  gap: 14px;
-  text-align: center;
-  font: 600 13px/1.25 var(--font-display);
-  letter-spacing: .02em;
-}
-.lab-flow svg, .lab-resources svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.lab-flow svg {
-  display: block;
-  width: 33px;
-  margin: 0 auto 8px;
-  color: var(--gold);
-}
-.lab-flow span:nth-of-type(2) svg { color: var(--ice); }
-.lab-flow i {
-  flex: 1;
-  height: 1px;
-  margin-bottom: 23px;
-  container-type: inline-size;
-  background: #6da8ab75;
-  position: relative;
-}
-.lab-flow i::before {
-  content: "";
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  top: -2px;
-  left: 0;
-  background: #9cffff;
-  box-shadow: 0 0 7px #64eafa;
-  border-radius: 50%;
-}
-.lab-flow i::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: -3px;
-  width: 6px;
-  height: 6px;
-  border-top: 1px solid var(--ice);
-  border-right: 1px solid var(--ice);
-  transform: rotate(45deg);
-}
-
-.lab-links {
-  grid-area: links;
-  align-self: start;
-  gap: clamp(16px, 2.2vw, 32px);
-  margin-bottom: 22px;
-}
-.lab-links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  transition: color .2s, transform .2s;
-}
-.lab-links a:hover { color: var(--ice); }
-.lab-links a span { font-size: 18px; }
-.lab-links .lab-launch {
-  padding: 0 clamp(14px, 1.8vw, 26px);
-  background: linear-gradient(115deg, #ffe4a3, #dfa641);
-  border-radius: 3px;
-  color: #171005;
-  box-shadow: 0 3px #795421;
-  font-weight: 700;
-}
-.lab-links .lab-launch:hover { transform: translateY(-2px); color: #000; }
-
-/* The three layers share a coordinate system. Depth scales with the viewport of the instrument. */
-.lab-instrument {
-  grid-area: instrument;
-  min-width: 0;
-  width: 100%;
-  max-width: 620px;
-  justify-self: center;
-  text-align: center;
-  container-type: inline-size;
-}
-.lab-trigger {
-  display: block;
-  width: 100%;
   padding: 0;
-  border: 0;
-  background: transparent;
-  -webkit-tap-highlight-color: transparent;
-}
-.lab-space {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 600 / 440;
-  perspective: 170cqw;
-  background: radial-gradient(ellipse closest-side at 50% 68%, #37c8e32e, transparent);
-}
-.lab-orbits { position: absolute; width: 100%; overflow: visible; }
-.lab-satellite { offset-path: path("M603 224a303 141 0 1 1-606 0a303 141 0 1 1 606 0"); }
-.lab-orbits g:nth-of-type(2) .lab-satellite { offset-distance: 50%; }
-.lab-ripple {
-  opacity: 0;
-  transform-origin: 300px 344px;
-}
-.lab-camera, .lab-assembly, .lab-layer {
-  display: block;
-  position: absolute;
-  transform-style: preserve-3d;
-}
-.lab-camera {
-  width: 61%;
-  aspect-ratio: 480 / 340;
-  transition: transform .45s ease-out;
-}
-.lab-assembly {
-  inset: 0;
-  transform: rotateX(55deg) rotateZ(-27deg);
-}
-.lab-layer {
-  inset: 0;
-  border-radius: 4.5% / 6.3%;
-  background-size: 100% 100%;
-  box-shadow: 0 0 8px var(--rim);
-}
-.lab-layer::before, .lab-layer::after {
-  content: "";
-  position: absolute;
-  background: linear-gradient(90deg, #102327, var(--rim) 3%, #14272e 15% 84%, var(--rim) 98%, #152229);
-  border-bottom: 1px solid var(--rim);
-}
-.lab-layer::before {
-  left: 4%;
-  width: 92%;
-  top: 99%;
-  height: var(--depth);
-  transform-origin: top;
-  transform: rotateX(-90deg);
-}
-.lab-layer::after {
-  top: 6%;
-  height: 88%;
-  left: .6%;
-  width: var(--depth);
-  transform-origin: left;
-  transform: rotateY(90deg);
-  background: repeating-linear-gradient(#10181c 0 3%, var(--rim) 3% 4%);
-}
-.lab-board {
-  --depth: 2.3cqw;
-  --rim: #e5a64c;
-  background-image: url("assets/circuit/board.svg");
-  transform: translateZ(-10cqw);
-}
-.lab-array {
-  --depth: 1.3cqw;
-  --rim: #d2953b;
-  background-image: url("assets/circuit/piezo.svg");
-}
-/* Four conductive posts between the disc array and the conditioning board. */
-.lab-array i {
-  position: absolute;
-  width: 1.15cqw;
-  height: 10cqw;
-  top: 6.5%;
-  left: 4%;
-  transform-origin: top center;
-  transform: rotateX(-90deg);
-  background:
-    linear-gradient(#a86727 10%, transparent 10% 90%, #ffcc69 90%),
-    linear-gradient(90deg, #377080, #beffff, #469eac);
-}
-.lab-array i:nth-child(even) { left: 94%; }
-.lab-array i:nth-child(n+3) { top: 93.5%; }
-.lab-plate {
-  --depth: 1cqw;
-  --rim: #83ffff;
-  background-image: url("assets/circuit/plate.svg");
-  transform: translateZ(11cqw);
-}
-.lab-console {
-  width: min(100%, 420px);
-  margin: 6px auto 0;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 6px 16px 6px 6px;
-  border: 1px solid #5cbec568;
-  border-radius: 6px;
-  background: linear-gradient(115deg, #0a2429, #071215dd);
-  color: var(--ice);
-}
-.lab-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 10px 14px;
-  font-weight: 700;
-  font-size: 14px;
-  background: #174047;
-  border: 1px solid #7af3ff91;
-  border-radius: 3px;
-  transition: background .2s, color .2s;
-}
-.lab-action svg { width: 16px; fill: currentColor; }
-.lab-pulse .lab-action, .lab-trigger:focus-visible .lab-action {
-  background: var(--ice);
-  color: #071517;
-}
-@media (hover: hover) {
-  .lab-trigger:hover .lab-console { border-color: var(--ice); }
-}
-.lab-scope { flex: 1; min-width: 0; height: 36px; }
-.lab-wave { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
-.lab-reading { font-size: 13px; white-space: nowrap; }
-.lab-reading strong { font-size: 20px; font-variant-numeric: tabular-nums; }
-#lab-signal {
-  margin-top: 9px;
-  font: 500 12px/1.4 var(--font-display);
-  letter-spacing: .08em;
-  color: #b7c7c7;
-}
-
-/* Reference material */
-.lab-resources {
-  grid-area: resources;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 34px;
-}
-.lab-resources > * {
-  width: 100%;
-  padding: 12px 16px;
-  gap: 16px;
-  font-size: clamp(14px, 1.1vw, 16px);
-  font-weight: 600;
+  background: #161411;
+  color: var(--color-vintage-ivory);
+  border: 1px solid var(--color-border-bright);
+  border-radius: 5px;
+  overflow: hidden;
   text-align: left;
-  border: 1px solid var(--line);
-  background: #181510aa;
-  border-radius: 4px;
-  transition: background-color .25s, border-color .25s;
-}
-.lab-resources > :hover { border-color: var(--gold); background: #2a2218; }
-.lab-resources img, .lab-pdf {
-  width: clamp(54px, 6vw, 80px);
-  aspect-ratio: 1.5;
-  object-fit: cover;
-  border-radius: 2px;
-  flex: none;
-}
-.lab-pdf { display: grid; place-items: center; background: #3c2d1b; }
-.lab-pdf svg { width: 29px; color: var(--gold); }
-.lab-resources > * > svg { width: 20px; color: var(--gold); margin-left: auto; flex: none; }
-.lab-resources small { color: var(--gold); margin-left: 4px; }
-
-@media (prefers-reduced-motion: no-preference) {
-  .lab-running .lab-assembly { animation: labFloat 9s ease-in-out infinite alternate; }
-  .lab-running .lab-satellite { animation: labOrbit 14s linear infinite; }
-  .lab-running g:nth-of-type(2) .lab-satellite { animation: labOrbit 18s -9s linear infinite reverse; }
-  .lab-running .lab-flow i::before { animation: labCharge 3.4s ease-in-out infinite; }
-  .lab-running .lab-flow i:nth-of-type(2)::before { animation-delay: 1.7s; }
-  .lab-pulse .lab-plate { animation: labPress .85s cubic-bezier(.18,.72,.28,1); }
-  .lab-pulse .lab-wave { animation: labTrace .85s ease-out; }
-  .lab-pulse .lab-array { animation: labFlash .8s ease-out; }
-  .lab-pulse .lab-ripple { animation: labRipple .65s .2s ease-out; }
-}
-@keyframes labFloat {
-  from { transform: translateY(-1cqw) rotateX(50deg) rotateZ(-37deg); }
-  to { transform: translateY(1cqw) rotateX(59deg) rotateZ(-15deg); }
-}
-@keyframes labOrbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-@keyframes labCharge {
-  0%, 50%, 100% { opacity: 0; }
-  6%, 42% { opacity: 1; }
-  0% { transform: translateX(0); }
-  50%, 100% { transform: translateX(calc(100cqw - 5px)); }
-}
-@keyframes labPress {
-  0%, 100% { transform: translateZ(11cqw); }
-  24% { transform: translateZ(1.5cqw); }
-  66% { transform: translateZ(12cqw); }
-}
-@keyframes labTrace {
-  0% { stroke-dasharray: 260; stroke-dashoffset: 260; }
-  100% { stroke-dasharray: 260; stroke-dashoffset: 0; }
-}
-@keyframes labRipple {
-  from { transform: scale(.65); opacity: 1; }
-  to { transform: scale(1.34); opacity: 0; }
-}
-@keyframes labFlash {
-  25% { background-color: #fff6bc; box-shadow: 0 0 18px #ffd568; }
+  font: 600 clamp(15px, 1.25vw, 18px)/1.4 var(--font-display);
+  cursor: zoom-in;
+  transition: border-color .2s;
 }
 
-@media (min-width: 1001px) and (max-height: 820px) {
-  .archive-main .archive-chapter.engineering-chapter { padding-block: 28px; }
-  .lab-instrument { max-width: clamp(440px, 64vh, 525px); }
-  .lab-resources { margin-top: 22px; }
-  .lab-flow { margin-block: 22px; }
+.lab-gallery img {
+  grid-column: 1 / -1;
+  display: block;
+  width: 100%;
+  height: auto;
 }
-@media (min-width: 768px) and (max-width: 1000px) {
-  .archive-main .archive-chapter.engineering-chapter { padding-inline: 18px; }
-  #lab-title { font-size: 32px; }
-  .lab-story p { margin-top: 14px; line-height: 1.6; }
-  .lab-links, .lab-flow { gap: 10px; }
-  .lab-flow { margin-block: 20px; }
-  .lab-links a { font-size: 13px; gap: 5px; }
-  .lab-links .lab-launch { padding-inline: 12px; }
-  .lab-resources { gap: 8px; margin-top: 20px; }
-  .lab-resources > * { padding: 10px; gap: 10px; }
+
+.lab-gallery span { padding: 14px 18px; }
+.lab-gallery svg {
+  width: 22px;
+  margin-right: 16px;
+  stroke: #ffd684;
+  stroke-width: 1.7;
+  fill: none;
 }
+
+.lab-gallery button:is(:hover, :focus-visible) { border-color: #ffd684; }
+.lab-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 3vw, 36px);
+  margin-top: 16px;
+}
+
+.lab-links a {
+  padding-block: 14px;
+  font: 600 clamp(12px, 1.15vw, 15px)/1.4 var(--font-display);
+  color: #ffd684;
+  text-decoration: none;
+}
+.lab-links a:hover { text-decoration: underline; }
+.engineering-chapter :focus-visible { outline: 2px solid #8cf7fa; outline-offset: 4px; }
+
 @media (max-width: 767px) {
-  .lab-project {
-    max-width: 580px;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "story" "instrument" "links" "resources";
-  }
-  .lab-story { text-align: center; }
-  #lab-title { font-size: clamp(28px, 8.1vw, 42px); }
-  .lab-story p { margin: 14px auto 0; font-size: 14px; line-height: 1.6; }
-  .lab-flow { margin: 22px auto 0; gap: 9px; font-size: 12px; }
-  .lab-flow svg { width: 26px; }
-  .lab-instrument { margin-top: 8px; max-width: clamp(300px, 80svh, 480px); }
-  .lab-links { justify-content: center; margin: 24px auto 0; }
-  .lab-links a { font-size: clamp(12px, 3.1vw, 14px); gap: 4px; }
-  .lab-resources { grid-template-columns: 1fr; margin-top: 24px; gap: 8px; }
-  .lab-resources > * { padding: 9px 12px; gap: 12px; }
-  .lab-resources img, .lab-pdf { width: 64px; }
-}
-@container (max-width: 370px) {
-  .lab-console { gap: 7px; padding-right: 10px; }
-  .lab-action { padding: 10px 7px; font-size: 12px; gap: 4px; }
-  .lab-reading strong { font-size: 17px; }
-}
-@media (max-width: 420px) {
-  .lab-links .lab-launch { padding-inline: 10px; }
+  .lab-gallery { grid-template-columns: minmax(0, 1fr); }
+  .lab-gallery span { padding: 11px 14px; }
+  .lab-links { margin-top: 8px; }
 }
 
 /* Shared controls for the detailed Circuit Lab */
