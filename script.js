@@ -1072,7 +1072,6 @@ document.addEventListener('DOMContentLoaded', () => {
       img: "assets/AUST_RC.png",
       imgClass: "logo-aust-rc",
       imgAlt: "AUST Robotics Club Official Insignia",
-      index: "REC // 01",
       seal: "OFFICIAL DISPATCH RECORD",
       narrative: "I coordinate engineering teams, schedules and event logistics for the AUST Robotics Club.",
       points: [
@@ -1080,8 +1079,7 @@ document.addEventListener('DOMContentLoaded', () => {
         "Coordinated 200+ participants and 70+ volunteers.",
         "Negotiated with vendors and sourced equipment.",
         "Set up a process for teams to resolve conflicts during events."
-      ],
-      citation: "REF: ARC-ADM-2025-SP"
+      ]
     },
     {
       org: "TICKIFY",
@@ -1094,15 +1092,13 @@ document.addEventListener('DOMContentLoaded', () => {
       img: "assets/Tickify_clean.png",
       imgClass: "logo-tickify",
       imgAlt: "Tickify Brand Emblem",
-      index: "REC // 02",
       seal: "CAMPUS LIAISON DOSSIER",
       narrative: "I help student creators get started with Tickify and bring their feedback to the engineering team.",
       points: [
         "Introduce engineering and technology students to Tickify.",
         "Plan promotions for campus events and festivals.",
         "Report recurring user issues to product leads."
-      ],
-      citation: "REF: TCK-AMB-2026-SP"
+      ]
     },
     {
       org: "HSBC BUSINESS CASE COMPETITION",
@@ -1115,15 +1111,13 @@ document.addEventListener('DOMContentLoaded', () => {
       img: "assets/HSBC_Logo.svg",
       imgClass: "logo-hsbc",
       imgAlt: "HSBC Business Case Official Emblem",
-      index: "REC // 03",
       seal: "STRATEGIC COMPETITION RECORD",
       narrative: "I represented AUST in the HSBC Business Case Competition, developing a business turnaround plan under a six-hour deadline.",
       points: [
         "Built financial models and assessed risks to the proposed strategy.",
         "Prepared pitch decks for banking executives and management consultants.",
         "Advanced through the university preliminaries to the national qualifying round."
-      ],
-      citation: "REF: HSBC-BC-2025-NAT"
+      ]
     }
   ];
 
@@ -1245,7 +1239,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const slateValDate = document.getElementById('slateValDate');
     const slateNarrativeText = document.getElementById('slateNarrativeText');
     const slateVerifiedPoints = document.getElementById('slateVerifiedPoints');
-    const slateCitation = document.getElementById('slateCitation');
 
     if (slateValProd) {
       slateValProd.innerText = data.org;
@@ -1280,7 +1273,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (slateVerifiedPoints) {
       slateVerifiedPoints.innerHTML = data.points.map(pt => `<li>${pt}</li>`).join('');
     }
-    if (slateCitation) slateCitation.innerText = data.citation;
   }
   if (clapperTabs.length) {
     const panel = document.getElementById('leadership-panel');
@@ -1975,8 +1967,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "LEADERSHIP & MANAGEMENT",
       year: "2024 - 2025",
       desc: "AUST Robotics Club — Directing administrative governance, coordinating cross-disciplinary engineering teams, vendor procurement, and national robotics symposiums.",
-      img: "assets/Certificates/Deputy Executive.png",
-      ref: "ARC-DEP-2025"
+      img: "assets/Certificates/Deputy Executive.png"
     },
     {
       title: "Sub Executive",
@@ -1984,8 +1975,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "OPERATIONAL COMMENDATION",
       year: "2023 - 2024",
       desc: "AUST Robotics Club — Foundational operational management, workshop scheduling, and student robotics event logistics.",
-      img: "assets/Certificates/Sub_Executive.jpg",
-      ref: "ARC-SUB-2024"
+      img: "assets/Certificates/Sub_Executive.jpg"
     },
     {
       title: "HSBC Business Case Competition 2025",
@@ -1993,8 +1983,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "STRATEGIC COMPETITION",
       year: "2025",
       desc: "National Round Qualifier in Bangladesh's premier undergraduate business strategy arena, formulating commercial turnaround blueprints under 6-hour pressure windows.",
-      img: "assets/Certificates/HSBC_25.jpg",
-      ref: "HSBC-BCC-2025"
+      img: "assets/Certificates/HSBC_25.jpg"
     },
     {
       title: "BUP Capitalizer 2025",
@@ -2002,8 +1991,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "FINANCE & STRATEGY",
       year: "2025",
       desc: "Competitive achievement in the flagship national financial modeling and investment portfolio analysis arena hosted by BUP Career Club.",
-      img: "assets/Certificates/BUP Capitalizer'25.jpg",
-      ref: "BUP-CAP-2025"
+      img: "assets/Certificates/BUP Capitalizer'25.jpg"
     },
     {
       title: "Casemotion 1.0",
@@ -2011,8 +1999,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "BUSINESS CASE ANALYSIS",
       year: "2024",
       desc: "Intra-AUST business case competition finalist solving operational hurdles, market penetration strategies, and branding solutions.",
-      img: "assets/Certificates/Casemotion.jpg",
-      ref: "AUST-CASE-2024"
+      img: "assets/Certificates/Casemotion.jpg"
     },
     {
       title: "Oscillon 1.0 Idea & Pitch",
@@ -2020,8 +2007,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "IDEA & PITCH COMPETITION",
       year: "2025",
       desc: "Certificate of Participation in the Idea & Pitch segment of IEEE AUST Student Branch presents OSCILLON (6–7 September, 2025).",
-      img: "assets/Certificates/OSCILLON.png",
-      ref: "OSC-PITCH-2025"
+      img: "assets/Certificates/OSCILLON.png"
     },
     {
       title: "PRISM AI Creative Awards 2026",
@@ -2029,8 +2015,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "AI CREATIVE & CINEMA FINALIST",
       year: "2026",
       desc: "Certificate of Recognition presented to Soumic Kundu Paul for achieving Finalist status in PRISM AI Creative Awards 2026 and successfully completing the AI Creative Bootcamp.",
-      img: "assets/Certificates/PRISM.jpeg",
-      ref: "PRISM-AI-2026"
+      img: "assets/Certificates/PRISM.jpeg"
     },
     {
       title: "CaseCation Season 3",
@@ -2038,8 +2023,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "NATIONAL BUSINESS CASE",
       year: "2026",
       desc: "Certificate of Participation in Nabil Group presents CaseCation Season 3 (Powered by Pubali Bank PLC), a national business case competition organized by Rajshahi University Business Club.",
-      img: "assets/Certificates/CaseCation Season 3.png",
-      ref: "CASE3-PART-2026-0198-02"
+      img: "assets/Certificates/CaseCation Season 3.png"
     },
     {
       title: "BiZCEPTION 2026",
@@ -2047,8 +2031,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "BUSINESS STRATEGY & CASE",
       year: "2026",
       desc: "Certificate of Excellence in recognition of distinguished participation in BiZCEPTION 2026 (Presented by Bashundhara, Co-Title Coca-Cola), organized by Dhaka University Career Club (DUCC).",
-      img: "assets/Certificates/BiZCEPTION_2026.png",
-      ref: "DUCC-BIZ-2026"
+      img: "assets/Certificates/BiZCEPTION_2026.png"
     },
     {
       title: "RoboMania 2.0 Circuit Wizardry",
@@ -2056,8 +2039,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "ELECTRICAL ENGINEERING",
       year: "2024",
       desc: "Awarded for rapid analog and digital circuit troubleshooting, schematic analysis, and oscilloscope diagnostic mastery under strict time limits.",
-      img: "assets/Certificates/RoboMania 2.0 Circuit Wizardry.png",
-      ref: "RM-CIRC-2024"
+      img: "assets/Certificates/RoboMania 2.0 Circuit Wizardry.png"
     },
     {
       title: "RoboMania 2.0 Organizer",
@@ -2065,8 +2047,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "ORGANIZATIONAL LEADERSHIP",
       year: "2024",
       desc: "Core organizer commendation for leading event logistics, university team registrations, and technical coordination for RoboMania 2.0.",
-      img: "assets/Certificates/Robomania 2.0 Organizer.png",
-      ref: "RM-ORG-2024"
+      img: "assets/Certificates/Robomania 2.0 Organizer.png"
     },
     {
       title: "ARC 2.0 Organizer",
@@ -2074,8 +2055,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "NATIONAL EVENT DIRECTION",
       year: "2024",
       desc: "Executive organizing committee commendation for managing national engineering teams, venue infrastructure, and evaluation panels.",
-      img: "assets/Certificates/ARC 2.0_organizer.jpg",
-      ref: "ARC-ORG-2024"
+      img: "assets/Certificates/ARC 2.0_organizer.jpg"
     },
     {
       title: "Thesis Thrust 1.0",
@@ -2083,8 +2063,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "RESEARCH & PRESENTATION",
       year: "2024",
       desc: "Commended for academic defense and technical research presentation in electrical engineering innovations.",
-      img: "assets/Certificates/Thesis Thrust 1.0.jpeg",
-      ref: "TT-RES-2024"
+      img: "assets/Certificates/Thesis Thrust 1.0.jpeg"
     },
     {
       title: "GitHub Foundations",
@@ -2092,8 +2071,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "DEV & VERSION CONTROL",
       year: "2024",
       desc: "Verified credentials in Git architecture, distributed version control, GitHub Actions, repository governance, and collaborative engineering workflows.",
-      img: "assets/Certificates/GIthub.jpg",
-      ref: "GH-FND-2024"
+      img: "assets/Certificates/GIthub.jpg"
     },
     {
       title: "EEE 3100 — Electrical Services Design",
@@ -2101,8 +2079,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: "ACADEMIC DISTINCTION",
       year: "2024",
       desc: "Official academic commendation for excellence in Electrical Services Design and high-voltage power distribution modeling at AUST.",
-      img: "assets/Certificates/EEE 3100.png",
-      ref: "AUST-EEE-3100"
+      img: "assets/Certificates/EEE 3100.png"
     }
   ];
 
@@ -2117,7 +2094,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const theatreSpotlightSweep = document.getElementById('theatreSpotlightSweep');
   const theatreMetaWrap = document.getElementById('theatreMetaWrap');
   const screeningCounter = document.getElementById('screeningCounterPill');
-  const theatreRefCode = document.getElementById('theatreRefCode');
   const certTitleText = document.getElementById('certTitleText');
   const theatreIssuerText = document.getElementById('theatreIssuerText');
   const certCatText = document.getElementById('certCatText');
@@ -2165,10 +2141,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Instant clean paint on initial page load
     if (isInitial) {
-      if (screeningCounter) screeningCounter.textContent = `NOW SCREENING · RECORD ${paddedIndex} / ${paddedTotal}`;
+      if (screeningCounter) screeningCounter.textContent = `CERTIFICATE ${paddedIndex} / ${paddedTotal}`;
       if (theatreCurrentNum) theatreCurrentNum.textContent = paddedIndex;
       if (theatreTotalNum) theatreTotalNum.textContent = paddedTotal;
-      if (theatreRefCode) theatreRefCode.textContent = nextCert.ref;
       if (certTitleText) certTitleText.textContent = nextCert.title;
       if (theatreIssuerText) theatreIssuerText.textContent = nextCert.issuer;
       if (certCatText) certCatText.textContent = nextCert.category;
@@ -2217,10 +2192,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (theatreMetaWrap) {
       theatreMetaWrap.classList.add('meta-transitioning');
       setTimeout(() => {
-        if (screeningCounter) screeningCounter.textContent = `NOW SCREENING · RECORD ${paddedIndex} / ${paddedTotal}`;
+        if (screeningCounter) screeningCounter.textContent = `CERTIFICATE ${paddedIndex} / ${paddedTotal}`;
         if (theatreCurrentNum) theatreCurrentNum.textContent = paddedIndex;
         if (theatreTotalNum) theatreTotalNum.textContent = paddedTotal;
-        if (theatreRefCode) theatreRefCode.textContent = nextCert.ref;
         if (certTitleText) certTitleText.textContent = nextCert.title;
         if (theatreIssuerText) theatreIssuerText.textContent = nextCert.issuer;
         if (certCatText) certCatText.textContent = nextCert.category;
@@ -4352,12 +4326,12 @@ document.addEventListener('DOMContentLoaded', () => {
   if (cs3dFlowDiagram) {
     const flowNodes = Array.from(cs3dFlowDiagram.querySelectorAll('.cs3d-flow-node'));
     const stageLabels = [
-      'STAGE 01: FOOTSTEP KINETIC IMPACT',
-      'STAGE 02: 40x PIEZO AC GENERATION (0.1 mV / STEP)',
-      'STAGE 03: FULL-BRIDGE RECTIFICATION & FILTER',
-      'STAGE 04: BOOST CONVERTER REGULATED (5.0V)',
-      'STAGE 05: BATTERY RESERVOIR CHARGING',
-      'STAGE 06: 5W BULB & LED ARRAY ILLUMINATED'
+      'FOOTSTEP KINETIC IMPACT',
+      '40x PIEZO AC GENERATION (0.1 mV / STEP)',
+      'FULL-BRIDGE RECTIFICATION & FILTER',
+      'BOOST CONVERTER REGULATED (5.0V)',
+      'BATTERY RESERVOIR CHARGING',
+      '5W BULB & LED ARRAY ILLUMINATED'
     ];
     let activePipeIdx = 0;
     let surgeTimer = null;
