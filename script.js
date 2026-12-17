@@ -2826,11 +2826,13 @@ function closeCertificate() {
   document.body.style.overflow = '';
 }
 
-function openImage(imgSrc) {
+let imageOpener;
+function openImage(imgSrc, opener) {
   const modal = document.getElementById('imageModal');
   const modalImg = document.getElementById('imageModalImg');
   if (!modal || !modalImg) return;
 
+  imageOpener = opener;
   modalImg.src = imgSrc;
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
@@ -2844,6 +2846,8 @@ function closeImage() {
   modal.classList.remove('open');
   modal.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
+  imageOpener?.focus({ preventScroll: true });
+  imageOpener = null;
 }
 
 document.addEventListener('keydown', event => {
@@ -3359,224 +3363,56 @@ document.addEventListener('keydown', event => {
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------------------------------------------------------
-     16A. MAIN PORTFOLIO (#engineering): 3D WORKBENCH & LIVE PIEZO ENGINE
-     --------------------------------------------------------- */
-  const engStage = document.getElementById('eng3dSpaceStage');
-  const engChassis = document.getElementById('eng3dChassis');
-  const engSpaceCanvas = document.getElementById('engSpaceCanvas');
-  const engSpecimenCard = document.getElementById('engSpecimenCard3d');
-  const engFlipBtn = document.getElementById('engFlipSpecimenBtn');
-  const engFlipLabel = document.getElementById('engFlipBtnLabel');
-  const engShockLayer = document.getElementById('engShockwaveLayer');
-  const engVoltageReadout = document.getElementById('engVoltageReadout');
-  const engLiveStatusPill = document.getElementById('engLiveStatusPill');
+  // Main portfolio: animate the pressure plate only while the instrument is visible.
+  const lab = document.getElementById('eng3dSpaceStage');
+  if (lab) {
+    const trigger = lab.querySelector('.lab-trigger');
+    const volts = lab.querySelector('#lab-volts');
+    const signal = lab.querySelector('#lab-signal');
+    let steps = 0;
+    let release;
 
-  if (engStage && engChassis) {
-    let engPointerActive = false;
-    let targetRotX = 0;
-    let targetRotY = 0;
-    let curRotX = 0;
-    let curRotY = 0;
-    let pointerNormX = 0;
-    let pointerNormY = 0;
-    let isEngVisible = false;
-    let engRafId = null;
-    let lastAutoPulse = 0;
-    let engScrollBoost = 0;
-    let engLastScrollY = window.scrollY;
+    trigger.addEventListener('click', () => {
+      steps++;
+      const voltage = (steps / 10).toFixed(1);
+      volts.textContent = voltage;
+      signal.textContent = `Simulation · ${steps} ${steps === 1 ? 'step' : 'steps'} · ${voltage} mV`;
 
-    window.addEventListener('scroll', () => {
-      if (!isEngVisible) return;
-      const dy = Math.abs(window.scrollY - engLastScrollY);
-      engLastScrollY = window.scrollY;
-      engScrollBoost = Math.min(0.02, dy * 0.00045);
-    }, { passive: true });
-
-    // 3D Star/Electron Circuit Backdrop Canvas
-    const engCtx = engSpaceCanvas ? engSpaceCanvas.getContext('2d') : null;
-    const engParticles = Array.from({ length: 48 }, () => ({
-      x: (Math.random() - 0.5) * 2,
-      y: (Math.random() - 0.5) * 2,
-      z: Math.random() * 0.9 + 0.1,
-      size: Math.random() * 1.9 + 0.7,
-      alpha: Math.random() * 0.5 + 0.25
-    }));
-
-    let engStageW = 900;
-    let engStageH = 520;
-    const resizeEngCanvas = () => {
-      if (!engStage) return;
-      const rect = engStage.getBoundingClientRect();
-      engStageW = rect.width || engStageW;
-      engStageH = rect.height || engStageH;
-      if (!engSpaceCanvas) return;
-      engSpaceCanvas.width = Math.max(280, Math.floor(engStageW));
-      engSpaceCanvas.height = Math.max(200, Math.floor(engStageH));
-      if (engCtx) engCtx.setTransform(1, 0, 0, 1, 0, 0);
-    };
-    resizeEngCanvas();
-    let engResizeTimer = null;
-    window.addEventListener('resize', () => {
-      clearTimeout(engResizeTimer);
-      engResizeTimer = setTimeout(resizeEngCanvas, 150);
-    }, { passive: true });
-
-    const triggerEngStepImpulse = () => {
-      if (engShockLayer) {
-        engShockLayer.classList.remove('pulse-active');
-        void engShockLayer.offsetWidth;
-        engShockLayer.classList.add('pulse-active');
-      }
-      engChassis.classList.add('is-pulsing');
-      if (engLiveStatusPill) engLiveStatusPill.classList.add('spike');
-      if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: STEP IMPULSE · +0.1 mV';
-
-      setTimeout(() => {
-        engChassis.classList.remove('is-pulsing');
-        if (engLiveStatusPill) engLiveStatusPill.classList.remove('spike');
-        if (engVoltageReadout) engVoltageReadout.textContent = 'STATUS: HARVESTING · 0.1 mV / STEP';
-      }, 1250);
-    };
-
-    if (engSpecimenCard) {
-      const toggleEngSpecimenFlip = () => {
-        const flipped = engSpecimenCard.classList.toggle('is-flipped');
-        if (engFlipBtn) engFlipBtn.setAttribute('aria-pressed', flipped ? 'true' : 'false');
-        if (engFlipLabel) {
-          engFlipLabel.textContent = flipped ? '3D FLIP TO PROTOTYPE' : '3D FLIP TO SCHEMATIC';
-        }
-      };
-
-      engSpecimenCard.addEventListener('click', toggleEngSpecimenFlip);
-      engSpecimenCard.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          toggleEngSpecimenFlip();
-        }
-      });
-
-      if (engFlipBtn) {
-        engFlipBtn.addEventListener('click', toggleEngSpecimenFlip);
-      }
-    }
-
-    let engHoverPending = false;
-    let engMouseX = 0;
-    let engMouseY = 0;
-    engStage.addEventListener('mousemove', (e) => {
-      if (window.innerWidth <= 900 || prefersReduced) return;
-      engMouseX = e.clientX;
-      engMouseY = e.clientY;
-      if (engHoverPending) return;
-      engHoverPending = true;
-      requestAnimationFrame(() => {
-        engHoverPending = false;
-        engPointerActive = true;
-        const rect = engStage.getBoundingClientRect();
-        pointerNormX = ((engMouseX - rect.left) / (rect.width || 1) - 0.5) * 2;
-        pointerNormY = ((engMouseY - rect.top) / (rect.height || 1) - 0.5) * 2;
-        targetRotY = pointerNormX * 6.5;
-        targetRotX = -pointerNormY * 5.0;
-      });
-    }, { passive: true });
-
-    engStage.addEventListener('mouseleave', () => {
-      engPointerActive = false;
-      pointerNormX = 0;
-      pointerNormY = 0;
+      clearTimeout(release);
+      lab.classList.remove('lab-pulse');
+      void trigger.offsetWidth;
+      lab.classList.add('lab-pulse');
+      release = setTimeout(() => lab.classList.remove('lab-pulse'), 950);
     });
 
-    let lastEngTs = 0;
-    let lastEngCanvasTs = 0;
-    const renderEngLoop = (now) => {
-      if (!isEngVisible || document.hidden) {
-        engRafId = null;
-        lastEngTs = 0;
-        return;
-      }
-
-      const dtMs = lastEngTs ? (now - lastEngTs) : 16.667;
-      lastEngTs = now;
-      const dt60 = Math.min(3, dtMs / 16.6667);
-
-      const isDesktop = window.innerWidth > 900 && !prefersReduced;
-      if (isDesktop) {
-        if (!engPointerActive) {
-          const t = now * 0.001;
-          targetRotY = Math.sin(t) * 3.4;
-          targetRotX = Math.cos(t * 0.8) * 2.4;
-        }
-        const lerp = 1 - Math.pow(1 - 0.085, dt60);
-        curRotX += (targetRotX - curRotX) * lerp;
-        curRotY += (targetRotY - curRotY) * lerp;
-        engChassis.style.transform = `rotateX(${curRotX.toFixed(2)}deg) rotateY(${curRotY.toFixed(2)}deg)`;
-      } else if (engChassis.style.transform) {
-        engChassis.style.transform = '';
-      }
-
-      // Autonomous gentle step pulse every 4.2s
-      if (!prefersReduced && now - lastAutoPulse > 4200) {
-        lastAutoPulse = now;
-        triggerEngStepImpulse();
-      }
-
-      // Draw 3D Space Electron Backdrop paced at 60Hz divisor so 180Hz GPU uploads never stall
-      if (engCtx && engSpaceCanvas) {
-        const canvasElapsed = lastEngCanvasTs ? (now - lastEngCanvasTs) : 16.667;
-        if (!lastEngCanvasTs || canvasElapsed >= 15.5) {
-          lastEngCanvasTs = now;
-          const canvasDt60 = Math.min(3, canvasElapsed / 16.6667);
-          const w = engStageW;
-          const h = engStageH;
-          engCtx.clearRect(0, 0, w, h);
-          const cx = w * 0.5 + pointerNormX * 28;
-          const cy = h * 0.5 + pointerNormY * 20;
-          const speed = (0.0038 + engScrollBoost) * canvasDt60;
-          engScrollBoost *= Math.pow(0.9, canvasDt60);
-
-          for (let i = 0; i < engParticles.length; i++) {
-            const p = engParticles[i];
-            p.z -= speed;
-            if (p.z <= 0.05) {
-              p.z = 1;
-              p.x = (Math.random() - 0.5) * 2;
-              p.y = (Math.random() - 0.5) * 2;
-            }
-            const px = cx + (p.x / p.z) * (w * 0.34);
-            const py = cy + (p.y / p.z) * (h * 0.34);
-            if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
-            const r = Math.max(0.6, (1.1 - p.z) * p.size * 1.5);
-            const a = Math.min(0.88, (1 - p.z) * p.alpha * 1.3);
-            engCtx.fillStyle = `rgba(229, 192, 108, ${a.toFixed(3)})`;
-            engCtx.beginPath();
-            engCtx.arc(px, py, r, 0, Math.PI * 2);
-            engCtx.fill();
-          }
-        }
-      }
-
-      engRafId = requestAnimationFrame(renderEngLoop);
-    };
-
-    const startEngLoop = () => {
-      if (!engRafId && isEngVisible && !document.hidden) {
-        lastEngTs = 0;
-        engRafId = requestAnimationFrame(renderEngLoop);
-      }
-    };
-
     if ('IntersectionObserver' in window) {
-      const obs = new IntersectionObserver((entries) => {
-        isEngVisible = entries.some((entry) => entry.isIntersecting);
-        if (isEngVisible) startEngLoop();
-      }, { threshold: 0.05 });
-      obs.observe(engStage);
+      const observer = new IntersectionObserver(([entry]) => {
+        lab.classList.toggle('lab-running', entry.isIntersecting);
+      });
+      observer.observe(lab);
     } else {
-      isEngVisible = true;
-      startEngLoop();
+      lab.classList.add('lab-running');
     }
-    document.addEventListener('visibilitychange', startEngLoop);
+
+    const space = lab.querySelector('.lab-space');
+    const camera = lab.querySelector('.lab-camera');
+    space.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || prefersReduced) return;
+      const bounds = space.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      camera.style.transform = `rotateX(${y * -24}deg) rotateY(${x * 32}deg)`;
+    });
+    space.addEventListener('pointerleave', () => { camera.style.transform = ''; });
+
+    lab.querySelectorAll('[data-lab-image]').forEach(button => {
+      button.addEventListener('click', () => {
+        const image = button.querySelector('img');
+        openImage(image.src, button);
+        document.getElementById('imageModalImg').alt = image.alt;
+        document.querySelector('#imageModal .modal-close').focus({ preventScroll: true });
+      });
+    });
   }
 
   /* ---------------------------------------------------------

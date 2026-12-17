@@ -1884,8 +1884,7 @@ body.shelby-archive {
     padding: 14px;
     gap: 20px;
   }
-  .case-header-strip,
-  .case-header-strip.eng-3d-strip {
+  .case-header-strip {
     flex-direction: column;
     align-items: flex-start;
     padding: 12px;
@@ -8689,124 +8688,423 @@ body.shelby-archive {
   }
 }
 
-/* --- Main Portfolio: #engineering 3D Space Workbench --- */
-.engineering-chapter {
-  position: relative;
-  overflow: hidden;
+/* Main portfolio: exploded piezoelectric floor tile */
+.archive-main .archive-chapter.engineering-chapter {
+  background:
+    radial-gradient(ellipse at 75% 43%, #0c65714a, transparent 42%),
+    radial-gradient(ellipse at 12% 58%, #86551622, transparent 50%),
+    linear-gradient(130deg, #0c0906ab, #030c1299);
+  overflow: clip;
+  scroll-margin-top: 78px;
+  padding-block: clamp(30px, 3.5vw, 56px);
 }
 
-.eng-3d-space-shell {
-  position: relative;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 26px 28px 34px;
-  border-radius: 8px;
-  border: 1px solid rgba(212, 175, 55, 0.34);
-  background: radial-gradient(ellipse at 50% 42%, rgba(28, 22, 12, 0.94) 0%, rgba(10, 9, 7, 0.98) 64%, #060504 100%);
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85), inset 0 0 90px rgba(212, 175, 55, 0.08);
-  perspective: 1700px;
-  overflow: hidden;
-  transform: translateZ(0);
+.engineering-chapter .section-heading-centered { margin-bottom: 10px; }
+.lab-project {
+  --ice: #8cf7fa;
+  --gold: #ffd684;
+  --line: #d9b57350;
+  display: grid;
+  grid-template-columns: 44fr 56fr;
+  grid-template-areas: "story instrument" "links instrument" "resources resources";
+  max-width: 1200px;
+  margin-inline: auto;
+  align-items: center;
+  column-gap: 3%;
+  color: #f6e8ce;
 }
 
-.eng-space-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
+.lab-project :is(button, a) {
+  cursor: pointer;
+  font-family: var(--font-display);
+  text-decoration: none;
+  color: inherit;
+  touch-action: manipulation;
 }
 
-.eng-horizon-grid {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 110px;
-  pointer-events: none;
-  z-index: 1;
-  background-image:
-    linear-gradient(to right, rgba(212, 175, 55, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(212, 175, 55, 0.08) 1px, transparent 1px);
-  background-size: 44px 44px;
+.lab-project :is(button, a):focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 4px;
 }
 
-.eng-horizon-grid.grid-floor {
-  bottom: 0;
-  opacity: 0.36;
+.lab-story {
+  grid-area: story;
+  align-self: end;
+  padding-top: 22px;
 }
 
-.eng-horizon-grid.grid-ceiling {
-  top: 0;
-  opacity: 0.24;
+#lab-title {
+  font: 700 clamp(34px, 3.85vw, 58px)/1.04 'Hero Grotesk', var(--font-display);
+  letter-spacing: -.05em;
+}
+#lab-title em {
+  font: italic 600 1.1em/1.08 'Hero Serif', var(--font-serif);
+  color: var(--gold);
+  letter-spacing: -.035em;
+}
+.lab-story p {
+  font-size: clamp(14px, 1.12vw, 16px);
+  color: #cfc7b8;
+  line-height: 1.75;
+  max-width: 49ch;
+  margin-top: 20px;
 }
 
-.eng-gyro-halo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 560px;
-  height: 560px;
-  transform: translate(-50%, -50%);
-  transform-style: preserve-3d;
-  pointer-events: none;
-  z-index: 2;
-}
-
-.eng-gyro-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px dashed rgba(212, 175, 55, 0.24);
-}
-
-.eng-gyro-ring.ring-outer {
-  animation: gyroSpinAlpha 22s linear infinite;
-}
-
-.eng-gyro-ring.ring-inner {
-  inset: 76px;
-  border-style: solid;
-  border-color: rgba(255, 215, 0, 0.18);
-  animation: gyroSpinBeta 15s linear infinite reverse;
-}
-
-.eng-core-orb {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 280px;
-  height: 280px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, rgba(212, 175, 55, 0.04) 48%, transparent 74%);
-  border-radius: 50%;
-}
-
-.eng-space-hud {
-  position: relative;
-  z-index: 6;
+.lab-flow, .lab-links, .lab-console, .lab-resources > * {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
 }
 
-.eng-hud-badge {
+.lab-flow {
+  margin-block: 30px;
+  max-width: 410px;
+  gap: 14px;
+  text-align: center;
+  font: 600 13px/1.25 var(--font-display);
+  letter-spacing: .02em;
+}
+.lab-flow svg, .lab-resources svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.lab-flow svg {
+  display: block;
+  width: 33px;
+  margin: 0 auto 8px;
+  color: var(--gold);
+}
+.lab-flow span:nth-of-type(2) svg { color: var(--ice); }
+.lab-flow i {
+  flex: 1;
+  height: 1px;
+  margin-bottom: 23px;
+  container-type: inline-size;
+  background: #6da8ab75;
+  position: relative;
+}
+.lab-flow i::before {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  top: -2px;
+  left: 0;
+  background: #9cffff;
+  box-shadow: 0 0 7px #64eafa;
+  border-radius: 50%;
+}
+.lab-flow i::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-top: 1px solid var(--ice);
+  border-right: 1px solid var(--ice);
+  transform: rotate(45deg);
+}
+
+.lab-links {
+  grid-area: links;
+  align-self: start;
+  gap: clamp(16px, 2.2vw, 32px);
+  margin-bottom: 22px;
+}
+.lab-links a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  color: #FFE89A;
-  padding: 5px 12px;
-  background: rgba(212, 175, 55, 0.13);
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  border-radius: 2px;
+  justify-content: center;
+  min-height: 48px;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: color .2s, transform .2s;
+}
+.lab-links a:hover { color: var(--ice); }
+.lab-links a span { font-size: 18px; }
+.lab-links .lab-launch {
+  padding: 0 clamp(14px, 1.8vw, 26px);
+  background: linear-gradient(115deg, #ffe4a3, #dfa641);
+  border-radius: 3px;
+  color: #171005;
+  box-shadow: 0 3px #795421;
+  font-weight: 700;
+}
+.lab-links .lab-launch:hover { transform: translateY(-2px); color: #000; }
+
+/* The three layers share a coordinate system. Depth scales with the viewport of the instrument. */
+.lab-instrument {
+  grid-area: instrument;
+  min-width: 0;
+  width: 100%;
+  max-width: 620px;
+  justify-self: center;
+  text-align: center;
+  container-type: inline-size;
+}
+.lab-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+.lab-space {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 600 / 440;
+  perspective: 170cqw;
+  background: radial-gradient(ellipse closest-side at 50% 68%, #37c8e32e, transparent);
+}
+.lab-orbits { position: absolute; width: 100%; overflow: visible; }
+.lab-satellite { offset-path: path("M603 224a303 141 0 1 1-606 0a303 141 0 1 1 606 0"); }
+.lab-orbits g:nth-of-type(2) .lab-satellite { offset-distance: 50%; }
+.lab-ripple {
+  opacity: 0;
+  transform-origin: 300px 344px;
+}
+.lab-camera, .lab-assembly, .lab-layer {
+  display: block;
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.lab-camera {
+  width: 61%;
+  aspect-ratio: 480 / 340;
+  transition: transform .45s ease-out;
+}
+.lab-assembly {
+  inset: 0;
+  transform: rotateX(55deg) rotateZ(-27deg);
+}
+.lab-layer {
+  inset: 0;
+  border-radius: 4.5% / 6.3%;
+  background-size: 100% 100%;
+  box-shadow: 0 0 8px var(--rim);
+}
+.lab-layer::before, .lab-layer::after {
+  content: "";
+  position: absolute;
+  background: linear-gradient(90deg, #102327, var(--rim) 3%, #14272e 15% 84%, var(--rim) 98%, #152229);
+  border-bottom: 1px solid var(--rim);
+}
+.lab-layer::before {
+  left: 4%;
+  width: 92%;
+  top: 99%;
+  height: var(--depth);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+}
+.lab-layer::after {
+  top: 6%;
+  height: 88%;
+  left: .6%;
+  width: var(--depth);
+  transform-origin: left;
+  transform: rotateY(90deg);
+  background: repeating-linear-gradient(#10181c 0 3%, var(--rim) 3% 4%);
+}
+.lab-board {
+  --depth: 2.3cqw;
+  --rim: #e5a64c;
+  background-image: url("assets/circuit/board.svg");
+  transform: translateZ(-10cqw);
+}
+.lab-array {
+  --depth: 1.3cqw;
+  --rim: #d2953b;
+  background-image: url("assets/circuit/piezo.svg");
+}
+/* Four conductive posts between the disc array and the conditioning board. */
+.lab-array i {
+  position: absolute;
+  width: 1.15cqw;
+  height: 10cqw;
+  top: 6.5%;
+  left: 4%;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+  background:
+    linear-gradient(#a86727 10%, transparent 10% 90%, #ffcc69 90%),
+    linear-gradient(90deg, #377080, #beffff, #469eac);
+}
+.lab-array i:nth-child(even) { left: 94%; }
+.lab-array i:nth-child(n+3) { top: 93.5%; }
+.lab-plate {
+  --depth: 1cqw;
+  --rim: #83ffff;
+  background-image: url("assets/circuit/plate.svg");
+  transform: translateZ(11cqw);
+}
+.lab-console {
+  width: min(100%, 420px);
+  margin: 6px auto 0;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 16px 6px 6px;
+  border: 1px solid #5cbec568;
+  border-radius: 6px;
+  background: linear-gradient(115deg, #0a2429, #071215dd);
+  color: var(--ice);
+}
+.lab-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 14px;
+  font-weight: 700;
+  font-size: 14px;
+  background: #174047;
+  border: 1px solid #7af3ff91;
+  border-radius: 3px;
+  transition: background .2s, color .2s;
+}
+.lab-action svg { width: 16px; fill: currentColor; }
+.lab-pulse .lab-action, .lab-trigger:focus-visible .lab-action {
+  background: var(--ice);
+  color: #071517;
+}
+@media (hover: hover) {
+  .lab-trigger:hover .lab-console { border-color: var(--ice); }
+}
+.lab-scope { flex: 1; min-width: 0; height: 36px; }
+.lab-wave { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.lab-reading { font-size: 13px; white-space: nowrap; }
+.lab-reading strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+#lab-signal {
+  margin-top: 9px;
+  font: 500 12px/1.4 var(--font-display);
+  letter-spacing: .08em;
+  color: #b7c7c7;
 }
 
+/* Reference material */
+.lab-resources {
+  grid-area: resources;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 34px;
+}
+.lab-resources > * {
+  width: 100%;
+  padding: 12px 16px;
+  gap: 16px;
+  font-size: clamp(14px, 1.1vw, 16px);
+  font-weight: 600;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: #181510aa;
+  border-radius: 4px;
+  transition: background-color .25s, border-color .25s;
+}
+.lab-resources > :hover { border-color: var(--gold); background: #2a2218; }
+.lab-resources img, .lab-pdf {
+  width: clamp(54px, 6vw, 80px);
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  border-radius: 2px;
+  flex: none;
+}
+.lab-pdf { display: grid; place-items: center; background: #3c2d1b; }
+.lab-pdf svg { width: 29px; color: var(--gold); }
+.lab-resources > * > svg { width: 20px; color: var(--gold); margin-left: auto; flex: none; }
+.lab-resources small { color: var(--gold); margin-left: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lab-running .lab-assembly { animation: labFloat 9s ease-in-out infinite alternate; }
+  .lab-running .lab-satellite { animation: labOrbit 14s linear infinite; }
+  .lab-running g:nth-of-type(2) .lab-satellite { animation: labOrbit 18s -9s linear infinite reverse; }
+  .lab-running .lab-flow i::before { animation: labCharge 3.4s ease-in-out infinite; }
+  .lab-running .lab-flow i:nth-of-type(2)::before { animation-delay: 1.7s; }
+  .lab-pulse .lab-plate { animation: labPress .85s cubic-bezier(.18,.72,.28,1); }
+  .lab-pulse .lab-wave { animation: labTrace .85s ease-out; }
+  .lab-pulse .lab-array { animation: labFlash .8s ease-out; }
+  .lab-pulse .lab-ripple { animation: labRipple .65s .2s ease-out; }
+}
+@keyframes labFloat {
+  from { transform: translateY(-1cqw) rotateX(50deg) rotateZ(-37deg); }
+  to { transform: translateY(1cqw) rotateX(59deg) rotateZ(-15deg); }
+}
+@keyframes labOrbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes labCharge {
+  0%, 50%, 100% { opacity: 0; }
+  6%, 42% { opacity: 1; }
+  0% { transform: translateX(0); }
+  50%, 100% { transform: translateX(calc(100cqw - 5px)); }
+}
+@keyframes labPress {
+  0%, 100% { transform: translateZ(11cqw); }
+  24% { transform: translateZ(1.5cqw); }
+  66% { transform: translateZ(12cqw); }
+}
+@keyframes labTrace {
+  0% { stroke-dasharray: 260; stroke-dashoffset: 260; }
+  100% { stroke-dasharray: 260; stroke-dashoffset: 0; }
+}
+@keyframes labRipple {
+  from { transform: scale(.65); opacity: 1; }
+  to { transform: scale(1.34); opacity: 0; }
+}
+@keyframes labFlash {
+  25% { background-color: #fff6bc; box-shadow: 0 0 18px #ffd568; }
+}
+
+@media (min-width: 1001px) and (max-height: 820px) {
+  .archive-main .archive-chapter.engineering-chapter { padding-block: 28px; }
+  .lab-instrument { max-width: clamp(440px, 64vh, 525px); }
+  .lab-resources { margin-top: 22px; }
+  .lab-flow { margin-block: 22px; }
+}
+@media (min-width: 768px) and (max-width: 1000px) {
+  .archive-main .archive-chapter.engineering-chapter { padding-inline: 18px; }
+  #lab-title { font-size: 32px; }
+  .lab-story p { margin-top: 14px; line-height: 1.6; }
+  .lab-links, .lab-flow { gap: 10px; }
+  .lab-flow { margin-block: 20px; }
+  .lab-links a { font-size: 13px; gap: 5px; }
+  .lab-links .lab-launch { padding-inline: 12px; }
+  .lab-resources { gap: 8px; margin-top: 20px; }
+  .lab-resources > * { padding: 10px; gap: 10px; }
+}
+@media (max-width: 767px) {
+  .lab-project {
+    max-width: 580px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "story" "instrument" "links" "resources";
+  }
+  .lab-story { text-align: center; }
+  #lab-title { font-size: clamp(28px, 8.1vw, 42px); }
+  .lab-story p { margin: 14px auto 0; font-size: 14px; line-height: 1.6; }
+  .lab-flow { margin: 22px auto 0; gap: 9px; font-size: 12px; }
+  .lab-flow svg { width: 26px; }
+  .lab-instrument { margin-top: 8px; max-width: clamp(300px, 80svh, 480px); }
+  .lab-links { justify-content: center; margin: 24px auto 0; }
+  .lab-links a { font-size: clamp(12px, 3.1vw, 14px); gap: 4px; }
+  .lab-resources { grid-template-columns: 1fr; margin-top: 24px; gap: 8px; }
+  .lab-resources > * { padding: 9px 12px; gap: 12px; }
+  .lab-resources img, .lab-pdf { width: 64px; }
+}
+@container (max-width: 370px) {
+  .lab-console { gap: 7px; padding-right: 10px; }
+  .lab-action { padding: 10px 7px; font-size: 12px; gap: 4px; }
+  .lab-reading strong { font-size: 17px; }
+}
+@media (max-width: 420px) {
+  .lab-links .lab-launch { padding-inline: 10px; }
+}
+
+/* Shared controls for the detailed Circuit Lab */
 .eng-live-dot {
   width: 7px;
   height: 7px;
@@ -8822,162 +9120,6 @@ body.shelby-archive {
   50% { transform: scale(1.45); opacity: 0.45; }
 }
 
-.eng-hud-hint {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: rgba(235, 224, 198, 0.72);
-}
-
-/* 3D Hardware Chassis */
-.case-file-dossier.eng-3d-chassis {
-  position: relative;
-  z-index: 5;
-  margin-bottom: 0;
-  overflow: visible;
-  transform-style: preserve-3d;
-  background: linear-gradient(152deg, rgba(24, 19, 13, 0.94) 0%, rgba(12, 10, 8, 0.97) 100%);
-  border: 1px solid rgba(212, 175, 55, 0.44);
-  border-radius: 6px;
-  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.88), inset 0 0 32px rgba(212, 175, 55, 0.08);
-  transition: border-color 0.3s ease;
-  will-change: transform;
-}
-
-.eng-3d-chassis.is-pulsing {
-  border-color: rgba(255, 224, 130, 0.92);
-}
-
-.eng-chassis-glow {
-  position: absolute;
-  inset: -16px;
-  transform: translateZ(-24px);
-  background: radial-gradient(circle at 35% 50%, rgba(212, 175, 55, 0.18) 0%, rgba(212, 175, 55, 0.04) 44%, transparent 70%);
-  pointer-events: none;
-}
-
-.eng-standoff {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #FFF2C2 0%, #B88A4A 65%, #4A3516 100%);
-  border: 1px solid rgba(255, 224, 130, 0.65);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
-  transform: translateZ(28px);
-  pointer-events: none;
-  z-index: 8;
-}
-
-.standoff-tl { top: 10px; left: 10px; }
-.standoff-tr { top: 10px; right: 10px; }
-.standoff-bl { bottom: 10px; left: 10px; }
-.standoff-br { bottom: 10px; right: 10px; }
-
-.case-header-strip.eng-3d-strip {
-  transform: translateZ(20px);
-  background: rgba(18, 14, 10, 0.94);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.32);
-  border-radius: 5px 5px 0 0;
-  padding: 14px 30px;
-}
-
-.eng-live-telemetry {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #FFE89A;
-  padding: 3px 10px;
-  border: 1px solid rgba(212, 175, 55, 0.38);
-  background: rgba(212, 175, 55, 0.08);
-  border-radius: 2px;
-  transition: background 0.25s ease, border-color 0.25s ease;
-}
-
-.eng-live-telemetry.spike {
-  background: rgba(255, 215, 0, 0.24);
-  border-color: #FFD700;
-}
-
-.eng-pulse-led {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #FFD700;
-  box-shadow: 0 0 8px #FFD700;
-}
-
-.case-grid.eng-3d-grid {
-  gap: 42px;
-  padding: 34px 36px 38px;
-  transform-style: preserve-3d;
-  align-items: stretch;
-}
-
-/* Left Column: 3D Specimen Card & Telemetry Dock */
-.eng-3d-left-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  transform-style: preserve-3d;
-}
-
-.eng-specimen-perspective {
-  perspective: 1300px;
-  transform-style: preserve-3d;
-  transform: translateZ(18px);
-}
-
-.eng-specimen-card-3d {
-  position: relative;
-  width: 100%;
-  height: 315px;
-  transform-style: preserve-3d;
-  cursor: pointer;
-  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.eng-specimen-card-3d:hover .eng-3d-media-frame {
-  border-color: #FFD700;
-}
-
-.eng-specimen-card-3d.is-flipped {
-  transform: rotateY(180deg);
-}
-
-.eng-specimen-face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform-style: preserve-3d;
-}
-
-.eng-face-back {
-  transform: rotateY(180deg);
-}
-
-.eng-3d-media-frame {
-  width: 100%;
-  height: 100%;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  border-radius: 4px;
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.82);
-  transform-style: preserve-3d;
-}
-
-.eng-3d-media-frame .case-main-photo {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-}
-
-.eng-schematic-photo {
-  object-fit: contain !important;
-  background: #0c0a08;
-  padding: 10px;
-}
-
 .eng-scan-beam {
   position: absolute;
   left: 0;
@@ -8987,99 +9129,6 @@ body.shelby-archive {
   background: linear-gradient(180deg, transparent 0%, rgba(255, 215, 0, 0.22) 50%, rgba(255, 246, 214, 0.55) 52%, transparent 100%);
   animation: stereoLaserScan 4.8s cubic-bezier(0.35, 0, 0.25, 1) infinite;
   pointer-events: none;
-}
-
-.eng-shockwave-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.eng-ring-wave {
-  position: absolute;
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 215, 0, 0.65);
-  opacity: 0;
-  transform: scale(0.4);
-}
-
-.eng-shockwave-layer.pulse-active .eng-ring-wave {
-  animation: engShockExpand 1.1s cubic-bezier(0.16, 0.85, 0.35, 1) forwards;
-}
-
-.eng-shockwave-layer.pulse-active .eng-ring-wave.delay-1 {
-  animation-delay: 0.16s;
-}
-
-@keyframes engShockExpand {
-  0% { transform: scale(0.35); opacity: 0.92; }
-  100% { transform: scale(3.8); opacity: 0; }
-}
-
-.eng-corner-brackets span {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: #FFD700;
-  border-style: solid;
-  pointer-events: none;
-}
-
-.eb-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
-.eb-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
-.eb-bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
-.eb-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
-
-.eng-3d-photo-badge {
-  transform: translateZ(26px);
-}
-
-.eng-3d-array-chip {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.14em;
-  color: #0B0A08;
-  background: linear-gradient(135deg, #FFE89A, #D4AF37);
-  padding: 4px 10px;
-  border-radius: 2px;
-  font-weight: 700;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
-  transform: translateZ(28px);
-}
-
-/* Telemetry Dock below Specimen */
-.eng-telemetry-dock {
-  background: rgba(14, 11, 8, 0.94);
-  border: 1px solid rgba(212, 175, 55, 0.34);
-  border-radius: 4px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  transform: translateZ(24px);
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
-}
-
-.eng-telemetry-dock .case-spec-list.eng-3d-specs {
-  transform: none;
-  box-shadow: none;
-  background: rgba(20, 16, 11, 0.88);
-  border-color: rgba(212, 175, 55, 0.28);
-  margin: 0;
-}
-
-.eng-dock-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .eng-3d-control-btn {
@@ -9117,151 +9166,9 @@ body.shelby-archive {
   color: #FFE89A;
 }
 
-.eng-osc-box {
-  background: #070604;
-  border: 1px solid rgba(212, 175, 55, 0.24);
-  border-radius: 3px;
-  padding: 7px 10px 4px;
-}
-
-.eng-osc-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  color: rgba(212, 175, 55, 0.88);
-  margin-bottom: 4px;
-}
-
-.eng-osc-canvas {
-  display: block;
-  width: 100%;
-  height: 44px;
-}
-
-/* Mini 3D Energy Bus */
-.eng-mini-bus {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding-top: 2px;
-}
-
-.eng-bus-node {
-  padding: 4px 6px;
-  border-radius: 2px;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  background: rgba(20, 16, 11, 0.95);
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.08em;
-  color: rgba(246, 239, 226, 0.78);
-  text-align: center;
-  white-space: nowrap;
-  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
-}
-
-.eng-bus-node.active {
-  border-color: #FFD700;
-  color: #FFE89A;
-  background: rgba(212, 175, 55, 0.22);
-  transform: translateY(-2px);
-}
-
-.eng-bus-wire {
-  flex: 1;
-  min-width: 10px;
-  height: 2px;
-  background: rgba(212, 175, 55, 0.28);
-  position: relative;
-  overflow: hidden;
-}
-
-.eng-bus-packet {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 38%;
-  height: 4px;
-  background: linear-gradient(90deg, transparent, #FFD700, #FFF6D6);
-  will-change: transform;
-  animation: engBusFlow 1.8s linear infinite;
-}
-
-.eng-bus-packet.p2 { animation-delay: 0.35s; }
-.eng-bus-packet.p3 { animation-delay: 0.7s; }
-.eng-bus-packet.p4 { animation-delay: 1.05s; }
-
 @keyframes engBusFlow {
   0% { transform: translate3d(-110%, 0, 0); }
   100% { transform: translate3d(280%, 0, 0); }
-}
-
-/* Right Column: Z-Layered 3D Dossier */
-.case-details.eng-3d-details {
-  transform-style: preserve-3d;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.eng-z-1 { transform: translateZ(16px); }
-.eng-z-2 { transform: translateZ(30px); }
-
-.eng-3d-details .case-summary {
-  background: rgba(11, 9, 7, 0.72);
-  border: 1px solid rgba(212, 175, 55, 0.22);
-  border-left: 3px solid var(--color-antique-gold);
-  padding: 16px 18px;
-  border-radius: 3px;
-}
-
-.case-spec-list.eng-3d-specs {
-  transform-style: preserve-3d;
-  transform: translateZ(20px);
-  background: rgba(18, 15, 10, 0.92);
-  border: 1px solid rgba(212, 175, 55, 0.34);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
-}
-
-.eng-spec-card {
-  padding: 8px 10px;
-  border-radius: 2px;
-  transition: transform 0.25s ease, background 0.25s ease;
-}
-
-.eng-spec-card:hover {
-  transform: translateZ(14px) translateX(4px);
-  background: rgba(212, 175, 55, 0.08);
-}
-
-.case-evidence-links.eng-3d-links {
-  transform-style: preserve-3d;
-  transform: translateZ(26px);
-}
-
-.evidence-pill.eng-3d-key {
-  box-shadow: 0 5px 0 rgba(70, 50, 18, 0.75), 0 10px 18px rgba(0, 0, 0, 0.6);
-  border-color: rgba(212, 175, 55, 0.38);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.evidence-pill.eng-3d-key:hover {
-  transform: translateY(-3px) translateZ(10px);
-  box-shadow: 0 8px 0 rgba(95, 68, 22, 0.85), 0 16px 26px rgba(0, 0, 0, 0.78);
-}
-
-.evidence-pill.eng-3d-key:active {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 rgba(70, 50, 18, 0.85);
-}
-
-.case-cta-wrap.eng-3d-cta-wrap {
-  transform-style: preserve-3d;
-  transform: translateZ(34px);
 }
 
 .eng-3d-portal-btn {
@@ -9286,71 +9193,6 @@ body.shelby-archive {
 .eng-3d-portal-btn:hover {
   transform: translateY(-3px);
   box-shadow: 0 9px 0 #6D4E1A, 0 22px 42px rgba(212, 175, 55, 0.28);
-}
-
-/* Eye-Catching 3D Footstep World Portal Invitation on Main Portfolio */
-.eng-footstep-portal-wrap {
-  width: 100%;
-}
-
-.eng-footstep-invite-card {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 13px 16px;
-  border-radius: 5px;
-  text-decoration: none;
-  background: linear-gradient(145deg, rgba(28, 22, 12, 0.96) 0%, rgba(12, 10, 8, 0.98) 100%);
-  border: 1px solid rgba(255, 215, 0, 0.55);
-  border-top: 2px solid #FFD700;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78), 0 0 24px rgba(212, 175, 55, 0.14);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.eng-footstep-invite-card:hover {
-  transform: translateY(-3px) translateZ(8px);
-  border-color: #FFF2C2;
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.88), 0 0 34px rgba(255, 215, 0, 0.26);
-}
-
-.portal-invite-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.portal-live-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.16em;
-  color: #FFE89A;
-}
-
-.portal-sub-specs {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.12em;
-  color: rgba(235, 224, 198, 0.78);
-}
-
-.eng-footstep-cta {
-  flex-shrink: 0;
-}
-
-.cta-arrow-pulse {
-  display: inline-block;
-  animation: ctaArrowNudge 1.5s ease-in-out infinite;
-}
-
-@keyframes ctaArrowNudge {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(4px); }
 }
 
 /* Main Portfolio 3D Scroll Reveal (matching 3D World entrance) */
@@ -11821,17 +11663,11 @@ body.shelby-archive {
     -webkit-backdrop-filter: none !important;
     background: #0B0A08;
   }
-  .eng-core-orb,
-  .eng-chassis-glow,
   .cs3d-slab-glow,
   .cs3d-orbit-ring-halo {
     filter: none !important;
     display: none !important;
   }
-  .eng-3d-space-shell,
-  .case-file-dossier.eng-3d-chassis,
-  .eng-3d-media-frame,
-  .eng-telemetry-dock,
   .cs3d-hero-monolith,
   .cs3d-rig-arena,
   .cs-visual-card.cs3d-slab,
@@ -11842,49 +11678,6 @@ body.shelby-archive {
   .cs3d-tm-avatar,
   .cs3d-orb-mod {
     box-shadow: none !important;
-  }
-  .eng-3d-space-shell {
-    padding: 14px 10px 18px;
-  }
-  .case-grid.eng-3d-grid {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 18px 12px 20px;
-    gap: 20px;
-  }
-  .eng-3d-left-col,
-  .case-details.eng-3d-details {
-    min-width: 0;
-  }
-  .eng-3d-photo-badge {
-    right: 14px;
-  }
-  .eng-3d-photo-badge .overlay-badge {
-    display: inline-block;
-    text-align: center;
-    text-wrap: balance;
-    letter-spacing: 0.08em;
-  }
-  .eng-dock-actions .eng-3d-control-btn {
-    flex: 1 1 200px;
-    justify-content: center;
-    min-height: 40px;
-  }
-  .eng-mini-bus {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .eng-footstep-invite-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px;
-  }
-  .eng-footstep-invite-card .portal-enter-pill {
-    width: 100%;
-    text-align: center;
-  }
-  .eng-specimen-card-3d {
-    height: clamp(210px, 56vw, 260px);
   }
   .cs3d-world-stage {
     padding: 20px 12px 48px;
@@ -11958,8 +11751,7 @@ body.shelby-archive {
   .rig-step-plate.plate-landscape .plate-face-top,
   .cs3d-metric-chip,
   .cs3d-voltmeter-card,
-  .cs3d-lifetime-card,
-  .eng-footstep-invite-card {
+  .cs3d-lifetime-card {
     box-shadow: none !important;
   }
   .bulb-halo-aura {
@@ -12005,10 +11797,7 @@ body.shelby-archive {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eng-horizon-grid,
-  .eng-gyro-ring,
   .eng-scan-beam,
-  .eng-bus-packet,
   .cs3d-infinite-grid,
   .trace-pulse,
   .conduit-orb,
@@ -12017,8 +11806,7 @@ body.shelby-archive {
   .plate-laser-sweep,
   .piezo-disc-3d,
   .rig-step-plate.plate-landscape,
-  .attract-ring,
-  .cta-arrow-pulse {
+  .attract-ring {
     animation: none !important;
   }
   .main3d-scroll-node.is-pending-3d {
