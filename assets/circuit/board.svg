@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340">
+  <defs>
+    <linearGradient id="pcb" x2="1" y2="1">
+      <stop stop-color="#22515a"/><stop offset=".38" stop-color="#0c2732"/><stop offset="1" stop-color="#06161e"/>
+    </linearGradient>
+    <linearGradient id="brass" x2="1" y2=".25">
+      <stop stop-color="#8c5326"/><stop offset=".24" stop-color="#ffe7a2"/><stop offset=".6" stop-color="#b67b32"/><stop offset="1" stop-color="#ffe0a0"/>
+    </linearGradient>
+    <pattern id="vias" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="1.35" fill="#8cbcb8" opacity=".4"/>
+    </pattern>
+    <pattern id="contacts" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="6" height="10" fill="url(#brass)"/>
+    </pattern>
+    <g id="quadrant" fill="none" stroke-linejoin="round">
+      <g stroke="url(#brass)" stroke-width="2.4">
+        <path d="M18 54V36L36 18H94L114 38H161L211 88V120"/>
+        <path d="M13 75H45L71 49H123L168 94H181L198 111V144"/>
+        <path d="M13 84H53L78 59H118L163 104H176L189 117V154"/>
+        <path d="M13 148H52L79 121H132L158 147H178"/>
+        <path d="M13 158H57L84 131H127L153 157H178"/>
+        <path d="M146 15H177L224 62V108"/>
+        <path d="M12 112H52L86 78H106L134 106"/>
+      </g>
+      <path stroke="#5cfbff" stroke-width="2.5" d="M14 97H58L87 68H110L165 123H177M116 15L127 26H166L217 77V99"/>
+      <g fill="#ffffcb" stroke="#d19036" stroke-width="2">
+        <circle cx="18" cy="54" r="4"/><circle cx="116" cy="15" r="4"/>
+        <circle cx="146" cy="15" r="4"/><circle cx="134" cy="106" r="4"/>
+        <circle cx="52" cy="112" r="3"/><circle cx="86" cy="78" r="3"/>
+      </g>
+      <rect x="97" y="86" width="22" height="42" rx="3" fill="#0d1719" stroke="#e2c593"/>
+      <path stroke="#d1d5bb" stroke-width="5" d="M101 92H115M101 122H115"/>
+      <rect x="185" y="8" width="55" height="18" fill="url(#contacts)"/>
+    </g>
+  </defs>
+  <rect x="2" y="2" width="476" height="336" rx="23" fill="url(#pcb)" stroke="url(#brass)" stroke-width="4"/>
+  <rect x="8" y="8" width="464" height="324" rx="18" fill="url(#vias)" stroke="#66ebde"/>
+  <use href="#quadrant"/><use href="#quadrant" transform="translate(480) scale(-1 1)"/>
+  <use href="#quadrant" transform="translate(0 340) scale(1 -1)"/><use href="#quadrant" transform="translate(480 340) scale(-1)"/>
+  <rect x="180" y="110" width="120" height="120" rx="6" fill="url(#contacts)"/>
+  <rect x="188" y="118" width="104" height="104" rx="6" fill="#020c10" stroke="#456472" stroke-width="4"/>
+  <rect x="200" y="130" width="80" height="80" rx="4" fill="url(#pcb)" stroke="#87f8ff" stroke-width="2"/>
+  <path d="M246 138L219 175H238L230 202L262 161H242Z" fill="#ffdf8c"/>
+</svg>

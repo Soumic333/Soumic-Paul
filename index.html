@@ -78,7 +78,7 @@
           <p class="hero-intro-text">I’m an EEE student at AUST. I build circuits, direct AI commercials and design pitch decks.</p>
           <div class="hero-actions">
             <a href="#projects" class="hero-btn-primary">Explore work <span aria-hidden="true">→</span></a>
-            <a href="#engineering" class="hero-btn-secondary">Circuit Lab</a>
+            <a href="#engineering" class="hero-btn-secondary">3D circuit lab</a>
             <a href="assets/Soumic_Kundu_Paul_AUST_CV.pdf" target="_blank" rel="noreferrer" class="hero-btn-ghost">Resume <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -930,27 +930,99 @@
     <section class="archive-chapter engineering-chapter" id="engineering" aria-labelledby="lab-heading">
       <header class="section-heading-centered">
         <h2 class="chapter-badge" id="lab-heading">Circuit Lab</h2>
-        <h3 class="section-title">Footstep Power <em>Harvesting System</em></h3>
       </header>
+      <article class="lab-project" id="eng3dSpaceStage" aria-labelledby="lab-title">
+        <div class="lab-story">
+          <h3 id="lab-title">Footstep Power<br><em>Harvesting System</em></h3>
+          <p>I designed and tested a circuit that turns footsteps into electrical pulses. An array of 40 piezoelectric discs generates AC, which a bridge rectifier converts to DC for storage.</p>
+          <div class="lab-flow">
+            <span>
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v11m-5-5 5 5 5-5M3 20l13-5 13 5-13 5zM3 25l13 5 13-5"/></svg>
+              Pressure
+            </span>
+            <i aria-hidden="true"></i>
+            <span>
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16h28" stroke-dasharray="2 4"/><path d="M2 16C6 16 5 5 10 5s6 22 12 22 4-11 8-11"/></svg>
+              AC pulse
+            </span>
+            <i aria-hidden="true"></i>
+            <span>
+              <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="25" height="16" rx="3"/><path d="M30 14v4M16 11l-5 6h6l-4 5"/></svg>
+              DC storage
+            </span>
+          </div>
+        </div>
 
-      <div class="lab-gallery">
-        <button type="button" data-lab-image aria-haspopup="dialog" aria-label="Enlarge hardware prototype photo">
-          <img src="assets/Footstep.jpeg" width="1152" height="648" alt="Footstep power harvesting prototype with piezoelectric discs, wiring and batteries" loading="lazy" decoding="async">
-          <span>Hardware prototype</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
-        </button>
-        <button type="button" data-lab-image aria-haspopup="dialog" aria-label="Enlarge circuit diagram">
-          <img src="assets/Piezo Circuit Diagram.png" width="1600" height="800" alt="Circuit diagram for the piezoelectric array, rectifier, battery and outputs" loading="lazy" decoding="async">
-          <span>Circuit diagram</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
-        </button>
-      </div>
+        <div class="lab-instrument">
+          <button class="lab-trigger" type="button" aria-label="Simulate step on the piezoelectric plate" aria-describedby="lab-signal">
+            <span class="lab-space" aria-hidden="true">
+              <svg class="lab-orbits" viewBox="0 0 600 440" fill="none">
+                <defs>
+                  <radialGradient id="lab-star">
+                    <stop stop-color="#fff"/><stop offset=".16" stop-color="#d6ffff"/><stop offset=".35" stop-color="#4cf4ff" stop-opacity=".56"/><stop offset="1" stop-color="#4cf4ff" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <g transform="rotate(-20 300 224)">
+                  <ellipse cx="300" cy="224" rx="303" ry="141" stroke="#ffc56f" opacity=".48"/>
+                  <ellipse cx="300" cy="224" rx="315" ry="152" stroke="#f8d594" stroke-dasharray="1 8" opacity=".65"/>
+                  <circle class="lab-satellite" r="14" fill="url(#lab-star)"/>
+                </g>
+                <g transform="rotate(19 300 224)">
+                  <ellipse cx="300" cy="224" rx="303" ry="141" stroke="#79e8ef" opacity=".34"/>
+                  <circle class="lab-satellite" r="12" fill="url(#lab-star)"/>
+                </g>
+                <ellipse cx="300" cy="344" rx="218" ry="65" stroke="#81edff" opacity=".34"/>
+                <ellipse cx="300" cy="344" rx="208" ry="60" stroke="#81edff" stroke-dasharray="1 6" stroke-width="4" opacity=".4"/>
+                <ellipse class="lab-ripple" cx="300" cy="344" rx="218" ry="65" stroke="#abffff" stroke-width="3"/>
+              </svg>
+              <span class="lab-camera">
+                <span class="lab-assembly">
+                  <span class="lab-layer lab-board"></span>
+                  <span class="lab-layer lab-array">
+                    <i></i><i></i><i></i><i></i>
+                  </span>
+                  <span class="lab-layer lab-plate"></span>
+                </span>
+              </span>
+            </span>
+            <span class="lab-console">
+              <span class="lab-action">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></svg>
+                Simulate step
+              </span>
+              <svg class="lab-scope" aria-hidden="true" viewBox="0 0 160 40" preserveAspectRatio="none">
+                <path d="M0 20H160M20 0v40m40 0V0m40 0v40m40 0V0" stroke="#69eefb" stroke-opacity=".23" stroke-dasharray="2 3"/>
+                <path class="lab-wave" d="M0 20h23l5-2 5 4 4-2h20l5-4 4 7 5-18 7 31 6-22 4 10 5-4h25l4-2 4 4 4-2h30"/>
+              </svg>
+              <span class="lab-reading" aria-hidden="true"><strong id="lab-volts">0.0</strong> mV</span>
+            </span>
+          </button>
+          <p id="lab-signal" aria-live="polite" aria-atomic="true">Simulation · +0.1 mV per step</p>
+        </div>
 
-      <div class="lab-links">
-        <a href="case-study.html">Project details</a>
-        <a href="case-study.html#cs3dMyTeam">Meet the team</a>
-        <a href="assets/Footstep Power harvesting System.pdf" target="_blank" rel="noreferrer">Slides (PDF)</a>
-      </div>
+        <div class="lab-links">
+          <a class="lab-launch" href="case-study.html">Explore the 3D lab <span aria-hidden="true">→</span></a>
+          <a href="case-study.html#cs3dMyTeam">Meet the team <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+        </div>
+
+        <div class="lab-resources">
+          <button type="button" data-lab-image>
+            <img src="assets/Footstep.jpeg" alt="Footstep power harvesting prototype" loading="lazy" decoding="async">
+            <span>Hardware prototype</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+          </button>
+          <button type="button" data-lab-image>
+            <img src="assets/Piezo Circuit Diagram.png" alt="Circuit schematic for the piezoelectric array" loading="lazy" decoding="async">
+            <span>Circuit schematic</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+          </button>
+          <a href="assets/Footstep Power harvesting System.pdf" target="_blank" rel="noreferrer">
+            <span class="lab-pdf" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM14 2v6h5M9 12h7m-7 4h5"/></svg></span>
+            <span>Project slides <small>PDF</small></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
+        </div>
+      </article>
     </section>
 
 <section class="archive-chapter bizcomp-chapter" id="bizcomp-slides">

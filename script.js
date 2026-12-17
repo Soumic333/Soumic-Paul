@@ -3363,14 +3363,57 @@ document.addEventListener('keydown', event => {
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.querySelectorAll('[data-lab-image]').forEach(button => {
-    button.addEventListener('click', () => {
-      const image = button.querySelector('img');
-      openImage(image.src, button);
-      document.getElementById('imageModalImg').alt = image.alt;
-      document.querySelector('#imageModal .modal-close').focus({ preventScroll: true });
+  // Main portfolio: animate the pressure plate only while the instrument is visible.
+  const lab = document.getElementById('eng3dSpaceStage');
+  if (lab) {
+    const trigger = lab.querySelector('.lab-trigger');
+    const volts = lab.querySelector('#lab-volts');
+    const signal = lab.querySelector('#lab-signal');
+    let steps = 0;
+    let release;
+
+    trigger.addEventListener('click', () => {
+      steps++;
+      const voltage = (steps / 10).toFixed(1);
+      volts.textContent = voltage;
+      signal.textContent = `Simulation · ${steps} ${steps === 1 ? 'step' : 'steps'} · ${voltage} mV`;
+
+      clearTimeout(release);
+      lab.classList.remove('lab-pulse');
+      void trigger.offsetWidth;
+      lab.classList.add('lab-pulse');
+      release = setTimeout(() => lab.classList.remove('lab-pulse'), 950);
     });
-  });
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        lab.classList.toggle('lab-running', entry.isIntersecting);
+      });
+      observer.observe(lab);
+    } else {
+      lab.classList.add('lab-running');
+    }
+
+    const space = lab.querySelector('.lab-space');
+    const camera = lab.querySelector('.lab-camera');
+    space.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || prefersReduced) return;
+      const bounds = space.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      camera.style.transform = `rotateX(${y * -24}deg) rotateY(${x * 32}deg)`;
+    });
+    space.addEventListener('pointerleave', () => { camera.style.transform = ''; });
+
+    lab.querySelectorAll('[data-lab-image]').forEach(button => {
+      button.addEventListener('click', () => {
+        const image = button.querySelector('img');
+        openImage(image.src, button);
+        document.getElementById('imageModalImg').alt = image.alt;
+        document.querySelector('#imageModal .modal-close').focus({ preventScroll: true });
+      });
+    });
+  }
 
   /* ---------------------------------------------------------
      16B. INNER 3D WORLD (case-study.html & teammates.html)
@@ -4179,6 +4222,7 @@ document.addEventListener('DOMContentLoaded', () => {
       '#gazetteWrapper',
       '#projects .case-file-dossier',
       '.reels-vault-stage',
+      '#eng3dSpaceStage',
       '#bizcompSpaceStage',
       '#bizcompActiveTelemetry',
       '#parchmentScrollStage',

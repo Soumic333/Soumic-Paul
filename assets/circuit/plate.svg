@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340">
+  <defs>
+    <linearGradient id="glass" x2="1" y2=".6">
+      <stop stop-color="#64edf6" stop-opacity=".39"/><stop offset=".29" stop-color="#093841" stop-opacity=".74"/>
+      <stop offset=".55" stop-color="#0d343e" stop-opacity=".73"/><stop offset=".56" stop-color="#5dd3df" stop-opacity=".31"/>
+      <stop offset=".78" stop-color="#074152" stop-opacity=".58"/><stop offset="1" stop-color="#75e6df" stop-opacity=".38"/>
+    </linearGradient>
+    <linearGradient id="sole" x2="1" y2=".5">
+      <stop stop-color="#ffb13c"/><stop offset=".45" stop-color="#fff4b8"/><stop offset="1" stop-color="#f8ac35"/>
+    </linearGradient>
+    <path id="outline" d="M44 172C44 135 72 113 116 113C159 113 172 126 207 122C244 118 266 80 332 81C389 82 437 117 437 167C437 210 389 245 319 245C265 245 221 224 168 224C140 224 128 236 97 234C65 232 44 210 44 172Z"/>
+    <g id="bolt">
+      <circle r="10" fill="#0b1e24" stroke="#acfaff"/><circle r="6" fill="#f3c467"/>
+      <path d="M-4 0H4M0 -4V4" stroke="#694417" stroke-width="2"/>
+    </g>
+    <g id="ticks" stroke="#b6fcff" fill="none">
+      <path d="M49 18H431" stroke-width="6" stroke-dasharray="1 7"/>
+      <path d="M50 18H96L108 30H372L384 18H430" stroke-width="2"/>
+      <path d="M218 18H262" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect x="2" y="2" width="476" height="336" rx="21" fill="url(#glass)" stroke="#95ffff" stroke-width="4"/>
+  <rect x="8" y="8" width="464" height="324" rx="15" fill="none" stroke="#6bc9c9" stroke-width="2"/>
+  <use href="#bolt" x="22" y="22"/><use href="#bolt" x="458" y="22"/>
+  <use href="#bolt" x="22" y="318"/><use href="#bolt" x="458" y="318"/>
+  <use href="#ticks"/><use href="#ticks" transform="translate(0 340) scale(1 -1)"/>
+  <path d="M21 56V284M459 56V284" stroke="#a9ffff" stroke-width="5" stroke-dasharray="3 9"/>
+  <g transform="rotate(-6 240 170)">
+    <use href="#outline" fill="#00121a" fill-opacity=".88" stroke="#ffb635" stroke-width="12" stroke-opacity=".28"/>
+    <use href="#outline" fill="none" stroke="url(#sole)" stroke-width="4"/>
+    <g stroke="url(#sole)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M82 136Q40 176 83 212M105 130L89 174L107 216M132 132L116 173L133 213M153 137L142 174L155 209"/>
+      <path d="M262 121L239 161L264 219M292 107L267 160L294 227M322 99L298 161L323 227M351 100L330 161L353 222M378 108L360 161L381 211M400 122Q439 165 405 194"/>
+    </g>
+    <path d="M220 137L182 177H201L187 208L226 165H206Z" fill="#acffff"/>
+  </g>
+</svg>
