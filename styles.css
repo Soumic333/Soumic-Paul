@@ -1553,7 +1553,7 @@ body.shelby-archive {
 
 @media (max-width: 1024px) {
   .about-grid.about-3d-theater {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
   .about-stereo-stage {
@@ -1564,6 +1564,14 @@ body.shelby-archive {
 }
 
 @media (max-width: 900px) {
+  .stereo-plate-top {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    letter-spacing: 0.08em;
+  }
+  .plate-loc {
+    white-space: normal;
+  }
   .stereo-depth-halo,
   .stereo-hud-plane {
     display: none;
@@ -1583,6 +1591,28 @@ body.shelby-archive {
   .memo-pillar-card:hover {
     transform: none;
     box-shadow: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .memo-console-shell {
+    padding: 16px 12px;
+  }
+  .memo-pillar-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+  }
+  .pillar-body {
+    display: contents;
+  }
+  .pillar-tag {
+    margin: 0;
+  }
+  .pillar-body p {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1807,6 +1837,36 @@ body.shelby-archive {
   gap: 14px;
 }
 
+@media (max-width: 640px) {
+  .case-grid {
+    padding: 14px;
+    gap: 20px;
+  }
+  .case-header-strip,
+  .case-header-strip.eng-3d-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+    gap: 8px;
+    letter-spacing: 0.09em;
+  }
+  .case-spec-list {
+    padding: 12px;
+  }
+  .spec-row {
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+  .spec-title {
+    min-width: 0;
+  }
+  .case-heading {
+    font-size: clamp(22px, 6vw, 26px);
+    text-wrap: balance;
+  }
+}
+
 /* PRISM AI HONORS CARD */
 .ai-honors-file .case-media-frame {
   height: 380px;
@@ -1835,6 +1895,21 @@ body.shelby-archive {
   border: 1px solid var(--color-antique-gold);
   padding: 7px 18px;
   background: rgba(184, 138, 74, 0.15);
+}
+
+@media (max-width: 640px) {
+  .ai-honors-file .case-media-frame {
+    height: clamp(210px, 55vw, 290px);
+  }
+  .prism-dossier-logo {
+    max-width: 130px;
+    margin-bottom: 12px;
+  }
+  .award-seal {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 7px 10px;
+  }
 }
 
 /* THE NEXT REEL CONTAINER */
@@ -5281,7 +5356,7 @@ body.shelby-archive {
   }
 
   .case-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lens-investigation-layout {
@@ -5760,15 +5835,37 @@ body.shelby-archive {
 
 @media (max-width: 600px) {
   .laurel-awards-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 16px 6px;
+    gap: 20px 6px;
+  }
+  .laurel-stat-card {
+    padding: 0;
   }
   .laurel-wreath-wrap {
-    width: 200px;
-    height: 180px;
+    height: auto;
+    aspect-ratio: 220 / 195;
+  }
+  .laurel-center-content {
+    width: 100%;
   }
   .laurel-stat-number {
-    font-size: 34px;
+    font-size: clamp(20px, 6.4vw, 34px);
+    margin-bottom: 4px;
+  }
+  .laurel-plus {
+    font-size: 0.8em;
+  }
+  .laurel-banner-pill {
+    letter-spacing: 0.04em;
+    padding: 3px 5px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .laurel-stat-sublabel {
+    margin-top: 4px;
+    font-size: 12px;
+    text-wrap: balance;
   }
 }
 
@@ -6060,10 +6157,12 @@ body.shelby-archive {
   transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.cinema-player-shell.is-playing:not(:hover):not(.controls-visible) .cinema-controls-bar {
-  opacity: 0;
-  transform: translateY(8px);
-  pointer-events: none;
+@media (min-width: 901px), (display-mode: fullscreen) {
+  .cinema-player-shell.is-playing:not(:hover):not(.controls-visible) .cinema-controls-bar {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
 }
 
 .cinema-seek-wrapper {
@@ -6389,6 +6488,38 @@ body.shelby-archive {
 }
 
 @media (max-width: 900px) {
+  /* Keep touch controls below the picture, with an overlay only in fullscreen. */
+  .cinema-player-shell:not(:fullscreen) {
+    /* Fit the entire frame between the sticky header and the playback controls. */
+    max-width: max(240px, calc((100dvh - 144px) * 16 / 9));
+    scroll-margin-top: 60px;
+    aspect-ratio: auto;
+  }
+  .cinema-player-shell:not(:fullscreen) .cinema-video-element,
+  .cinema-player-shell:not(:fullscreen) .cinema-play-overlay {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    bottom: auto;
+  }
+  .cinema-player-shell:not(:fullscreen) .cinema-controls-bar {
+    position: relative;
+    padding: 10px 6px 6px;
+  }
+  .cinema-controls-row,
+  .cinema-controls-left,
+  .cinema-controls-right {
+    gap: 4px;
+  }
+  .cinema-timecode {
+    font-size: 10px;
+    letter-spacing: 0;
+    margin-left: 0;
+  }
+  .cinema-speed-btn {
+    padding: 5px;
+    min-height: 34px;
+  }
   .cinema-screening-aperture {
     padding: 22px 14px 20px;
   }
@@ -6414,6 +6545,26 @@ body.shelby-archive {
   .play-core-circle,
   .reel-preview-play-btn {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+  }
+}
+
+@media (max-width: 600px) {
+  .cinema-screening-header .slate-production-title {
+    font-size: clamp(18px, 5.4vw, 26px);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .cinema-screening-subtitle {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-wrap: balance;
+  }
+  .cinema-screening-cell {
+    padding: 10px 6px;
+  }
+  .cinema-screening-cell .cinema-screening-aperture {
+    padding: 16px 4px;
+    gap: 16px;
   }
 }
 
@@ -7467,8 +7618,11 @@ body.shelby-archive {
 
 /* RESPONSIVE 3D DIARY (TABLET & MOBILE) */
 @media (max-width: 900px) {
+  .diary-float-wrapper {
+    width: min(352px, calc(100% - 12px));
+  }
   .diary-book-3d {
-    width: min(352px, calc(100vw - 44px));
+    width: 100%;
     height: clamp(475px, 128vw, 535px);
     transform: rotateX(4deg) rotateY(-6deg) translateX(0);
   }
@@ -7555,14 +7709,26 @@ body.shelby-archive {
     font-size: 9.5px;
   }
 
+  .art-diary-stage.diary-is-open .diary-orbit-hint {
+    display: none;
+  }
   .diary-controls-dock {
+    width: min(100%, 360px);
+    margin-top: 8px;
     gap: 6px;
   }
-
+  .diary-page-pills {
+    order: -1;
+    width: 100%;
+  }
   .diary-nav-btn,
   .diary-pill,
   .diary-close-btn {
-    padding: 7px 10px;
+    flex: 1;
+    min-height: 38px;
+    letter-spacing: 0.04em;
+    padding: 6px 2px;
+    justify-content: center;
     font-size: 10px;
   }
 }
@@ -7890,14 +8056,14 @@ body.shelby-archive {
 
 @media (max-width: 900px) {
   .netflix-showcase-module {
-    padding: 20px 14px 18px;
+    padding: 20px clamp(6px, 2vw, 14px) 18px;
   }
   .netflix-rail-viewport {
     padding: 10px 0 12px;
   }
   .netflix-commercial-card {
     width: 100%;
-    padding: 16px;
+    padding: clamp(10px, 3vw, 16px);
     box-shadow: none;
   }
   .netflix-commercial-card.is-stage-next {
@@ -8521,6 +8687,11 @@ body.shelby-archive {
     margin-top: -96px;
     box-shadow: none;
   }
+  .bizcomp-card-title {
+    white-space: normal;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
   .bizcomp-deck-card.is-front {
     box-shadow: none;
   }
@@ -8530,13 +8701,44 @@ body.shelby-archive {
     gap: 8px;
     padding: 12px;
   }
+  .modal-card {
+    max-height: 94vh;
+    max-height: 94dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .cert-modal-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px 16px;
+  }
+  .cert-image-wrap {
+    min-height: 160px;
+  }
+  .cert-image-wrap .modal-project-img {
+    min-height: 0;
+  }
+  .modal-dossier-header h2 {
+    font-size: clamp(21px, 5.8vw, 28px);
+    line-height: 1.25;
+    margin-top: 12px;
+  }
   .bizcomp-viewer-card {
     padding: 12px;
-    max-height: 94vh;
+  }
+  .bizcomp-viewer-card > * {
+    flex-shrink: 0;
+  }
+  .bizcomp-viewer-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .viewer-sep {
+    display: none;
   }
   .bizcomp-viewer-stage {
     padding: 8px 32px;
-    min-height: 220px;
+    min-height: min(220px, 55dvh);
   }
   .viewer-nav-arrow {
     width: 30px;
@@ -8545,6 +8747,73 @@ body.shelby-archive {
   }
   .viewer-slide-img {
     box-shadow: none;
+  }
+}
+
+@media (min-width: 520px) and (max-width: 900px) and (max-height: 500px) {
+  .cert-modal-card {
+    display: grid;
+    grid-template-columns: 2fr minmax(0, 3fr);
+    align-items: center;
+    gap: 14px;
+    padding: 14px 54px 14px 14px;
+  }
+  .modal-dossier-header {
+    margin: 0;
+  }
+  .modal-dossier-header h2 {
+    font-size: 20px;
+  }
+  .modal-dossier-header p {
+    font-size: 13px;
+  }
+  .cert-image-wrap .modal-project-img {
+    max-height: calc(94dvh - 34px);
+  }
+}
+
+/* Leave the close button, slide and thumbnail strip in view on short screens. */
+@media (max-width: 900px) and (max-height: 500px) {
+  .bizcomp-viewer-card {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .bizcomp-viewer-meta {
+    display: none;
+  }
+  .bizcomp-viewer-topbar {
+    position: absolute;
+    right: 10px;
+    top: 6px;
+    padding-right: 44px;
+    min-height: 34px;
+  }
+  .viewer-close-btn {
+    top: 0;
+    right: 0;
+  }
+  .bizcomp-viewer-title {
+    font-size: 15px;
+    line-height: 1.15;
+    margin-right: 180px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+  }
+  .bizcomp-viewer-stage {
+    padding-block: 0;
+    min-height: 0;
+    height: calc(94dvh - 118px);
+    max-height: none;
+  }
+  .viewer-slide-img {
+    max-height: 100%;
+  }
+  .viewer-thumb-btn {
+    flex-basis: 76px;
+  }
+  .viewer-thumb-btn img {
+    height: 38px;
   }
 }
 
@@ -9317,6 +9586,22 @@ body.shelby-archive {
   color: #0B0A08;
   background: #D4AF37;
   border-color: #FFE89A;
+}
+
+@media (min-width: 541px) and (max-width: 1200px) {
+  .cs3d-hud-inner {
+    gap: 6px;
+    padding: 8px 12px;
+  }
+  .cs3d-hud-nav {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .cs3d-nav-chip {
+    padding-inline: clamp(3px, 1vw, 9px);
+    letter-spacing: 0.05em;
+  }
 }
 
 .cs3d-hud-tools {
@@ -11712,7 +11997,11 @@ body.shelby-archive {
 
 @media (max-width: 900px) {
   /* GEMINI.md: Disable heavy blur, backdrop-filter, and large box-shadow on mobile */
+  body.cs3d-world-body {
+    overflow-x: clip;
+  }
   .cs3d-hud-bar {
+    position: sticky;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background: #0B0A08;
@@ -11751,6 +12040,20 @@ body.shelby-archive {
   .case-details.eng-3d-details {
     min-width: 0;
   }
+  .eng-3d-photo-badge {
+    right: 14px;
+  }
+  .eng-3d-photo-badge .overlay-badge {
+    display: inline-block;
+    text-align: center;
+    text-wrap: balance;
+    letter-spacing: 0.08em;
+  }
+  .eng-dock-actions .eng-3d-control-btn {
+    flex: 1 1 200px;
+    justify-content: center;
+    min-height: 40px;
+  }
   .eng-mini-bus {
     flex-wrap: wrap;
     gap: 6px;
@@ -11769,7 +12072,16 @@ body.shelby-archive {
     height: clamp(210px, 56vw, 260px);
   }
   .cs3d-world-stage {
-    padding: 96px 12px 48px;
+    padding: 20px 12px 48px;
+  }
+  .cs3d-world-stage section {
+    scroll-margin-top: 100px;
+  }
+  .cs3d-footer-portal .archive-btn {
+    height: auto;
+    padding: 12px;
+    text-align: center;
+    text-wrap: balance;
   }
   .cs3d-hero-monolith {
     padding: 20px 14px;
@@ -11790,11 +12102,21 @@ body.shelby-archive {
     height: 100%;
   }
   .cs3d-comp-orbit-arena {
-    height: 365px;
+    height: auto;
+    padding: 14px 12px;
+  }
+  .cs3d-comp-viewport {
+    flex: none;
+    height: 236px;
+  }
+  .cs3d-comp-carousel {
+    height: 100%;
   }
   .cs3d-orb-mod {
     width: min(215px, 64vw);
     margin-left: calc(min(215px, 64vw) / -2);
+    margin-top: 0;
+    translate: 0 -50%;
     padding: 13px;
   }
   .cs-visual-card.cs3d-slab {
@@ -11838,16 +12160,26 @@ body.shelby-archive {
   }
 }
 
+@media (min-width: 541px) and (max-width: 740px) {
+  .cs3d-hud-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
+    gap: 4px;
+  }
+  .cs3d-world-stage section {
+    scroll-margin-top: 128px;
+  }
+}
+
 @media (max-width: 540px) {
   .cs3d-hud-inner {
+    justify-content: center;
     padding: 8px 10px;
     gap: 6px;
   }
   .cs3d-hud-nav {
     display: none;
-  }
-  .cs3d-world-stage {
-    padding-top: 72px;
   }
   .cs3d-proto-card {
     height: 220px;

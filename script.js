@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   /* =========================================================
      1. GLOBAL CONSTANTS
      ========================================================= */
-  const NAV_OFFSET = 78;
+  const caseHeader = document.querySelector('.cs3d-hud-bar');
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -25,7 +25,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!target) return;
 
       event.preventDefault();
-      const topPos = target.getBoundingClientRect().top + window.pageYOffset - NAV_OFFSET;
+      // Layout offsets stay stable while the 3D reveal transforms are running.
+      let topPos = caseHeader ? -caseHeader.offsetHeight - 12 : -78;
+      for (let node = target; node; node = node.offsetParent) {
+        topPos += node.offsetTop;
+      }
 
       window.scrollTo({
         top: topPos,
@@ -2703,10 +2707,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.classList.toggle('is-active-reel', idx !== null && parseInt(idx, 10) === reelIndex);
       });
 
-      const screeningStage = document.getElementById('pranPotataScreening');
-      if (screeningStage) {
-        screeningStage.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      cinemaShell.scrollIntoView({ behavior: prefersReduced ? 'instant' : 'smooth', block: 'center' });
 
       if (autoPlay) {
         setTimeout(() => {
@@ -3670,7 +3671,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const hudNavChips = document.querySelectorAll('.cs3d-nav-chip');
   if (revealNodes.length > 0 && 'IntersectionObserver' in window && !prefersReduced) {
     revealNodes.forEach((node, idx) => {
-      if (idx > 0) node.classList.add('is-pending-3d');
+      if (idx > 0 && !node.matches(':target')) node.classList.add('is-pending-3d');
       else node.classList.add('is-in-3d');
     });
 
