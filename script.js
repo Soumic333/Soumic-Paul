@@ -3368,28 +3368,9 @@ document.addEventListener('keydown', event => {
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Main portfolio: Circuit Lab preview and step simulator.
+  // Main portfolio: Circuit Lab preview.
   const lab = document.getElementById('eng3dSpaceStage');
   if (lab) {
-    const trigger = lab.querySelector('.lab-trigger');
-    const volts = lab.querySelector('#lab-volts');
-    const signal = lab.querySelector('#lab-signal');
-    let steps = 0;
-    let release;
-
-    trigger.addEventListener('click', () => {
-      steps++;
-      const voltage = (steps / 10).toFixed(1);
-      volts.textContent = voltage;
-      signal.textContent = `Simulation · ${steps} ${steps === 1 ? 'step' : 'steps'} · ${voltage} mV`;
-
-      clearTimeout(release);
-      lab.classList.remove('lab-pulse');
-      void trigger.offsetWidth;
-      lab.classList.add('lab-pulse');
-      release = setTimeout(() => lab.classList.remove('lab-pulse'), 950);
-    });
-
     if ('IntersectionObserver' in window) {
       const observer = new IntersectionObserver(([entry]) => {
         lab.classList.toggle('lab-running', entry.isIntersecting);
@@ -3412,14 +3393,11 @@ document.addEventListener('DOMContentLoaded', () => {
       expand.setAttribute('aria-label', schematic ? 'View schematic fullscreen' : 'View hardware photo fullscreen');
     });
 
-    function showLabImage(image, button) {
-      openImage(image.src, button);
+    expand.addEventListener('click', () => {
+      const image = flip.querySelector('img:not([aria-hidden="true"])');
+      openImage(image.src, expand);
       document.getElementById('imageModalImg').alt = image.alt;
       viewer.querySelector('.modal-close').focus({ preventScroll: true });
-    }
-
-    expand.addEventListener('click', () => {
-      showLabImage(flip.querySelector('img:not([aria-hidden="true"])'), expand);
       if (document.fullscreenEnabled) {
         // The full-viewport dialog stays open if the browser declines fullscreen.
         viewer.requestFullscreen().catch(() => {});
@@ -3428,10 +3406,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     viewer.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement && viewer.classList.contains('open')) closeImage();
-    });
-
-    lab.querySelectorAll('[data-lab-image]').forEach(button => {
-      button.addEventListener('click', () => showLabImage(button.querySelector('img'), button));
     });
   }
 
