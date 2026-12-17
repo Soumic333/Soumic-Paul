@@ -954,37 +954,22 @@
         </div>
 
         <div class="lab-instrument">
-          <button class="lab-trigger" type="button" aria-label="Simulate step on the piezoelectric plate" aria-describedby="lab-signal">
-            <span class="lab-space" aria-hidden="true">
-              <svg class="lab-orbits" viewBox="0 0 600 440" fill="none">
-                <defs>
-                  <radialGradient id="lab-star">
-                    <stop stop-color="#fff"/><stop offset=".16" stop-color="#d6ffff"/><stop offset=".35" stop-color="#4cf4ff" stop-opacity=".56"/><stop offset="1" stop-color="#4cf4ff" stop-opacity="0"/>
-                  </radialGradient>
-                </defs>
-                <g transform="rotate(-20 300 224)">
-                  <ellipse cx="300" cy="224" rx="303" ry="141" stroke="#ffc56f" opacity=".48"/>
-                  <ellipse cx="300" cy="224" rx="315" ry="152" stroke="#f8d594" stroke-dasharray="1 8" opacity=".65"/>
-                  <circle class="lab-satellite" r="14" fill="url(#lab-star)"/>
-                </g>
-                <g transform="rotate(19 300 224)">
-                  <ellipse cx="300" cy="224" rx="303" ry="141" stroke="#79e8ef" opacity=".34"/>
-                  <circle class="lab-satellite" r="12" fill="url(#lab-star)"/>
-                </g>
-                <ellipse cx="300" cy="344" rx="218" ry="65" stroke="#81edff" opacity=".34"/>
-                <ellipse cx="300" cy="344" rx="208" ry="60" stroke="#81edff" stroke-dasharray="1 6" stroke-width="4" opacity=".4"/>
-                <ellipse class="lab-ripple" cx="300" cy="344" rx="218" ry="65" stroke="#abffff" stroke-width="3"/>
-              </svg>
-              <span class="lab-camera">
-                <span class="lab-assembly">
-                  <span class="lab-layer lab-board"></span>
-                  <span class="lab-layer lab-array">
-                    <i></i><i></i><i></i><i></i>
-                  </span>
-                  <span class="lab-layer lab-plate"></span>
-                </span>
+          <div class="lab-preview">
+            <button class="lab-flip" type="button">
+              <span class="lab-faces">
+                <img src="assets/Footstep.jpeg" alt="Footstep power harvesting prototype" width="1152" height="648" loading="lazy" decoding="async">
+                <img src="assets/Piezo Circuit Diagram.png" alt="Circuit schematic for the piezoelectric array" width="1600" height="800" loading="lazy" decoding="async" aria-hidden="true">
               </span>
-            </span>
+              <span class="lab-flip-hint">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-4l2 3m0-5v5h-5M20 14a8 8 0 0 1-14 4l-2-3m0 5v-5h5"/></svg>
+                <span>Flip to schematic</span>
+              </span>
+            </button>
+            <button class="lab-expand" type="button" aria-label="View hardware photo fullscreen" aria-haspopup="dialog" aria-controls="imageModal">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+            </button>
+          </div>
+          <button class="lab-trigger" type="button" aria-label="Simulate step on the piezoelectric plate" aria-describedby="lab-signal">
             <span class="lab-console">
               <span class="lab-action">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></svg>
@@ -2019,7 +2004,7 @@
     </div>
   </div>
 
-  <div class="modal" id="imageModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Circuit Lab image">
+  <div class="modal lab-viewer" id="imageModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Circuit Lab image">
     <div class="modal-backdrop" onclick="closeImage()"></div>
     <div class="modal-card image-modal-card">
       <button class="modal-close" onclick="closeImage()" aria-label="Close modal">✕</button>

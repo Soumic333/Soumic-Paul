@@ -2841,13 +2841,18 @@ function openImage(imgSrc, opener) {
 
 function closeImage() {
   const modal = document.getElementById('imageModal');
-  if (!modal) return;
+  if (!modal || !modal.classList.contains('open')) return;
 
+  // Restore focus only after the browser releases the fullscreen element.
+  if (document.fullscreenElement === modal) {
+    document.exitFullscreen();
+    return;
+  }
   modal.classList.remove('open');
-  modal.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
   imageOpener?.focus({ preventScroll: true });
   imageOpener = null;
+  modal.setAttribute('aria-hidden', 'true');
 }
 
 document.addEventListener('keydown', event => {
@@ -3363,7 +3368,7 @@ document.addEventListener('keydown', event => {
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Main portfolio: animate the pressure plate only while the instrument is visible.
+  // Main portfolio: Circuit Lab preview and step simulator.
   const lab = document.getElementById('eng3dSpaceStage');
   if (lab) {
     const trigger = lab.querySelector('.lab-trigger');
@@ -3394,24 +3399,39 @@ document.addEventListener('DOMContentLoaded', () => {
       lab.classList.add('lab-running');
     }
 
-    const space = lab.querySelector('.lab-space');
-    const camera = lab.querySelector('.lab-camera');
-    space.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'mouse' || prefersReduced) return;
-      const bounds = space.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-      camera.style.transform = `rotateX(${y * -24}deg) rotateY(${x * 32}deg)`;
+    const flip = lab.querySelector('.lab-flip');
+    const expand = lab.querySelector('.lab-expand');
+    const faces = flip.querySelectorAll('img');
+    const viewer = document.getElementById('imageModal');
+
+    flip.addEventListener('click', () => {
+      const schematic = flip.classList.toggle('is-flipped');
+      faces[0].setAttribute('aria-hidden', String(schematic));
+      faces[1].setAttribute('aria-hidden', String(!schematic));
+      flip.querySelector('.lab-flip-hint span').textContent = schematic ? 'Flip to hardware' : 'Flip to schematic';
+      expand.setAttribute('aria-label', schematic ? 'View schematic fullscreen' : 'View hardware photo fullscreen');
     });
-    space.addEventListener('pointerleave', () => { camera.style.transform = ''; });
+
+    function showLabImage(image, button) {
+      openImage(image.src, button);
+      document.getElementById('imageModalImg').alt = image.alt;
+      viewer.querySelector('.modal-close').focus({ preventScroll: true });
+    }
+
+    expand.addEventListener('click', () => {
+      showLabImage(flip.querySelector('img:not([aria-hidden="true"])'), expand);
+      if (document.fullscreenEnabled) {
+        // The full-viewport dialog stays open if the browser declines fullscreen.
+        viewer.requestFullscreen().catch(() => {});
+      }
+    });
+
+    viewer.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && viewer.classList.contains('open')) closeImage();
+    });
 
     lab.querySelectorAll('[data-lab-image]').forEach(button => {
-      button.addEventListener('click', () => {
-        const image = button.querySelector('img');
-        openImage(image.src, button);
-        document.getElementById('imageModalImg').alt = image.alt;
-        document.querySelector('#imageModal .modal-close').focus({ preventScroll: true });
-      });
+      button.addEventListener('click', () => showLabImage(button.querySelector('img'), button));
     });
   }
 

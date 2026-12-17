@@ -8688,7 +8688,7 @@ body.shelby-archive {
   }
 }
 
-/* Main portfolio: exploded piezoelectric floor tile */
+/* Main portfolio: Circuit Lab */
 .archive-main .archive-chapter.engineering-chapter {
   background:
     radial-gradient(ellipse at 75% 43%, #0c65714a, transparent 42%),
@@ -8836,7 +8836,7 @@ body.shelby-archive {
 }
 .lab-links .lab-launch:hover { transform: translateY(-2px); color: #000; }
 
-/* The three layers share a coordinate system. Depth scales with the viewport of the instrument. */
+/* Hardware photo and schematic share a fixed frame during the flip. */
 .lab-instrument {
   grid-area: instrument;
   min-width: 0;
@@ -8854,96 +8854,105 @@ body.shelby-archive {
   background: transparent;
   -webkit-tap-highlight-color: transparent;
 }
-.lab-space {
+.lab-preview {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 600 / 440;
-  perspective: 170cqw;
-  background: radial-gradient(ellipse closest-side at 50% 68%, #37c8e32e, transparent);
+  margin: 18px auto 6px;
+  --hint-height: 48px;
 }
-.lab-orbits { position: absolute; width: 100%; overflow: visible; }
-.lab-satellite { offset-path: path("M603 224a303 141 0 1 1-606 0a303 141 0 1 1 606 0"); }
-.lab-orbits g:nth-of-type(2) .lab-satellite { offset-distance: 50%; }
-.lab-ripple {
-  opacity: 0;
-  transform-origin: 300px 344px;
-}
-.lab-camera, .lab-assembly, .lab-layer {
+.lab-flip {
   display: block;
-  position: absolute;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  perspective: 1500px;
+}
+.lab-faces {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
   transform-style: preserve-3d;
 }
-.lab-camera {
-  width: 61%;
-  aspect-ratio: 480 / 340;
-  transition: transform .45s ease-out;
-}
-.lab-assembly {
-  inset: 0;
-  transform: rotateX(55deg) rotateZ(-27deg);
-}
-.lab-layer {
-  inset: 0;
-  border-radius: 4.5% / 6.3%;
-  background-size: 100% 100%;
-  box-shadow: 0 0 8px var(--rim);
-}
-.lab-layer::before, .lab-layer::after {
-  content: "";
+.lab-faces img {
   position: absolute;
-  background: linear-gradient(90deg, #102327, var(--rim) 3%, #14272e 15% 84%, var(--rim) 98%, #152229);
-  border-bottom: 1px solid var(--rim);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #061523;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  backface-visibility: hidden;
 }
-.lab-layer::before {
-  left: 4%;
-  width: 92%;
-  top: 99%;
-  height: var(--depth);
-  transform-origin: top;
-  transform: rotateX(-90deg);
+.lab-faces img:last-child,
+.lab-flip.is-flipped .lab-faces { transform: rotateY(180deg); }
+.lab-flip-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--hint-height);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold);
 }
-.lab-layer::after {
-  top: 6%;
-  height: 88%;
-  left: .6%;
-  width: var(--depth);
-  transform-origin: left;
-  transform: rotateY(90deg);
-  background: repeating-linear-gradient(#10181c 0 3%, var(--rim) 3% 4%);
+.lab-flip:hover .lab-flip-hint { color: var(--ice); }
+.lab-preview svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.lab-board {
-  --depth: 2.3cqw;
-  --rim: #e5a64c;
-  background-image: url("assets/circuit/board.svg");
-  transform: translateZ(-10cqw);
-}
-.lab-array {
-  --depth: 1.3cqw;
-  --rim: #d2953b;
-  background-image: url("assets/circuit/piezo.svg");
-}
-/* Four conductive posts between the disc array and the conditioning board. */
-.lab-array i {
+.lab-project .lab-expand {
   position: absolute;
-  width: 1.15cqw;
-  height: 10cqw;
-  top: 6.5%;
-  left: 4%;
-  transform-origin: top center;
-  transform: rotateX(-90deg);
-  background:
-    linear-gradient(#a86727 10%, transparent 10% 90%, #ffcc69 90%),
-    linear-gradient(90deg, #377080, #beffff, #469eac);
+  right: 10px;
+  bottom: calc(var(--hint-height) + 10px);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ice);
+  border-radius: 4px;
+  background: #061619ed;
+  color: var(--ice);
 }
-.lab-array i:nth-child(even) { left: 94%; }
-.lab-array i:nth-child(n+3) { top: 93.5%; }
-.lab-plate {
-  --depth: 1cqw;
-  --rim: #83ffff;
-  background-image: url("assets/circuit/plate.svg");
-  transform: translateZ(11cqw);
+/* Keep the lower-right circuit symbols visible on the reverse side. */
+.lab-flip.is-flipped + .lab-expand { right: 0; bottom: 0; }
+.lab-expand svg { width: 25px; }
+.lab-project .lab-expand:is(:hover, :focus-visible) {
+  background: var(--ice);
+  color: #071517;
+}
+
+/* Fill the viewport even on browsers without native image fullscreen. */
+.lab-viewer .modal-backdrop { background: #020506; backdrop-filter: none; }
+.lab-viewer.open .image-modal-card {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  animation: none;
+  pointer-events: none;
+}
+.lab-viewer .fullscreen-img {
+  display: block;
+  height: 100%;
+  max-height: none;
+}
+.lab-viewer .modal-close {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  color: #fff;
+  background: #061619ed;
+  border-color: #8cf7fa;
 }
 .lab-console {
   width: min(100%, 420px);
@@ -9022,42 +9031,20 @@ body.shelby-archive {
 .lab-resources small { color: var(--gold); margin-left: 4px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lab-running .lab-assembly { animation: labFloat 9s ease-in-out infinite alternate; }
-  .lab-running .lab-satellite { animation: labOrbit 14s linear infinite; }
-  .lab-running g:nth-of-type(2) .lab-satellite { animation: labOrbit 18s -9s linear infinite reverse; }
+  .lab-faces { transition: transform .65s var(--ease-cinematic); }
   .lab-running .lab-flow i::before { animation: labCharge 3.4s ease-in-out infinite; }
   .lab-running .lab-flow i:nth-of-type(2)::before { animation-delay: 1.7s; }
-  .lab-pulse .lab-plate { animation: labPress .85s cubic-bezier(.18,.72,.28,1); }
   .lab-pulse .lab-wave { animation: labTrace .85s ease-out; }
-  .lab-pulse .lab-array { animation: labFlash .8s ease-out; }
-  .lab-pulse .lab-ripple { animation: labRipple .65s .2s ease-out; }
 }
-@keyframes labFloat {
-  from { transform: translateY(-1cqw) rotateX(50deg) rotateZ(-37deg); }
-  to { transform: translateY(1cqw) rotateX(59deg) rotateZ(-15deg); }
-}
-@keyframes labOrbit { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 @keyframes labCharge {
   0%, 50%, 100% { opacity: 0; }
   6%, 42% { opacity: 1; }
   0% { transform: translateX(0); }
   50%, 100% { transform: translateX(calc(100cqw - 5px)); }
 }
-@keyframes labPress {
-  0%, 100% { transform: translateZ(11cqw); }
-  24% { transform: translateZ(1.5cqw); }
-  66% { transform: translateZ(12cqw); }
-}
 @keyframes labTrace {
   0% { stroke-dasharray: 260; stroke-dashoffset: 260; }
   100% { stroke-dasharray: 260; stroke-dashoffset: 0; }
-}
-@keyframes labRipple {
-  from { transform: scale(.65); opacity: 1; }
-  to { transform: scale(1.34); opacity: 0; }
-}
-@keyframes labFlash {
-  25% { background-color: #fff6bc; box-shadow: 0 0 18px #ffd568; }
 }
 
 @media (min-width: 1001px) and (max-height: 820px) {
