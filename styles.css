@@ -5734,6 +5734,7 @@ body.shelby-archive {
 
 .golden-film-ticker {
   position: relative;
+  margin-inline: calc(50% - 50vw);
   background: radial-gradient(ellipse at 50% 50%, #20170A 0%, #0A0806 85%);
   border-top: 3px solid #D4AF37;
   border-bottom: 3px solid #D4AF37;
@@ -5792,6 +5793,8 @@ body.shelby-archive {
 
 .golden-film-ticker .ticker-content {
   display: flex;
+  min-width: 100vw;
+  justify-content: space-around;
   align-items: center;
   gap: 36px;
   font-family: var(--font-display);
