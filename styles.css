@@ -297,17 +297,6 @@ body.shelby-archive {
 .nav-contact svg, .relay-launch svg { transition: transform .3s; }
 .nav-contact:hover svg, .relay-launch:hover svg { transform: translate(2px,-2px) rotate(8deg); }
 
-.nav-progress {
-  position: absolute;
-  bottom: -1px;
-  height: 2px;
-  width: 100%;
-  background: linear-gradient(90deg, #af771a, #ffc158 72%, var(--nav-cyan));
-  transform: scaleX(var(--progress, 0));
-  transform-origin: left;
-  box-shadow: 0 0 8px #7feaff7a;
-}
-
 .mobile-menu-btn { display: none; }
 
 @media (min-width: 1101px) and (max-width: 1280px) {

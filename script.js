@@ -49,16 +49,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const menu = header.querySelector('.mobile-menu-btn');
     const nav = header.querySelector('nav');
     const links = [...nav.querySelectorAll('a')];
-    const progress = header.querySelector('.nav-progress');
     let active = links[0];
     let scheduled = false;
 
     function updateNavigation() {
       scheduled = false;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      const fraction = max > 0 ? Math.max(0, Math.min(1, scrollY / max)) : 0;
-      progress.style.setProperty('--progress', fraction);
-      const section = fraction >= .999 ? chapters.at(-1) :
+      const atBottom = max > 0 && scrollY >= max * .999;
+      const section = atBottom ? chapters.at(-1) :
         chapters.findLast(el => el.getBoundingClientRect().top <= window.innerHeight * .34);
       const current = links.find(link => link.hash === '#' + section?.id) || links[0];
       if (active === current) return;
