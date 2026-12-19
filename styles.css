@@ -3,6 +3,46 @@
    Design Direction: Peaky Blinders-Inspired Cinematic Experience
    ========================================================= */
 
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('assets/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('assets/fonts/cormorant-garamond-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('assets/fonts/cormorant-garamond-latin-wght-italic.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Dancing Script';
+  src: url('assets/fonts/dancing-script-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* =========================================================
      1. THE CINEMATIC DESIGN SYSTEM (EXACT SPECIFICATION)
@@ -83,26 +123,12 @@ body.shelby-archive {
    Film grain, ambient smoke, subtle floating embers
    ========================================================= */
 
-/* FILM GRAIN VIGNETTE (Zero-filter GPU composite instead of SVG feTurbulence) */
-.film-grain {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none !important;
-  z-index: 998;
-  opacity: 0.22;
-  background: radial-gradient(circle at 50% 45%, transparent 68%, rgba(0, 0, 0, 0.4) 100%);
-  transform: translateZ(0);
-  contain: strict;
-}
-
-/* Off-screen section animation pause for stable 180Hz Chrome performance */
+/* Suspend decorative animations outside the viewport on both pages. */
 .perf-offscreen *,
 .perf-offscreen *::before,
 .perf-offscreen *::after {
   animation-play-state: paused !important;
+  will-change: auto !important;
 }
 
 /* A shared night sky behind the page, with two eclipses at the edges. */
@@ -113,6 +139,7 @@ body.shelby-archive {
   pointer-events: none;
   overflow: hidden;
   background:
+    radial-gradient(circle at 50% 45%, transparent 68%, #00000016),
     radial-gradient(ellipse at 74% 42%, #38200a 0%, transparent 39%),
     radial-gradient(ellipse at 7% 82%, #0b242a, transparent 46%),
     #090807;
@@ -214,16 +241,21 @@ body.shelby-archive {
   white-space: nowrap;
 }
 
-.brand-crest { width: 51px; overflow: visible; }
-.brand-moon {
-  transform-origin: 50% 50%;
+/* Rotate a composited dot without invalidating the SVG layout on every frame. */
+.brand-crest { position: relative; width: 51px; }
+.brand-crest svg { display: block; width: 100%; overflow: visible; }
+.brand-crest::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 9.6%, #79f4ff 5.5%, transparent 7%);
   animation: brand-revolve 9s linear infinite;
 }
 
 @keyframes brand-revolve { to { transform: rotate(360deg); } }
 
 .brand-title {
-  font: 700 16px/1.25 'Hero Grotesk', var(--font-display);
+  font: 700 16px/1.25 var(--font-display);
   letter-spacing: .085em;
 }
 
@@ -604,25 +636,10 @@ body.shelby-archive {
 .hero-kicker span { color: var(--signal); font-size: 1.4em; }
 
 .hero-copy h1 {
-  font: 700 8.05cqw/.96 'Hero Grotesk', var(--font-display);
+  font: 700 8.05cqw/.96 var(--font-display);
   letter-spacing: -.075em;
   color: #f6ead0;
   margin: 1.6cqw 0 2cqw;
-}
-
-@font-face {
-  font-family: 'Hero Grotesk';
-  src: url('assets/fonts/space-grotesk-latin-700-normal.woff2') format('woff2');
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Hero Serif';
-  src: url('assets/fonts/cormorant-garamond-latin-600-italic.woff2') format('woff2');
-  font-style: italic;
-  font-weight: 600;
-  font-display: swap;
 }
 
 .hero-copy h1 span, .hero-copy em {
@@ -632,7 +649,7 @@ body.shelby-archive {
 
 .hero-copy em {
   position: relative;
-  font: italic 600 1.12em/.85 'Hero Serif', var(--font-serif);
+  font: italic 600 1.12em/.85 var(--font-serif);
   letter-spacing: -.065em;
   color: transparent;
   background: linear-gradient(112deg, #bd8229 5%, #ffd77a 30%, #fff1c7 45%, #e7ac48 58%, #bd8229 85%);
@@ -798,7 +815,7 @@ body.shelby-archive {
   width: max-content;
   white-space: pre;
   text-transform: uppercase;
-  font: 700 12cqw/1.15 'Hero Grotesk', var(--font-display);
+  font: 700 12cqw/1.15 var(--font-display);
   letter-spacing: -.055em;
   color: #f1cd8054;
   animation: orbit-type-scroll 32s linear infinite;
@@ -860,10 +877,13 @@ body.shelby-archive {
   border: 1px solid #ffdb866e;
 }
 
+/* Orbit a small light around the ring instead of rotating a ring-sized texture. */
 .orbit-plane::after {
-  inset: 0;
+  inset: -1.4% 48% auto;
+  aspect-ratio: 1;
+  transform-origin: 50% 1285%;
   border: none;
-  background: radial-gradient(circle at 50% 0.6%, #fffed1 0 .35%, #ffd062 .6%, transparent 1.5%);
+  background: radial-gradient(circle, #fffed1 12%, #ffd062 21%, transparent 53%);
   animation: orbit-lap 12s linear infinite;
 }
 
@@ -887,7 +907,7 @@ body.shelby-archive {
 
 .orbit-equator::before { border-color: #75e7f244; }
 .orbit-equator::after {
-  background: radial-gradient(circle at 50% .6%, #eff 0 .35%, #73eaff .5%, transparent 1.4%);
+  background: radial-gradient(circle, #eff 12%, #73eaff 18%, transparent 50%);
   animation: orbit-lap 9s linear infinite reverse;
 }
 
@@ -1049,12 +1069,12 @@ body.shelby-archive {
 /* Keep the line icons available for the portrait orbit. */
 .hero-channels svg { display: none; }
 
-.hero-channels button:nth-child(1) { --model: url('assets/orbits/spark.webp'); }
-.hero-channels button:nth-child(2) { --model: url('assets/orbits/film.webp'); }
-.hero-channels button:nth-child(3) { --model: url('assets/orbits/edit.webp'); }
-.hero-channels button:nth-child(4) { --model: url('assets/orbits/nib.webp'); }
-.hero-channels button:nth-child(5) { --model: url('assets/orbits/growth.webp'); }
-.hero-channels button:nth-child(6) { --model: url('assets/orbits/laptop.webp'); }
+.hero-channels button:nth-child(1) { --model: image-set(url('assets/orbits/compact/spark.webp') 1x, url('assets/orbits/spark.webp') 2x); }
+.hero-channels button:nth-child(2) { --model: image-set(url('assets/orbits/compact/film.webp') 1x, url('assets/orbits/film.webp') 2x); }
+.hero-channels button:nth-child(3) { --model: image-set(url('assets/orbits/compact/edit.webp') 1x, url('assets/orbits/edit.webp') 2x); }
+.hero-channels button:nth-child(4) { --model: image-set(url('assets/orbits/compact/nib.webp') 1x, url('assets/orbits/nib.webp') 2x); }
+.hero-channels button:nth-child(5) { --model: image-set(url('assets/orbits/compact/growth.webp') 1x, url('assets/orbits/growth.webp') 2x); }
+.hero-channels button:nth-child(6) { --model: image-set(url('assets/orbits/compact/laptop.webp') 1x, url('assets/orbits/laptop.webp') 2x); }
 
 .hero-channels button::before {
   content: "";
@@ -4377,12 +4397,12 @@ body.shelby-archive {
 #contact-title {
   margin: 20px 0 12px;
   color: #fff0d3;
-  font: 700 clamp(36px, 4.4vw, 66px)/1.04 'Hero Grotesk', var(--font-display);
+  font: 700 clamp(36px, 4.4vw, 66px)/1.04 var(--font-display);
   letter-spacing: -.055em;
 }
 
 #contact-title em {
-  font: italic 600 1.15em/.95 'Hero Serif', var(--font-serif);
+  font: italic 600 1.15em/.95 var(--font-serif);
   color: var(--honey);
 }
 
@@ -4721,7 +4741,7 @@ body.shelby-archive {
   padding: 18px 12px;
   min-height: 164px;
   color: #ffe9c1;
-  font: italic 600 24px/1.23 'Hero Serif', var(--font-serif);
+  font: italic 600 24px/1.23 var(--font-serif);
 }
 .relay-postmark { margin-bottom: 9px; width: 64px; float: right; color: #91eaf1; transform: rotate(-12deg); }
 #relay-message {
@@ -5204,7 +5224,6 @@ body.shelby-archive {
 
 @media (max-width: 900px) {
   /* GEMINI.md: Keep heavy blur/backdrop-filter off on mobile while keeping warm top studio lighting bright */
-  .film-grain,
   .void-cursor-aura {
     display: none !important;
   }
@@ -8008,7 +8027,6 @@ body.shelby-archive {
   margin-top: -290px;
   border: 1px solid rgba(212, 175, 55, 0.16);
   transform: rotateX(74deg);
-  animation: bizcompRingSpin 26s linear infinite reverse;
 }
 
 @keyframes bizcompRingSpin {
@@ -8722,11 +8740,11 @@ body.shelby-archive {
 }
 
 #lab-title {
-  font: 700 clamp(34px, 3.85vw, 58px)/1.04 'Hero Grotesk', var(--font-display);
+  font: 700 clamp(34px, 3.85vw, 58px)/1.04 var(--font-display);
   letter-spacing: -.05em;
 }
 #lab-title em {
-  font: italic 600 1.1em/1.08 'Hero Serif', var(--font-serif);
+  font: italic 600 1.1em/1.08 var(--font-serif);
   color: var(--gold);
   letter-spacing: -.035em;
 }
@@ -10181,8 +10199,8 @@ body.shelby-archive {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 7px;
-  transform-style: preserve-3d;
   transform: translateZ(22px);
+  animation: piezoIdleGlow 2.8s ease-in-out infinite;
 }
 
 .piezo-disc-3d {
@@ -10191,7 +10209,6 @@ body.shelby-archive {
   border: 1px solid #FFE89A;
   box-shadow: 0 3px 7px rgba(0, 0, 0, 0.75);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  animation: piezoIdleGlow 2.8s ease-in-out infinite;
 }
 
 @keyframes piezoIdleGlow {
@@ -11734,6 +11751,7 @@ body.shelby-archive {
   .conduit-packet,
   .aperture-arc,
   .plate-laser-sweep,
+  .rig-piezo-matrix.matrix-40,
   .piezo-disc-3d,
   .rig-step-plate.plate-landscape,
   .attract-ring {

@@ -9,37 +9,34 @@
   <title>Soumic Kundu Paul's Portfolio</title>
   <link rel="icon" type="image/svg+xml" href="assets/monogram.svg" />
   
-  <!-- GOOGLE FONTS: Unified Cinema-Editorial System — Space Grotesk (Display & Labels), Manrope (Body, UI & Buttons), Cormorant Garamond (Restrained Italic Serif Accent) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Dancing+Script:wght@600;700&family=Manrope:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
+  <link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body class="shelby-archive">
   <!-- ATMOSPHERIC BACKGROUND EFFECTS -->
-  <div class="film-grain" aria-hidden="true"></div>
   <div class="portfolio-space" aria-hidden="true">
     <canvas></canvas>
     <canvas></canvas>
   </div>
 
   <!-- CINEMATIC FIREWORK PARTICLES & SPARKS CANVAS -->
-  <canvas id="cinematicSparksCanvas" class="cinematic-sparks-canvas" aria-hidden="true"></canvas>
+  <canvas id="cinematicSparksCanvas" class="cinematic-sparks-canvas" hidden aria-hidden="true"></canvas>
 
 
 
   <header class="nav-wrap">
     <div class="nav-container">
       <a class="brand" href="#home" aria-label="Soumic Kundu Paul’s portfolio home">
-        <svg class="brand-crest" viewBox="0 0 60 52" aria-hidden="true">
-          <circle cx="30" cy="26" r="21" fill="#14120e" stroke="#a58143"/>
-          <ellipse cx="30" cy="26" rx="30" ry="10" transform="rotate(-32 30 26)" stroke="#ecc36a" fill="none"/>
-          <circle cx="30" cy="26" r="17.5" fill="#14120e"/>
-          <path d="M29 18H19v7h9v8H17m16 3V18h10v8H33" fill="none" stroke="#ffdb8a" stroke-width="3.2"/>
-          <circle class="brand-moon" cx="30" cy="5" r="2.8" fill="#79f4ff"/>
-        </svg>
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 60 52">
+            <circle cx="30" cy="26" r="21" fill="#14120e" stroke="#a58143"/>
+            <ellipse cx="30" cy="26" rx="30" ry="10" transform="rotate(-32 30 26)" stroke="#ecc36a" fill="none"/>
+            <circle cx="30" cy="26" r="17.5" fill="#14120e"/>
+            <path d="M29 18H19v7h9v8H17m16 3V18h10v8H33" fill="none" stroke="#ffdb8a" stroke-width="3.2"/>
+          </svg>
+        </span>
         <span class="brand-title">Soumic Paul<span class="brand-sub">EEE &bull; AI Film &bull; Strategy</span></span>
       </a>
       <button type="button" class="mobile-menu-btn" aria-controls="portfolio-nav" aria-expanded="false" aria-label="Toggle navigation menu">
@@ -93,7 +90,8 @@
               <div class="orbit-plane orbit-meridian"></div>
               <div class="orbit-plane orbit-equator"></div>
               <div class="orbit-plane orbit-disciplines"></div>
-              <img src="assets/soumic.png" alt="" fetchpriority="high" draggable="false">
+              <img src="assets/soumic.webp" srcset="assets/soumic-600.webp 600w, assets/soumic.webp 960w"
+                   sizes="(max-width: 840px) min(76vw, 401px), 40vw" alt="" fetchpriority="high" draggable="false">
             </div>
           </div>
           <button type="button" class="orbit-motion" aria-label="Pause hero animations">
@@ -205,7 +203,7 @@
 
             <!-- Layer 2: Midground Atmospheric Photograph -->
             <div class="stereo-photo-plane">
-              <img src="assets/SP_ABOUT.png" alt="Soumic Paul portrait" class="about-sp-img" loading="lazy" decoding="async" />
+              <img src="assets/SP_ABOUT.webp" alt="Soumic Paul portrait" class="about-sp-img" loading="lazy" decoding="async" />
               <!-- Layer 3: Elevated Floating Optical Rangefinder Glass Plane (Z = +34px) -->
               <div class="stereo-hud-plane" aria-hidden="true">
                 <div class="stereo-scan-beam"></div>
@@ -550,7 +548,7 @@
               <video
                 id="pranPotataVideo"
                 class="cinema-video-element"
-                poster="assets/Pran_Potata_Poster.jpg"
+                poster="assets/Pran_Potata_Poster.webp"
                 preload="none"
                 playsinline
               >
@@ -674,7 +672,7 @@
               <div class="upcoming-reel-grid netflix-card-grid">
                 <div class="reel-media-preview">
                   <div class="reel-film-perforations"></div>
-                  <img src="assets/Pran_Potata_Poster.jpg" alt="Pran Potata Planet - Crunch Into Your Imagination AI Commercial Frame" class="reel-preview-poster" loading="lazy" decoding="async" />
+                  <img src="assets/Pran_Potata_Poster.webp" alt="Pran Potata Planet - Crunch Into Your Imagination AI Commercial Frame" class="reel-preview-poster" loading="lazy" decoding="async" />
                   <div class="reel-preview-scrim"></div>
                   <span class="netflix-ep-badge">TV COMMERCIAL</span>
                   <div class="reel-preview-play-btn">
@@ -767,7 +765,7 @@
               <div class="upcoming-reel-grid netflix-card-grid">
                 <div class="reel-media-preview">
                   <div class="reel-film-perforations"></div>
-                  <img src="assets/PRISM_Round1_Poster.jpg" alt="PRISM AI Creative Awards 2026 Round 1 Submission - Tor Ronge Promo" class="reel-preview-poster" loading="lazy" decoding="async" />
+                  <img src="assets/PRISM_Round1_Poster.webp" alt="PRISM AI Creative Awards 2026 Round 1 Submission - Tor Ronge Promo" class="reel-preview-poster" loading="lazy" decoding="async" />
                   <div class="reel-preview-scrim"></div>
                   <span class="netflix-ep-badge">ROUND 1 SUBMISSION</span>
                   <div class="reel-preview-play-btn">
@@ -957,7 +955,7 @@
             <button class="lab-flip" type="button">
               <span class="lab-faces">
                 <img src="assets/Footstep.jpeg" alt="Footstep power harvesting prototype" width="1152" height="648" loading="lazy" decoding="async">
-                <img src="assets/Piezo Circuit Diagram.png" alt="Circuit schematic for the piezoelectric array" width="1600" height="800" loading="lazy" decoding="async" aria-hidden="true">
+                <img src="assets/Piezo Circuit Diagram.webp" data-full="assets/Piezo Circuit Diagram.png" alt="Circuit schematic for the piezoelectric array" width="1600" height="800" loading="lazy" decoding="async" aria-hidden="true">
               </span>
               <span class="lab-flip-hint">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 0 1 14-4l2 3m0-5v5h-5M20 14a8 8 0 0 1-14 4l-2-3m0 5v-5h5"/></svg>
@@ -1790,7 +1788,7 @@
               <div class="theatre-lens-flare"></div>
               
               <!-- BASE / OUTGOING CERTIFICATE LAYER -->
-              <img src="assets/Certificates/Deputy%20Executive.png" 
+              <img src="assets/Certificates/Deputy%20Executive.webp"
                    alt="Deputy Executive — Leadership & Management" 
                    class="theatre-active-img theatre-img-base" 
                    id="screeningActiveImg"

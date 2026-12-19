@@ -50,31 +50,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const nav = header.querySelector('nav');
     const links = [...nav.querySelectorAll('a')];
     let active = links[0];
-    let scheduled = false;
+    let chapterTops = [];
+    let endOfPage = 0;
 
     function updateNavigation() {
-      scheduled = false;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const atBottom = max > 0 && scrollY >= max * .999;
-      const section = atBottom ? chapters.at(-1) :
-        chapters.findLast(el => el.getBoundingClientRect().top <= window.innerHeight * .34);
-      const current = links.find(link => link.hash === '#' + section?.id) || links[0];
+      const y = window.scrollY;
+      const index = endOfPage > 0 && y >= endOfPage ? chapters.length - 1 :
+        chapterTops.findLastIndex(top => y >= top);
+      const current = links.find(link => link.hash === '#' + chapters[index]?.id) || links[0];
       if (active === current) return;
       active.removeAttribute('aria-current');
       current.setAttribute('aria-current', 'location');
       active = current;
     }
 
-    function scheduleNavigation() {
-      if (scheduled) return;
-      scheduled = true;
-      requestAnimationFrame(updateNavigation);
+    // Measure on layout changes so scrolling only compares cached positions.
+    function measureNavigation() {
+      const y = window.scrollY;
+      const height = window.innerHeight;
+      chapterTops = chapters.map(el => el.getBoundingClientRect().top + y - height * .34);
+      endOfPage = (document.documentElement.scrollHeight - height) * .999;
+      updateNavigation();
     }
 
-    window.addEventListener('scroll', scheduleNavigation, { passive: true });
-    window.addEventListener('resize', scheduleNavigation);
-    new ResizeObserver(scheduleNavigation).observe(document.querySelector('.archive-main'));
-    updateNavigation();
+    const navObserver = new ResizeObserver(measureNavigation);
+    navObserver.observe(document.querySelector('.archive-main'));
+    chapters.forEach(chapter => navObserver.observe(chapter));
+    window.addEventListener('scroll', updateNavigation, { passive: true });
+    window.addEventListener('resize', measureNavigation);
+    measureNavigation();
 
     function setMenu(open) {
       header.classList.toggle('menu-open', open);
@@ -99,17 +103,16 @@ document.addEventListener('DOMContentLoaded', () => {
     window.matchMedia('(max-width: 1100px)').addEventListener('change', () => setMenu(false));
   }
 
-  if (chapters.length > 0) {
-    // Pause CSS infinite @keyframes in off-screen sections for rock-solid Chrome 180Hz rendering
-    const perfTargets = document.querySelectorAll('.archive-chapter, #gazetteWrapper, .site-footer');
-    if (perfTargets.length > 0 && 'IntersectionObserver' in window) {
-      const perfObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          entry.target.classList.toggle('perf-offscreen', !entry.isIntersecting);
-        });
-      }, { rootMargin: '240px 0px', threshold: 0 });
-      perfTargets.forEach((el) => perfObserver.observe(el));
-    }
+  // Warm up CSS animation shortly before it enters the viewport.
+  if ('IntersectionObserver' in window) {
+    const perfObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        entry.target.classList.toggle('perf-offscreen', !entry.isIntersecting);
+      }
+    }, { rootMargin: '80px 0px' });
+    document.querySelectorAll(
+      '.archive-chapter, .vintage-ticker, #about3dTheater, #gazetteWrapper, .site-footer, .cs-hero, .cs-section'
+    ).forEach(el => perfObserver.observe(el));
   }
 
   // The orbit and the six interest buttons share one local selection.
@@ -294,18 +297,28 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastTime = 0;
     let frame;
     let lastScroll = -1;
+    let planetThreshold = 0;
+    if (hero) {
+      new ResizeObserver(() => {
+        planetThreshold = hero.offsetHeight * .45;
+        positionPlanets();
+      }).observe(hero);
+    }
 
     function resizeSpace() {
       width = space.clientWidth;
       height = space.clientHeight;
-      const scale = Math.min(devicePixelRatio, 1.5);
+      // Keep the static star texture within a fixed pixel budget on large displays.
+      const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(2500000 / (width * height)));
       far.width = width * scale;
       far.height = height * scale;
       sky.setTransform(scale, 0, 0, scale, 0, 0);
-      near.width = width;
-      near.height = height;
+      const fieldScale = Math.min(1, scale);
+      near.width = width * fieldScale;
+      near.height = height * fieldScale;
+      field.setTransform(fieldScale, 0, 0, fieldScale, 0, 0);
       // Distant stars are painted once per resize.
-      for (let i = 0; i < width * height / 1020; i++) {
+      for (let i = 0; i < Math.min(2200, width * height / 1020); i++) {
         const x = Math.random() * width;
         const y = Math.random() * height;
         const radius = Math.random() ** 5 * 1.1 + .35;
@@ -339,6 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (star.z < .15) star.z += 1;
         const depth = 1 / star.z;
         const x = width / 2 + (width * star.x + cameraX) * depth;
+        if (x < -3 || x > width + 3) return;
         const y = height / 2 + (height * star.y + cameraY - scroll * .023) * depth;
         field.globalAlpha = Math.min(.8, depth * .28);
         field.fillStyle = i % 3 ? '#ffda8b' : '#8bf1ff';
@@ -351,12 +365,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function positionPlanets() {
       lastScroll = window.scrollY;
       const shift = prefersReduced ? 0 : Math.sin(lastScroll / 930) * 9;
-      space.style.setProperty('--planet-drift', shift + 'vh');
-      space.classList.toggle('show-planets', !hero || window.scrollY > hero.offsetHeight * .45);
+      const show = !hero || lastScroll > planetThreshold;
+      if (show) space.style.setProperty('--planet-drift', shift + 'vh');
+      space.classList.toggle('show-planets', show);
     }
 
     function animateSpace(now) {
-      if (stars && now - lastTime >= 32) {
+      const frameInterval = width < 800 || lastScroll !== window.scrollY ? 48 : 32;
+      if (stars && now - lastTime >= frameInterval) {
         if (lastScroll !== window.scrollY) positionPlanets();
         drawSpace(Math.min(now - lastTime, 64));
         lastTime = now;
@@ -370,7 +386,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!paused && !document.hidden) frame = requestAnimationFrame(animateSpace);
     }
 
-    new ResizeObserver(resizeSpace).observe(space);
+    // During mobile toolbar transitions let CSS stretch the sky until the viewport settles.
+    let resizeTimer;
+    new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      if (!stars) resizeSpace();
+      else resizeTimer = setTimeout(resizeSpace, 120);
+    }).observe(space);
     window.addEventListener('pointermove', event => {
       if (event.pointerType !== 'mouse' || !width || !height) return;
       pointerX = (event.clientX / width - .5) * 25;
@@ -465,6 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function startSparkLoop() {
       if (!sparkRafId && particles.length > 0 && !document.hidden) {
+        sparksCanvas.hidden = false;
         lastSparkTs = 0;
         sparkRafId = requestAnimationFrame(renderSparkSystem);
       }
@@ -537,6 +560,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderSparkSystem(ts = 0) {
       if (document.hidden || particles.length === 0) {
         ctx.clearRect(0, 0, width, height);
+        sparksCanvas.hidden = true;
         sparkRafId = null;
         lastSparkTs = 0;
         return;
@@ -565,6 +589,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ctx.globalAlpha = 1;
       if (particles.length === 0) {
         ctx.clearRect(0, 0, width, height);
+        sparksCanvas.hidden = true;
         sparkRafId = null;
         lastSparkTs = 0;
         return;
@@ -2081,6 +2106,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   ];
 
+  // Keep the full document for inspection and use smaller images in the carousel.
+  for (const cert of CERTIFICATE_DATA) {
+    cert.preview = cert.img.replace(/\.(png|jpeg)$/, '.webp');
+  }
+
   let currentCertIndex = 0;
   const totalCerts = CERTIFICATE_DATA.length;
   const AUTOPLAY_CYCLE_MS = 2600; // 2.6 seconds display duration per certificate
@@ -2117,7 +2147,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function preloadCertificateImage(index) {
     const nextIdx = (index + 1) % totalCerts;
     const preloader = new Image();
-    preloader.src = CERTIFICATE_DATA[nextIdx].img;
+    preloader.decoding = 'async';
+    preloader.fetchPriority = 'low';
+    preloader.src = CERTIFICATE_DATA[nextIdx].preview;
   }
 
   // CINEMATIC THEATRE SCREEN DISSOLVE SEQUENCE (900ms layered crossfade, 1.025 -> 1.0 scale, flicker, sweep)
@@ -2149,7 +2181,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (certDescText) certDescText.textContent = nextCert.desc;
 
       if (screeningActiveImg) {
-        screeningActiveImg.src = nextCert.img;
+        screeningActiveImg.src = nextCert.preview;
         screeningActiveImg.alt = `${nextCert.title} — ${nextCert.issuer} (${nextCert.category})`;
         screeningActiveImg.style.opacity = '1';
         screeningActiveImg.style.transform = 'scale(1)';
@@ -2209,7 +2241,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const duration = prefersReduced ? '120ms' : `${TRANSITION_DURATION_MS}ms`;
 
       // Assign incoming image source
-      screeningIncomingImg.src = nextCert.img;
+      screeningIncomingImg.src = nextCert.preview;
       screeningIncomingImg.alt = `${nextCert.title} — ${nextCert.issuer} (${nextCert.category})`;
 
       // Set initial states
@@ -2236,7 +2268,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setTimeout(() => {
         // Finalize: Commit incoming image to base layer and reset incoming layer
-        screeningActiveImg.src = nextCert.img;
+        screeningActiveImg.src = nextCert.preview;
         screeningActiveImg.alt = screeningIncomingImg.alt;
         screeningActiveImg.style.transition = 'none';
         screeningActiveImg.style.opacity = '1';
@@ -2441,7 +2473,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'PREMIERE SCREENING // PRAN POTATA PLANET',
       subtitle: '“CRUNCH INTO YOUR IMAGINATION” — CREATIVE AI TELEVISION COMMERCIAL',
       src: 'assets/Pran_Potata_AI_TVC.mp4',
-      poster: 'assets/Pran_Potata_Poster.jpg',
+      poster: 'assets/Pran_Potata_Poster.webp',
       quality: '1080P HD',
       statusLabel: 'FULL HD 1080p',
       durationStr: '01:16'
@@ -2450,7 +2482,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'PRISM AI CREATIVE AWARDS 2026 // তোর রঙে (ROUND 1)',
       subtitle: 'OFFICIAL 1ST ROUND SUBMISSION — CREATIVE AI PROMO & STORYTELLING',
       src: 'assets/PRISM_Round1_Tor_Ronge.mp4',
-      poster: 'assets/PRISM_Round1_Poster.jpg',
+      poster: 'assets/PRISM_Round1_Poster.webp',
       quality: '2K QHD',
       statusLabel: '2K QHD 1440p',
       durationStr: '01:02'
@@ -2696,15 +2728,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const totalSlides = netflixCards.length;
       const AUTO_SLIDE_MS = 4200;
       let autoSlideTimer = null;
+      let railVisible = false;
 
       const startAutoSlide = () => {
-        clearInterval(autoSlideTimer);
-        if (prefersReduced) return;
-        autoSlideTimer = setInterval(() => {
-          if (!document.hidden && (cinemaVideo.paused || cinemaVideo.ended)) {
-            goToSlide((currentSlide + 1) % totalSlides);
-          }
-        }, AUTO_SLIDE_MS);
+        clearTimeout(autoSlideTimer);
+        if (prefersReduced || !railVisible || document.hidden || !cinemaVideo.paused) return;
+        autoSlideTimer = setTimeout(() => goToSlide(currentSlide + 1), AUTO_SLIDE_MS);
       };
 
       const goToSlide = (slideIdx) => {
@@ -2777,13 +2806,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       });
 
-      cinemaVideo.addEventListener('play', () => {
-        clearInterval(autoSlideTimer);
-      });
+      new IntersectionObserver(([entry]) => {
+        railVisible = entry.isIntersecting;
+        startAutoSlide();
+      }).observe(netflixTrack);
+      document.addEventListener('visibilitychange', startAutoSlide);
+      cinemaVideo.addEventListener('play', startAutoSlide);
       cinemaVideo.addEventListener('pause', startAutoSlide);
       cinemaVideo.addEventListener('ended', startAutoSlide);
-
-      // Kick off smooth continuous 3D orbit
       goToSlide(0);
     }
   }
@@ -2885,7 +2915,7 @@ document.addEventListener('keydown', event => {
     const slides = Array.from({ length: count }, (_, i) =>
       `assets/slides/${slug}/slide-${String(i + 1).padStart(2, '0')}.jpg`
     );
-    return { id: idx + 1, slug, title, team, competition, tag, aspect, count, cover: slides[0], slides };
+    return { id: idx + 1, slug, title, team, competition, tag, aspect, count, cover: `assets/slides/${slug}/cover.webp`, slides };
   });
 
   const stage = document.getElementById('bizcompSpaceStage');
@@ -2949,7 +2979,7 @@ document.addEventListener('keydown', event => {
     card.setAttribute('aria-label', `View ${deck.title} (${deck.count} slides)`);
     card.innerHTML = `
       <div class="bizcomp-cover-frame">
-        <img src="${deck.cover}" alt="${deck.title} Cover" loading="lazy"
+        <img src="${deck.cover}" alt="${deck.title} Cover" loading="lazy" decoding="async"
              class="bizcomp-cover-img ${deck.aspect === 'portrait' ? 'is-portrait-cover' : ''}" draggable="false" />
         <div class="bizcomp-cover-badge-top">
           <span class="bizcomp-deck-num">DECK ${String(deck.id).padStart(2, '0')}</span>
@@ -3059,6 +3089,7 @@ document.addEventListener('keydown', event => {
     }
   }
 
+  let depthSector;
   let bizcompStarAccum = 0;
   let bizcompStarInit = false;
 
@@ -3092,6 +3123,10 @@ document.addEventListener('keydown', event => {
     const isCompact = cachedIsCompact;
     const radiusX = isCompact ? Math.min(230, stageW * 0.34) : Math.min(460, stageW * 0.42);
 
+    // Equally spaced cards can only swap depth order at half-step boundaries.
+    const sector = Math.floor(2 * orbitAngle / stepAngle);
+    const reorder = sector !== depthSector;
+    depthSector = sector;
     let bestFrontIdx = 0;
     let bestDepth = -Infinity;
 
@@ -3119,10 +3154,9 @@ document.addEventListener('keydown', event => {
         card.style.pointerEvents = peStr;
         card._prevPe = peStr;
       }
-      const zStr = String(Math.round((cosT + 1) * 100) + 10);
-      if (card._prevZ !== zStr) {
-        card.style.zIndex = zStr;
-        card._prevZ = zStr;
+      if (reorder) {
+        const depth = Math.cos(((sector + 0.5) / 2 + i) * stepAngle);
+        card.style.zIndex = String(110 + Math.round(depth * 100));
       }
 
       if (cosT > bestDepth) {
@@ -3143,7 +3177,7 @@ document.addEventListener('keydown', event => {
       renderSpaceCanvas(dt);
     } else {
       bizcompStarAccum += dt;
-      if (bizcompStarAccum >= 0.0155) {
+      if (bizcompStarAccum >= (isCompact ? 0.048 : 0.032)) {
         renderSpaceCanvas(bizcompStarAccum);
         bizcompStarAccum = 0;
       }
@@ -3269,6 +3303,8 @@ document.addEventListener('keydown', event => {
     [-1, 1].forEach((offset) => {
       const preIdx = (openSlideIdx + offset + openDeck.count) % openDeck.count;
       const pre = new Image();
+      pre.decoding = 'async';
+      pre.fetchPriority = 'low';
       pre.src = openDeck.slides[preIdx];
     });
 
@@ -3300,7 +3336,7 @@ document.addEventListener('keydown', event => {
         btn.type = 'button';
         btn.className = 'viewer-thumb-btn';
         btn.setAttribute('aria-label', `Jump to slide ${i + 1}`);
-        btn.innerHTML = `<img src="${slidePath}" alt="Slide ${i + 1} thumbnail" loading="lazy" draggable="false" /><span class="viewer-thumb-num">${String(i + 1).padStart(2, '0')}</span>`;
+        btn.innerHTML = `<img src="${slidePath}" alt="Slide ${i + 1} thumbnail" loading="lazy" decoding="async" fetchpriority="low" draggable="false" /><span class="viewer-thumb-num">${String(i + 1).padStart(2, '0')}</span>`;
         btn.addEventListener('click', () => renderReaderSlide(i, i >= openSlideIdx ? 1 : -1));
         thumbStrip.appendChild(btn);
       });
@@ -3393,7 +3429,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     expand.addEventListener('click', () => {
       const image = flip.querySelector('img:not([aria-hidden="true"])');
-      openImage(image.src, expand);
+      openImage(image.dataset.full || image.src, expand);
       document.getElementById('imageModalImg').alt = image.alt;
       viewer.querySelector('.modal-close').focus({ preventScroll: true });
       if (document.fullscreenEnabled) {
@@ -4191,12 +4227,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (!prefersReduced) {
-      setInterval(() => {
-        if (!document.hidden) {
-          activePipeIdx = (activePipeIdx + 1) % flowNodes.length;
-          activatePipeStage(activePipeIdx);
-        }
-      }, 1500);
+      let flowVisible = false;
+      let flowTimer;
+      const syncFlow = () => {
+        clearInterval(flowTimer);
+        if (!flowVisible || document.hidden) return;
+        flowTimer = setInterval(() => activatePipeStage((activePipeIdx + 1) % flowNodes.length), 1500);
+      };
+      new IntersectionObserver(([entry]) => {
+        flowVisible = entry.isIntersecting;
+        syncFlow();
+      }).observe(cs3dFlowDiagram);
+      document.addEventListener('visibilitychange', syncFlow);
     }
   }
 
@@ -4239,10 +4281,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }, 800);
     };
 
-    mainScrollTargets.forEach((el) => {
+    // Read all bounds before changing classes so setup needs only one layout.
+    const revealLine = window.innerHeight * .94;
+    const pending = mainScrollTargets.map(el => el.getBoundingClientRect().top > revealLine);
+    mainScrollTargets.forEach((el, index) => {
       el.classList.add('main3d-scroll-node');
-      const rect = el.getBoundingClientRect();
-      if (rect.top > window.innerHeight * 0.94) {
+      if (pending[index]) {
         el.classList.add('is-pending-3d');
       } else {
         el.classList.add('is-settled-3d');
